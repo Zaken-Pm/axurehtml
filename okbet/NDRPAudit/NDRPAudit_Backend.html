@@ -1055,7 +1055,9 @@ $('edBody').addEventListener('click',e=>{const s=e.target.closest('.switch');if(
 $('edOk').onclick=()=>{
   const to=document.querySelector('input[name="edSt"]:checked').value,from=editMem.status;
   editMem.tags=[...document.querySelectorAll('.edTag:checked')].map(c=>c.value);
-  if(to!==from){editMem.status=to;if(to==='NDRP提款')editMem.online=false;logs.unshift({time:now(),user:editMem.user,from,to,op:ME,note:$('edNote').value.trim()});}
+  if(to!==from){editMem.status=to;if(to==='NDRP提款')editMem.online=false;
+    if((to==='NDRP提款'||to==='ndrp冻结')&&!editMem.tags.includes('NDRP标签'))editMem.tags.push('NDRP标签');   /* 手动改为 NDRP提款／ndrp冻结：自动加 NDRP标签 */
+    logs.unshift({time:now(),user:editMem.user,from,to,op:ME,note:$('edNote').value.trim()});}
   closeM('mEdit');renderAll();toast('修改成功');
 };
 
