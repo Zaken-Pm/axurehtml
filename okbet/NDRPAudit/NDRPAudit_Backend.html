@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDRP 审核后台原型</title>
+<style>
+/* VOICE  仿真后台：画面与测试站后台一致，不加任何示意标注
+   IDEA   与「用户管理 › KYC审核」同构：锁定 → 审核 → 写入黑／白名单
+   PICTURE 可实际操作的选单、列表、弹窗与联动页面
+   COLOUR 主色 #2f80ed、危险 #d93a3f、成功 #1a7f4b、警示 #9a5b00
+   TYPE / LAYOUT 根字级 16px；顶部列＋侧栏＋主画面；最小字级 0.8125rem（13px） */
+:root{
+  color-scheme:light;
+  --c-primary:#2f80ed; --c-primary-d:#1f6fe0; --c-primary-l:#e8f1ff;
+  --c-danger:#d93a3f; --c-danger-l:#fdecec;
+  --c-success:#1a7f4b; --c-success-l:#e6f6ee;
+  --c-warn:#9a5b00; --c-warn-l:#fff4e0;
+  --c-text:#1f2733; --c-text-2:#46505e; --c-text-3:#5f6b7a;
+  --c-border:#d9dfe7; --c-border-2:#eaeef3;
+  --c-bg:#e9eff8; --c-head:#f5f7fa; --c-surface:#fff; --c-hover:#f3f7fe;
+  --c-mask:rgba(15,25,45,.45); --c-shadow:rgba(20,40,80,.16);
+  --r:8px; --r-s:5px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+  --fs-xs:.8125rem; --fs-sm:.875rem; --fs-md:.9375rem; --fs-lg:1.0625rem; --fs-xl:1.5rem;
+  --font:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif;
+}
+/* === Base === */
+*{box-sizing:border-box;}
+[hidden]{display:none!important;}
+html{font-size:16px;}
+body{margin:0;font-family:var(--font);color:var(--c-text);background:var(--c-bg);font-size:var(--fs-sm);line-height:1.55;}
+h1,h2,h3{margin:0;font-weight:600;}
+p{margin:0;}
+button{font-family:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px;}
+.num{font-variant-numeric:tabular-nums;}
+.link{color:var(--c-primary);background:none;border:none;padding:0;font:inherit;cursor:pointer;}
+.link:hover{text-decoration:underline;}
+
+/* === Top bar === */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3) var(--sp-4);padding:10px var(--sp-4);background:var(--c-surface);border-bottom:1px solid var(--c-border);}
+.topbar__time{font-size:var(--fs-xs);color:var(--c-text-2);white-space:nowrap;}
+.statbar{flex:1 1 600px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;background:#eef4fd;border-radius:999px;padding:6px 16px;font-size:var(--fs-xs);color:var(--c-text-2);min-width:0;}
+.statbar__bell{font-size:1rem;color:var(--c-text-2);}
+.statbar__item{white-space:nowrap;}
+.statbar__item b{color:var(--c-primary);font-weight:600;font-variant-numeric:tabular-nums;}
+.statbar__item--link{border:none;background:none;font:inherit;color:inherit;padding:2px 4px;border-radius:6px;}
+.statbar__item--link:hover{background:var(--c-primary-l);text-decoration:underline;}
+.topbar__spacer{flex:1 1 auto;}
+.topbar__user{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-xs);color:var(--c-text-2);}
+.avatar{width:32px;height:32px;border-radius:50%;background:#d6dde8;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;}
+
+/* === App shell === */
+.app{display:flex;align-items:stretch;min-height:calc(100vh - 53px);}
+.sidebar{width:212px;flex:0 0 212px;background:var(--c-surface);border-right:1px solid var(--c-border);position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow-y:auto;}
+.nav__group{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-weight:600;font-size:var(--fs-md);background:var(--c-head);}
+.nav__caret{color:var(--c-text-3);font-weight:400;}
+.nav__collapsed{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;font-size:var(--fs-sm);color:var(--c-text-2);border-bottom:1px solid var(--c-border-2);}
+.nav__collapsed::after{content:"›";color:var(--c-text-3);}
+.nav__list{list-style:none;margin:0;padding:4px 0;border-bottom:1px solid var(--c-border-2);}
+.nav__item{padding:7px 16px 7px 30px;font-size:var(--fs-sm);color:var(--c-text-2);}
+.nav__sub{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 16px 7px 27px;font-size:var(--fs-sm);color:var(--c-text-2);border:none;background:none;border-left:3px solid transparent;}
+.nav__sub:hover{background:var(--c-hover);}
+.nav__sub--on{background:var(--c-primary-l);color:var(--c-primary);border-left-color:var(--c-primary);font-weight:600;}
+.badge-new,.badge-chg{font-size:.75rem;font-weight:700;border-radius:999px;padding:0 7px;line-height:1.6;white-space:nowrap;}
+.badge-new{color:#b4106d;background:#fbe9f3;}
+.badge-chg{color:#8f5400;background:#fff3df;}
+.main{flex:1;min-width:0;padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);}
+.crumb{font-size:var(--fs-xs);color:var(--c-text-3);}
+.crumb b{color:var(--c-text-2);font-weight:500;}
+
+/* === Tags === */
+.tag{display:inline-block;font-size:var(--fs-xs);padding:1px 8px;border-radius:4px;border:1px solid var(--c-border);white-space:nowrap;line-height:1.6;}
+.tag--on{color:var(--c-success);background:var(--c-success-l);border-color:#b7e2cb;}
+.tag--off{color:var(--c-text-3);background:var(--c-head);}
+.tag--warn{color:var(--c-warn);background:var(--c-warn-l);border-color:#f0d29c;}
+.tag--danger{color:var(--c-danger);background:var(--c-danger-l);border-color:#f3c1c2;}
+.tag--info{color:var(--c-primary);background:var(--c-primary-l);border-color:#bcd5f8;}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--c-danger);color:#fff;font-size:.75rem;font-weight:700;margin-left:4px;}
+
+/* === Panel / tabs === */
+.panel{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r);min-width:0;}
+.subtabs{display:flex;gap:var(--sp-5);padding-inline:var(--sp-5);border-bottom:1px solid var(--c-border);overflow-x:auto;}
+.subtab{padding:12px 2px;font-size:var(--fs-md);color:var(--c-text-2);background:none;border:none;border-bottom:2px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;}
+.subtab:hover{color:var(--c-primary);}
+.subtab--on{color:var(--c-primary);border-bottom-color:var(--c-primary);font-weight:600;}
+
+/* === Buttons === */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 14px;border-radius:var(--r-s);border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text-2);font-size:var(--fs-sm);white-space:nowrap;}
+.btn:hover{border-color:var(--c-primary);color:var(--c-primary);}
+.btn:active{transform:translateY(1px);}
+.btn--primary{background:var(--c-primary);border-color:var(--c-primary);color:#fff;}
+.btn--primary:hover{background:var(--c-primary-d);color:#fff;}
+.btn--success{background:var(--c-success);border-color:var(--c-success);color:#fff;}
+.btn--success:hover{color:#fff;filter:brightness(1.08);}
+.btn--danger{background:var(--c-danger);border-color:var(--c-danger);color:#fff;}
+.btn--danger:hover{color:#fff;filter:brightness(1.08);}
+.btn--warn{background:#e6a23c;border-color:#e6a23c;color:#1f1a10;}
+.btn--warn:hover{color:#1f1a10;filter:brightness(1.05);}
+.btn--purple{background:#7b4fd6;border-color:#7b4fd6;color:#fff;}
+.btn--purple:hover{color:#fff;filter:brightness(1.08);}
+.btn--sm{min-height:28px;padding:0 10px;font-size:var(--fs-xs);}
+
+/* === Toolbar / fields === */
+.toolbar{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:flex-end;padding:var(--sp-4) var(--sp-5);}
+.toolbar--grid{align-items:center;gap:var(--sp-2) var(--sp-3);}
+.toolbar__btns{display:flex;gap:var(--sp-2);flex-wrap:wrap;}
+.toolbar__right{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--sp-2);padding:0 var(--sp-5) var(--sp-3);}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.field__label{font-size:var(--fs-xs);color:var(--c-text-2);}
+.combo{display:flex;gap:6px;}
+.input,.select,.textarea{height:34px;padding:0 10px;border:1px solid var(--c-border);border-radius:var(--r-s);background:var(--c-surface);color:var(--c-text);font-size:var(--fs-sm);font-family:inherit;min-width:0;}
+.textarea{height:auto;min-height:84px;padding:8px 10px;resize:vertical;width:100%;line-height:1.5;}
+.input::placeholder{color:#8a94a3;}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--c-primary);box-shadow:0 0 0 2px var(--c-primary-l);}
+.input:disabled{background:var(--c-head);color:var(--c-text-3);}
+.is-err{border-color:var(--c-danger)!important;}
+.w-xs{width:110px;} .w-sm{width:140px;} .w-md{width:200px;} .w-lg{width:260px;}
+.range{display:flex;align-items:center;gap:6px;}
+.range .input{width:150px;}
+.chk-inline{display:inline-flex;align-items:center;gap:6px;color:var(--c-primary);font-size:var(--fs-sm);}
+
+/* === 日期时间区间选择器（比照后台既有 el-date-picker datetimerange） === */
+.drp{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;width:360px;max-width:100%;padding:0 8px 0 10px;border:1px solid var(--c-border);border-radius:var(--r-s);background:#fff;cursor:pointer;font-size:var(--fs-sm);}
+.drp:hover{border-color:#b9c3d0;}
+.drp.is-open,.drp:focus-visible{border-color:var(--c-primary);outline:none;box-shadow:0 0 0 2px var(--c-primary-l);}
+.drp__icon{color:#a0a8b5;flex:none;}
+.drp__val{flex:1;min-width:0;text-align:center;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
+.drp__val.is-ph{color:#8a94a3;}
+.drp__sep{color:var(--c-text-2);flex:none;}
+.drp__clear{flex:none;width:18px;height:18px;border:none;border-radius:50%;background:#c0c6cf;color:#fff;font-size:.625rem;line-height:18px;padding:0;visibility:hidden;}
+.drp:hover .drp__clear.has{visibility:visible;}
+.drp__panel{position:absolute;top:calc(100% + 6px);left:0;z-index:60;background:#fff;border:1px solid var(--c-border);border-radius:4px;box-shadow:0 6px 18px var(--c-shadow);width:530px;max-width:calc(100vw - 32px);cursor:default;color:var(--c-text);}
+.drp__panel--date{width:500px;}
+.drp__head{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--c-border-2);}
+.drp__head .input{height:30px;flex:1;min-width:0;font-size:var(--fs-xs);}
+.drp__arrow{color:var(--c-text-2);flex:none;}
+.drp__months{display:grid;grid-template-columns:1fr 1fr;}
+.drp__month{padding:10px 12px;}
+.drp__month+.drp__month{border-left:1px solid var(--c-border-2);}
+.drp__mhead{display:flex;align-items:center;justify-content:space-between;gap:4px;font-weight:600;margin-bottom:6px;font-size:var(--fs-sm);}
+.drp__navs{display:flex;gap:2px;min-width:44px;}
+.drp__navs--r{justify-content:flex-end;}
+.drp__nav{border:none;background:none;color:var(--c-text-3);padding:2px 4px;font-size:.875rem;line-height:1;}
+.drp__nav:hover{color:var(--c-primary);}
+.drp__grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:var(--fs-xs);}
+.drp__wd{color:var(--c-text-2);padding:4px 0 6px;}
+.drp__day{border:none;background:none;height:30px;font-size:var(--fs-xs);color:var(--c-text);padding:0;}
+.drp__day span{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;border-radius:50%;}
+.drp__day:not(:disabled):hover span{color:var(--c-primary);}
+.drp__day:disabled{color:#b8c0cc;cursor:default;}
+.drp__day.is-today span{color:var(--c-primary);font-weight:700;}
+.drp__day.in-range{background:#f2f6fc;}
+.drp__day.is-edge span{background:var(--c-primary);color:#fff;}
+.drp__foot{display:flex;justify-content:flex-end;gap:12px;align-items:center;padding:8px 12px;border-top:1px solid var(--c-border-2);}
+
+/* === Tables === */
+.table-wrap{padding:0 var(--sp-5) var(--sp-4);overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);}
+.data{min-width:1080px;}
+thead th{background:var(--c-head);color:var(--c-text-2);font-weight:600;text-align:center;padding:10px 8px;border:1px solid var(--c-border-2);white-space:nowrap;}
+tbody td{padding:10px 8px;border:1px solid var(--c-border-2);text-align:center;color:var(--c-text-2);vertical-align:middle;}
+tbody tr:hover{background:var(--c-hover);}
+td.left{text-align:left;}
+td.time{white-space:nowrap;}
+.cell-lines{display:flex;flex-direction:column;gap:2px;text-align:left;font-size:var(--fs-xs);line-height:1.5;}
+.cell-lines b{color:var(--c-text);font-weight:600;}
+.red{color:var(--c-danger);}
+.ops{display:flex;flex-direction:column;gap:6px;align-items:center;}
+.ops--col .btn{width:100%;max-width:120px;}
+.ops__row{display:flex;gap:6px 10px;flex-wrap:wrap;justify-content:center;}
+.remark{max-width:220px;margin:0 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left;}
+.empty{padding:var(--sp-5);text-align:center;color:var(--c-text-3);}
+.res--ok{color:var(--c-success);font-weight:600;}
+.res--no{color:var(--c-danger);font-weight:600;}
+.muted{color:var(--c-text-3);font-size:var(--fs-xs);}
+.avatar-lg{width:64px;height:64px;border-radius:4px;background:#e3e8ef;margin:0 auto;}
+.today{display:flex;justify-content:flex-end;padding:0 var(--sp-5) var(--sp-2);color:var(--c-danger);font-size:var(--fs-xs);}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0 var(--sp-5) var(--sp-4);color:var(--c-text-3);font-size:var(--fs-xs);}
+.pg{min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-s);border:1px solid var(--c-border);}
+.pg--on{background:var(--c-primary);border-color:var(--c-primary);color:#fff;}
+
+/* === Stats === */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--sp-3);padding:0 var(--sp-5) var(--sp-4);}
+.card{border:1px solid var(--c-border);border-radius:var(--r-s);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:2px;}
+.card__k{font-size:var(--fs-xs);color:var(--c-text-2);}
+.card__v{font-size:var(--fs-xl);font-weight:700;font-variant-numeric:tabular-nums;}
+.card--ok .card__v{color:var(--c-success);} .card--no .card__v{color:var(--c-danger);} .card--warn .card__v{color:var(--c-warn);}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4);padding:0 var(--sp-5) var(--sp-4);}
+.block__title{font-size:var(--fs-md);margin-bottom:var(--sp-2);}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--c-border-2);min-width:80px;}
+.bar i{display:block;height:100%;}
+
+.dist{display:flex;align-items:center;justify-content:center;}
+.bar--dist{flex:1;height:12px;border-radius:6px;}
+.dist__txt{white-space:nowrap;font-size:var(--fs-xs);font-variant-numeric:tabular-nums;}
+.statpanel{border:1px solid var(--c-border);border-radius:var(--r-s);padding:var(--sp-3) var(--sp-4);}
+.card--x .card__v{color:var(--c-primary);}
+.act{display:inline-block;font-size:var(--fs-xs);padding:1px 8px;border-radius:4px;background:var(--c-head);border:1px solid var(--c-border);}
+.act--ok{color:var(--c-success);background:var(--c-success-l);border-color:#b7e2cb;}
+.act--no{color:var(--c-danger);background:var(--c-danger-l);border-color:#f3c1c2;}
+/* === Permission tree === */
+.tree{list-style:none;margin:0;padding:0 0 0 18px;font-size:var(--fs-sm);}
+.tree--root{padding-left:0;}
+.tree li{margin:3px 0;}
+.tree__row{display:flex;align-items:center;gap:4px;}
+.tree__tog{width:18px;height:18px;border:none;background:none;color:var(--c-text-3);padding:0;font-size:.75rem;line-height:1;}
+.tree__tog--leaf{visibility:hidden;}
+.tree label{display:inline-flex;align-items:center;gap:6px;}
+.permgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-5);}
+.permtree{border:1px solid var(--c-border);border-radius:var(--r-s);padding:var(--sp-3) var(--sp-4);max-height:56vh;overflow:auto;}
+
+/* === Modal === */
+.mask{position:fixed;inset:0;background:var(--c-mask);display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;z-index:50;overflow-y:auto;}
+.mask--top{z-index:70;align-items:center;}
+.modal{background:var(--c-surface);border-radius:10px;box-shadow:0 18px 48px var(--c-shadow);width:min(600px,100%);display:flex;flex-direction:column;}
+.modal--sm{width:min(440px,100%);}
+.modal--lg{width:min(800px,100%);}
+.modal__head{display:flex;justify-content:space-between;align-items:center;padding:var(--sp-4) var(--sp-5);border-bottom:1px solid var(--c-border-2);}
+.modal__title{font-size:var(--fs-lg);}
+.modal__close{border:none;background:none;color:var(--c-text-3);font-size:1.1rem;line-height:1;padding:4px 6px;}
+.modal__body{padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-4);}
+.modal__body--scroll{max-height:62vh;overflow-y:auto;gap:var(--sp-3);}
+.modal__foot{display:flex;justify-content:flex-end;gap:var(--sp-3);padding:var(--sp-3) var(--sp-5) var(--sp-4);border-top:1px solid var(--c-border-2);}
+.frow{display:grid;grid-template-columns:130px minmax(0,1fr);gap:var(--sp-3);align-items:start;}
+.frow__label{text-align:right;color:var(--c-text-2);padding-top:7px;}
+.frow__ctl{min-width:0;display:flex;flex-direction:column;gap:4px;}
+.frow__ctl .input,.frow__ctl .select{width:100%;}
+.frow__val{padding-top:7px;color:var(--c-text);}
+.req{color:var(--c-danger);margin-right:2px;}
+.err{color:var(--c-danger);font-size:var(--fs-xs);}
+.help{color:var(--c-text-3);font-size:var(--fs-xs);}
+.counter{align-self:flex-end;font-size:var(--fs-xs);color:var(--c-text-3);}
+.radios{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:6px;}
+.radios label{display:inline-flex;align-items:center;gap:5px;}
+.result-box{border-radius:var(--r-s);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-sm);line-height:1.6;}
+.result-box--ok{background:var(--c-success-l);color:#14603a;}
+.result-box--no{background:var(--c-danger-l);color:#8e2124;}
+.confirm{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-md);}
+.confirm__icon{width:22px;height:22px;border-radius:50%;background:#e6a23c;color:#1f1a10;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--fs-xs);flex:0 0 auto;}
+.switch{width:40px;height:22px;border-radius:11px;background:var(--c-border);position:relative;border:none;padding:0;margin-top:6px;}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;}
+.switch[aria-checked="true"]{background:var(--c-primary);}
+.switch[aria-checked="true"]::after{left:21px;}
+
+/* === Toast === */
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--c-success-l);color:#14603a;border:1px solid var(--c-success);border-radius:var(--r-s);padding:10px 18px;font-size:var(--fs-sm);z-index:90;box-shadow:0 6px 18px var(--c-shadow);max-width:calc(100% - 32px);}
+.toast--err{background:var(--c-danger-l);color:#8e2124;border-color:var(--c-danger);}
+
+/* === Responsive === */
+@media (max-width:1024px){.grid2,.permgrid{grid-template-columns:minmax(0,1fr);}}
+@media (max-width:768px){
+  .app{flex-direction:column;}
+  .sidebar{width:auto;flex:none;position:static;max-height:none;border-right:none;border-bottom:1px solid var(--c-border);overflow-x:auto;}
+  .nav__group,.nav__collapsed,.nav__item{display:none;}
+  .sidebar nav,.nav__list{display:flex;border:none;padding:0;}
+  .nav__sub{width:auto;white-space:nowrap;padding:12px 14px;border-left:none;border-bottom:3px solid transparent;}
+  .nav__sub--on{border-bottom-color:var(--c-primary);}
+  .frow{grid-template-columns:1fr;gap:4px;}
+  .frow__label{text-align:left;padding-top:0;}
+}
+@media (max-width:640px){
+  .drp{width:100%;} .drp__months{grid-template-columns:1fr;} .drp__month+.drp__month{border-left:none;border-top:1px solid var(--c-border-2);}
+  .toolbar .field,.w-xs,.w-sm,.w-md,.w-lg{width:100%;}
+  .range{flex-wrap:wrap;} .range .input{flex:1 1 120px;width:auto;}
+  .main{padding:var(--sp-2);}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+
+<!-- ================= Top bar ================= -->
+<header class="topbar">
+  <span class="topbar__time" id="clock">当前时间：</span>
+  <div class="statbar" aria-label="待办提示">
+    <svg class="statbar__bell" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <span class="statbar__item">在线人数：<b>12</b></span>
+    <span class="statbar__item">当日注册：<b>3</b></span>
+    <span class="statbar__item">实名认证待处理：<b>0</b></span>
+    <span class="statbar__item">当日充值成功：<b>2</b></span>
+    <span class="statbar__item">充值：<b>0</b></span>
+    <span class="statbar__item">提款：<b>0</b></span>
+    <span class="statbar__item">风控审核：<b>0</b></span>
+    <span class="statbar__item">待处理修改余额审批：<b>0</b></span>
+    <span class="statbar__item">VIP派奖审核：<b>56</b></span>
+    <button class="statbar__item statbar__item--link" id="topNdrp" data-go="audit">NDRP审核：<b id="topNdrpCount">0</b></button>
+    <span class="statbar__item">最近充值：<b>5分钟前</b></span>
+    <span class="statbar__item">最近提款：<b>1天前</b></span>
+  </div>
+  <span class="topbar__spacer"></span>
+  <span class="topbar__user"><span class="avatar" aria-hidden="true">A</span>admin001</span>
+</header>
+
+<div class="app">
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" aria-label="后台选单">
+    <nav>
+      <p class="nav__collapsed">菜单</p>
+      <p class="nav__collapsed">个人中心</p>
+      <p class="nav__group"><span>用户管理<span class="count" id="grpCount">0</span></span> <span class="nav__caret" aria-hidden="true">⌄</span></p>
+      <ul class="nav__list">
+        <li class="nav__item">总代</li>
+        <li class="nav__item">投注站</li>
+        <li class="nav__item">大代理</li>
+        <li class="nav__item">代理</li>
+        <li><button class="nav__sub" data-go="member" data-nav="member">会员 <span class="badge-chg">异动</span></button></li>
+        <li><button class="nav__sub" data-go="statuslog" data-nav="statuslog">会员状态变更记录 <span class="badge-chg">异动</span></button></li>
+        <li class="nav__item">子账号</li>
+        <li class="nav__item">会员代理标签配置</li>
+        <li class="nav__item">VIP特权</li>
+        <li class="nav__item">KYC审核</li>
+        <li class="nav__item">会员资料修改审核</li>
+        <li class="nav__item">一级标签数据变更记录</li>
+        <li class="nav__item">二级标签数据变更记录</li>
+        <li><button class="nav__sub" data-go="audit" data-nav="audit">NDRP审核<span class="count" id="pendCount">0</span> <span class="badge-new">新增</span></button></li>
+      </ul>
+      <p class="nav__collapsed">财务管理</p>
+      <p class="nav__collapsed">提现管理</p>
+      <p class="nav__collapsed">子平台数据</p>
+      <p class="nav__collapsed">数据</p>
+      <p class="nav__collapsed">数据报表</p>
+      <p class="nav__collapsed">平台概况</p>
+      <p class="nav__collapsed">游戏管理</p>
+      <p class="nav__collapsed">公告管理</p>
+      <p class="nav__collapsed">充值配置</p>
+      <p class="nav__collapsed">充值配置（新）</p>
+      <p class="nav__collapsed">日志管理</p>
+      <p class="nav__collapsed">活动配置</p>
+      <p class="nav__collapsed">活动配置（新）</p>
+      <p class="nav__collapsed">代理结算</p>
+      <p class="nav__collapsed">平台费用</p>
+      <p class="nav__collapsed">红包雨管理</p>
+      <p class="nav__group">系统管理 <span class="nav__caret" aria-hidden="true">⌄</span></p>
+      <ul class="nav__list">
+        <li class="nav__item">导出每小时三方注单</li>
+        <li><button class="nav__sub" data-go="perm" data-nav="perm">权限管理 <span class="badge-chg">异动</span></button></li>
+        <li class="nav__item">角色管理</li>
+        <li class="nav__item">系统参数管理</li>
+        <li class="nav__item">维护管理</li>
+        <li class="nav__item">域名配置</li>
+        <li class="nav__item">导航配置</li>
+        <li class="nav__item">IP白名单配置</li>
+        <li><button class="nav__sub" data-go="black" data-nav="black">NDRP名单配置 <span class="badge-chg">异动</span></button></li>
+        <li><button class="nav__sub" data-go="white" data-nav="white">NDRP白名单 <span class="badge-chg">异动</span></button></li>
+        <li class="nav__item">风控黑名单配置</li>
+        <li class="nav__item">短信免打扰名单配置</li>
+        <li class="nav__item">国家地区定制IP白名单</li>
+        <li class="nav__item">App黑名单配置</li>
+        <li class="nav__item">代理商加盟名单</li>
+        <li class="nav__item">反馈列表</li>
+        <li class="nav__item">邮箱设置</li>
+      </ul>
+      <p class="nav__collapsed">抽奖活动管理</p>
+      <p class="nav__collapsed">复活节砸蛋管理</p>
+      <p class="nav__collapsed">五一挖金</p>
+      <p class="nav__collapsed">兑换码活动</p>
+      <p class="nav__collapsed">专项活动</p>
+      <p class="nav__collapsed">积分商城</p>
+    </nav>
+  </aside>
+
+  <main class="main" id="main">
+
+    <!-- ============ NDRP审核 › 4 tabs ============ -->
+    <section data-page="audit history category stats" id="pgAudit">
+      <p class="crumb">位置 › <b>NDRP审核</b></p>
+      <div class="panel">
+        <div class="subtabs" role="tablist" aria-label="NDRP审核页签">
+          <button class="subtab" role="tab" data-go="audit">NDRP审核</button>
+          <button class="subtab" role="tab" data-go="history">NDRP审核历史</button>
+          <button class="subtab" role="tab" data-go="category">NDRP类别配置</button>
+          <button class="subtab" role="tab" data-go="stats">NDRP审核统计</button>
+        </div>
+
+        <!-- ---- Tab 1：NDRP审核 ---- -->
+        <div data-tab="audit">
+          <div class="toolbar">
+            <div class="field"><span class="field__label">搜索条件</span>
+              <div class="combo">
+                <select id="aKey" class="select w-md" aria-label="搜索字段"><option value="all">用户名 / 会员ID / 姓名</option></select>
+                <input id="aKw" class="input w-md" aria-label="关键字">
+              </div></div>
+            <div class="field"><label class="field__label" for="aSt">审核状态</label>
+              <select id="aSt" class="select w-sm"><option value="">全部</option><option value="no">待审核</option><option value="yes">处理中</option></select></div>
+            <div class="toolbar__btns"><button class="btn btn--primary" id="aQuery">搜索</button><button class="btn" id="aReset">重置</button></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>在线</th><th>账号</th><th>会员信息</th><th>命中信息</th><th>余额／存提款</th><th>提交时间</th><th>账号状态</th><th>锁定状态</th><th>操作人</th><th>操作</th></tr></thead>
+              <tbody id="aBody"></tbody>
+            </table>
+          </div>
+          <div class="pager"><span id="aTotal">Total 0</span><span class="pg pg--on">1</span></div>
+        </div>
+
+        <!-- ---- Tab 2：NDRP审核历史 ---- -->
+        <div data-tab="history">
+          <div class="toolbar">
+            <div class="field"><span class="field__label">搜索条件</span>
+              <div class="combo">
+                <select id="hKey" class="select w-md" aria-label="搜索字段"><option value="all">用户名 / 会员ID / 姓名</option></select>
+                <input id="hKw" class="input w-md" aria-label="关键字">
+              </div></div>
+            <div class="field"><label class="field__label" for="hRes">审核状态</label>
+              <select id="hRes" class="select w-sm"><option value="">全部</option><option>通过</option><option>拒绝</option></select></div>
+            <div class="toolbar__btns"><button class="btn btn--primary" id="hQuery">搜索</button><button class="btn" id="hReset">重置</button><button class="btn btn--primary" id="hExport">导出</button></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data" style="min-width:1240px">
+              <thead><tr><th>账号</th><th>会员信息</th><th>命中信息</th><th>提交时间</th><th>审核结果</th><th>审核后账号状态</th><th>NDRP类别</th><th>备注</th><th>操作时间</th><th>操作人</th></tr></thead>
+              <tbody id="hBody"></tbody>
+            </table>
+          </div>
+          <div class="pager"><span id="hTotal">Total 0</span><span class="pg pg--on">1</span></div>
+        </div>
+
+        <!-- ---- Tab 3：NDRP类别配置 ---- -->
+        <div data-tab="category">
+          <div class="toolbar"><div class="toolbar__btns"><button class="btn btn--primary" id="cAdd">＋ 新增类别</button></div></div>
+          <div class="table-wrap">
+            <table class="data" style="min-width:720px">
+              <thead><tr><th>序号</th><th>NDRP类别</th><th>状态</th><th>更新时间</th><th>操作人</th><th>操作</th></tr></thead>
+              <tbody id="cBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ---- Tab 4：NDRP审核统计 ---- -->
+        <div data-tab="stats">
+          <div class="toolbar">
+            <div class="field"><span class="field__label">操作日期</span>
+              <div class="drp" id="sRange" data-type="date" data-default="today" aria-label="操作日期"></div></div>
+            <div class="toolbar__btns"><button class="btn btn--primary" id="sQuery">查询</button><button class="btn" id="sReset">重置</button><button class="btn btn--primary" id="sExport">导出</button></div>
+          </div>
+          <div class="cards" id="sCards"></div>
+          <div class="grid2">
+            <div class="statpanel"><h2 class="block__title">按 NDRP 类别统计</h2><table><thead><tr><th>NDRP 类别</th><th>通过</th><th>拒绝</th><th>合计</th><th>分布</th></tr></thead><tbody id="sCat"></tbody></table></div>
+            <div class="statpanel"><h2 class="block__title">按操作人员统计</h2><table><thead><tr><th>操作人员</th><th>通过</th><th>拒绝</th><th>已审核人数</th><th>通过比例</th></tr></thead><tbody id="sOp"></tbody></table></div>
+          </div>
+          <div class="table-wrap"><div class="statpanel"><h2 class="block__title">每日汇总</h2>
+            <table><thead><tr><th>日期</th><th>新增命中提交人数</th><th>通过</th><th>拒绝</th><th>尚未完成审核</th></tr></thead><tbody id="sDay"></tbody></table></div></div>
+          <div class="table-wrap"><div class="statpanel"><h2 class="block__title">操作日志</h2>
+            <div class="toolbar" style="padding:0 0 var(--sp-3)"><div class="field"><label class="field__label" for="sAct">操作类型</label><select id="sAct" class="select w-sm"></select></div><span class="muted">记录本次会话中的锁定、解锁、审核、踢下线及 NDRP 黑白名单变更。</span></div>
+            <table><thead><tr><th>时间</th><th>操作人员</th><th>操作类型</th><th>操作对象</th><th>详情</th></tr></thead><tbody id="sLog"></tbody></table>
+            <div class="pager" style="padding:var(--sp-2) 0 0"><span id="sLogTotal">合计 0</span></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 用户管理 › 会员 ============ -->
+    <section data-page="member" hidden>
+      <p class="crumb">位置 › <b>会员</b></p>
+      <div class="panel">
+        <div class="toolbar toolbar--grid">
+          <select class="select w-sm" aria-label="国家"><option>全部国家</option><option>菲律宾</option></select>
+          <select class="select w-sm" aria-label="币种"><option>全部币种</option><option>PHP</option></select>
+          <select id="mSt" class="select w-sm" aria-label="状态"></select>
+          <select class="select w-sm" aria-label="用户层级"><option>所有用户层级</option><option>默认层</option></select>
+          <select class="select w-md" aria-label="身分证件类别"><option>所有身分证件类别</option></select>
+          <select class="select w-md" aria-label="总代/投注站"><option>所有总代/投注站</option></select>
+          <select class="select w-sm" aria-label="设备类型"><option>设备类型</option><option>H5</option><option>APP</option><option>PC</option></select>
+          <select class="select w-xs" aria-label="账号类型"><option>账号</option></select>
+          <input id="mKw" class="input w-md" placeholder="账号/名/邮箱/手机号/身分证字号" aria-label="关键字">
+          <input class="input w-sm" placeholder="推广人账号" aria-label="推广人账号">
+          <input class="input w-xs" placeholder="最小金额" aria-label="最小金额"><input class="input w-xs" placeholder="最大金额" aria-label="最大金额">
+          <div class="drp" data-type="date" data-start="锁定开始日期" data-end="锁定结束日期" aria-label="锁定日期"></div>
+          <div class="drp" data-start="注册起始时间" data-end="注册结束时间" aria-label="注册时间"></div>
+          <div class="drp" data-start="KYC通过起始时间" data-end="KYC通过截止时间" aria-label="KYC通过时间"></div>
+          <select class="select w-sm" aria-label="kyc 状态"><option>kyc 状态</option></select>
+          <input class="input w-sm" placeholder="未登录最小天数" aria-label="未登录最小天数"><input class="input w-sm" placeholder="未登录最大天数" aria-label="未登录最大天数">
+          <input class="input w-sm" placeholder="所属代理" aria-label="所属代理"><input class="input w-sm" placeholder="存款次数大于" aria-label="存款次数大于">
+          <select class="select w-sm" aria-label="电话号码"><option>不限制电话号码</option></select>
+          <select class="select w-md" aria-label="会员类型"><option>平台会员</option></select>
+          <input class="input w-sm" placeholder="邀请码" aria-label="邀请码">
+          <input class="input w-md" placeholder="批量输入账号，使用逗号隔开" aria-label="批量账号">
+          <select class="select w-md" aria-label="标签"><option>全部标签</option><option>NDRP标签</option></select>
+          <select class="select w-sm" aria-label="产品偏好"><option>全部产品偏好</option></select>
+          <select class="select w-sm" aria-label="vip等级"><option>vip等级</option></select>
+          <label class="chk-inline"><input type="checkbox" checked> 过滤测试用户</label>
+          <button class="btn btn--primary" id="mQuery">搜索</button>
+        </div>
+        <div class="toolbar__right">
+          <button class="btn btn--danger btn--sm">导出用户电话</button><button class="btn btn--purple btn--sm">导出用户邮箱</button>
+          <button class="btn btn--primary btn--sm">批量更新用户资讯</button><button class="btn btn--primary btn--sm">新增会员</button>
+          <button class="btn btn--primary btn--sm">批量更新用户余额</button><button class="btn btn--primary btn--sm">批量更新用户积分</button>
+          <button class="btn btn--primary btn--sm">批量额度修改</button><button class="btn btn--primary btn--sm">导出用户数据</button>
+          <button class="btn btn--primary btn--sm">导出不隐藏用户数据</button><button class="btn btn--primary btn--sm">批量导入用户</button>
+        </div>
+        <p class="today">当日注册：3，当日注册有效用户(首充)：1</p>
+        <div class="table-wrap">
+          <table class="data" style="min-width:1500px">
+            <thead><tr><th>在线</th><th>头像</th><th>会员信息</th><th>层级&amp;团队</th><th>信用 &amp; 额度</th><th>存提款</th><th>状态</th><th>日期信息</th><th>KYC状态</th><th>会员标签</th><th>用户标签</th><th>备注</th><th>操作</th></tr></thead>
+            <tbody id="mBody"></tbody>
+          </table>
+        </div>
+        <div class="pager"><span id="mTotal">Total 0</span><span>10/page</span><span class="pg pg--on">1</span></div>
+      </div>
+    </section>
+
+    <!-- ============ 用户管理 › 会员状态变更记录 ============ -->
+    <section data-page="statuslog" hidden>
+      <p class="crumb">位置 › <b>会员状态变更记录</b></p>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="field"><label class="field__label" for="lgKw">账号</label><input id="lgKw" class="input w-md" placeholder="请输入账号"></div>
+          <div class="field"><label class="field__label" for="lgTo">变更后状态</label><select id="lgTo" class="select w-sm"></select></div>
+          <div class="toolbar__btns"><button class="btn btn--primary" id="lgQuery">搜索</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data" style="min-width:900px"><thead><tr><th>账号</th><th>变更前</th><th>变更后</th><th>操作人</th><th>操作时间</th><th>备注</th></tr></thead><tbody id="logBody"></tbody></table>
+        </div>
+        <div class="pager"><span id="logTotal">Total 0</span><span class="pg pg--on">1</span></div>
+      </div>
+    </section>
+
+    <!-- ============ 系统管理 › 权限管理 ============ -->
+    <section data-page="perm" hidden>
+      <p class="crumb">位置 › <b>权限管理</b></p>
+      <div class="panel">
+        <div class="toolbar"><button class="btn btn--primary">＋ 新增角色权限</button><input class="input w-md" placeholder="筛选名称" aria-label="筛选名称"><button class="btn btn--primary">搜索</button></div>
+        <div class="table-wrap">
+          <table class="data" style="min-width:900px"><thead><tr><th>序号</th><th>权限名称</th><th>排序</th><th>分组</th><th>创建时间</th><th>备注</th><th>操作</th></tr></thead><tbody id="roleBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 系统管理 › NDRP名单配置 ============ -->
+    <section data-page="black" hidden>
+      <p class="crumb">位置 › <b>NDRP名单配置</b></p>
+      <div class="panel">
+        <div class="toolbar"><div class="toolbar__btns"><button class="btn btn--primary" id="bAdd">＋ 新增</button></div>
+          <input id="bKw" class="input w-lg" placeholder="全名" aria-label="全名"><button class="btn btn--primary" id="bQuery">查询</button></div>
+        <div class="table-wrap">
+          <table class="data" style="min-width:820px"><thead><tr><th>序号</th><th>全名</th><th>生日</th><th>更新时间</th><th>操作人</th><th>操作</th></tr></thead><tbody id="bBody"></tbody></table>
+        </div>
+        <div class="pager"><span id="bTotal">Total 0</span><span class="pg pg--on">1</span></div>
+      </div>
+    </section>
+
+    <!-- ============ 系统管理 › NDRP白名单 ============ -->
+    <section data-page="white" hidden>
+      <p class="crumb">位置 › <b>NDRP白名单</b></p>
+      <div class="panel">
+        <div class="toolbar"><div class="toolbar__btns"><button class="btn btn--primary" id="wAdd">＋ 新增</button><button class="btn btn--success" id="wExport">⤓ 导出</button></div>
+          <input id="wKw" class="input w-lg" placeholder="会员名" aria-label="会员名"><button class="btn btn--primary" id="wQuery">查询</button></div>
+        <div class="table-wrap">
+          <table class="data" style="min-width:980px"><thead><tr><th>序号</th><th>会员名</th><th>全名</th><th>生日</th><th>备注</th><th>更新时间</th><th>操作人</th><th>操作</th></tr></thead><tbody id="wBody"></tbody></table>
+        </div>
+        <div class="pager"><span id="wTotal">Total 0</span><span class="pg pg--on">1</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= 弹窗：确认 NDRP 审核结果（比照需求原型） ================= -->
+<div class="mask" id="mAudit" hidden role="dialog" aria-modal="true" aria-labelledby="mAuditTitle">
+  <div class="modal modal--sm">
+    <div class="modal__head"><h2 class="modal__title" id="mAuditTitle">确认 NDRP 审核结果</h2><button class="modal__close" data-close="mAudit" aria-label="关闭">✕</button></div>
+    <div class="modal__body">
+      <p>用户名：<span id="adUser"></span></p>
+      <p>会员ID：<span id="adId"></span></p>
+      <p>审核结果：<b id="adRes"></b></p>
+      <p class="help" id="adHint"></p>
+      <div class="field" id="adStField"><span class="field__label"><span class="req">*</span>状态</span>
+        <div class="radios" role="radiogroup" aria-label="状态"><label><input type="radio" name="adSt" value="ndrp冻结"> NDRP冻结</label><label><input type="radio" name="adSt" value="NDRP提款"> NDRP提款</label></div>
+        <span class="err" id="adStErr" hidden>请选择状态</span></div>
+      <div class="field"><label class="field__label" for="adCat"><span class="req">*</span>NDRP 类别</label>
+        <select id="adCat" class="select"></select><span class="err" id="adCatErr" hidden>请选择NDRP类别</span></div>
+      <div class="field"><label class="field__label" for="adNote">备注</label>
+        <textarea id="adNote" class="textarea"></textarea></div>
+    </div>
+    <div class="modal__foot"><button class="btn" data-close="mAudit">取消</button><button class="btn btn--primary" id="adOk">确认</button></div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：新增／编辑类别 ================= -->
+<div class="mask" id="mCat" hidden role="dialog" aria-modal="true" aria-labelledby="mCatTitle">
+  <div class="modal modal--sm">
+    <div class="modal__head"><h2 class="modal__title" id="mCatTitle">新增类别</h2><button class="modal__close" data-close="mCat" aria-label="关闭">✕</button></div>
+    <div class="modal__body">
+      <div class="frow"><label class="frow__label" for="catName"><span class="req">*</span>类别名称：</label>
+        <div class="frow__ctl"><input id="catName" class="input"><span class="err" id="catErr" hidden></span></div></div>
+    </div>
+    <div class="modal__foot"><button class="btn" data-close="mCat">取消</button><button class="btn btn--primary" id="catOk">保存</button></div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：编辑用户 ================= -->
+<div class="mask" id="mEdit" hidden role="dialog" aria-modal="true" aria-labelledby="mEditTitle">
+  <div class="modal modal--lg">
+    <div class="modal__head"><h2 class="modal__title" id="mEditTitle">编辑用户</h2><button class="modal__close" data-close="mEdit" aria-label="关闭">✕</button></div>
+    <div class="modal__body modal__body--scroll" id="edBody"></div>
+    <div class="modal__foot"><button class="btn" data-close="mEdit">取 消</button><button class="btn btn--primary" id="edOk">确 定</button></div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：编辑角色权限 ================= -->
+<div class="mask" id="mRole" hidden role="dialog" aria-modal="true" aria-labelledby="mRoleTitle">
+  <div class="modal modal--lg">
+    <div class="modal__head"><h2 class="modal__title" id="mRoleTitle">编辑</h2><button class="modal__close" data-close="mRole" aria-label="关闭">✕</button></div>
+    <div class="modal__body">
+      <div class="permgrid">
+        <div style="display:flex;flex-direction:column;gap:var(--sp-3)">
+          <div class="frow"><label class="frow__label" for="roleName"><span class="req">*</span>权限名称</label><div class="frow__ctl"><input id="roleName" class="input"></div></div>
+          <div class="frow"><label class="frow__label" for="roleSort">排序</label><div class="frow__ctl"><input id="roleSort" class="input"></div></div>
+          <div class="frow"><label class="frow__label" for="roleGroup">权限分组</label><div class="frow__ctl"><input id="roleGroup" class="input"><span class="help">新增角色时同组权限显示一栏</span></div></div>
+          <div class="frow"><label class="frow__label" for="roleNote">备注</label><div class="frow__ctl"><textarea id="roleNote" class="textarea" maxlength="500" placeholder="备注不可超过500个字符"></textarea></div></div>
+        </div>
+        <div class="permtree"><ul class="tree tree--root" id="permTree"></ul></div>
+      </div>
+    </div>
+    <div class="modal__foot"><button class="btn" data-close="mRole">取 消</button><button class="btn btn--primary" id="roleOk">确 定</button></div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：新增／修改黑白名单 ================= -->
+<div class="mask" id="mList" hidden role="dialog" aria-modal="true" aria-labelledby="mListTitle">
+  <div class="modal modal--sm">
+    <div class="modal__head"><h2 class="modal__title" id="mListTitle">新增</h2><button class="modal__close" data-close="mList" aria-label="关闭">✕</button></div>
+    <div class="modal__body" id="mListBody"></div>
+    <div class="modal__foot"><button class="btn" data-close="mList">取 消</button><button class="btn btn--primary" id="listOk">确 定</button></div>
+  </div>
+</div>
+
+<!-- ================= 二次确认 ================= -->
+<div class="mask mask--top" id="mConfirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="mConfirmTitle">
+  <div class="modal modal--sm">
+    <div class="modal__head"><h2 class="modal__title" id="mConfirmTitle">提示</h2><button class="modal__close" data-close="mConfirm" aria-label="关闭">✕</button></div>
+    <div class="modal__body"><p class="confirm"><span class="confirm__icon" aria-hidden="true">!</span><span id="confirmMsg"></span></p></div>
+    <div class="modal__foot"><button class="btn" data-close="mConfirm">取消</button><button class="btn btn--primary" id="confirmOk">确定</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+/* =========================================================
+   资料（虚构）
+   ========================================================= */
+const ME='admin001';
+const STATUSES=['待审核','正常','冻结','停用','禁止投注','临时冻结','ndrp冻结','NDRP提款'];
+const MEMBER_TAGS=['会员标签A','会员标签B','会员标签C','自我约束标签','未满21岁标签','NDRP标签'];
+let cats=[
+  {id:1,name:'GEL Holder',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
+  {id:2,name:'Self Exclusion',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
+  {id:3,name:'Family Exclusion',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
+  {id:4,name:'AFP',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
+  {id:5,name:'PNP',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
+  {id:6,name:'Government Official',on:true,time:'2026-11-20 10:00:00',op:'admin001'}
+];
+let catSeq=7;
+const mk=(o)=>Object.assign({nick:'ok***'+String(o.id).slice(-2),level:'默认层',growth:0,vip:'VIP0',acct:'普通账号',mtype:'平台会员',country:'菲律宾',cur:'PHP',device:'H5',depN:3,wdN:1,reg:'2026-10-02 14:20',last:'2026-11-30 08:55',kyc:'已认证',ulabel:'',remark:''},o);
+let members=[
+  mk({id:80000101,user:'demo_player01',name:'DEMO PLAYER A',bday:'1990-03-14',agent:'agent_demo01',station:'station_d01',online:true,bal:12350,dep:900000,wd:180004,status:'正常',tags:[]}),
+  mk({id:80000102,user:'demo_player02',name:'DEMO PLAYER B',bday:'1988-07-02',agent:'agent_demo01',station:'station_d02',online:true,bal:0,dep:1000,wd:15000,status:'正常',tags:[]}),
+  mk({id:80000103,user:'demo_player03',name:'DEMO PLAYER C',bday:'1995-11-21',agent:'agent_demo02',station:'station_d04',online:false,bal:860,dep:5314,wd:2000,status:'正常',tags:[]}),
+  mk({id:80000104,user:'demo_player04',name:'DEMO PLAYER D',bday:'1999-01-09',agent:'agent_demo01',station:'station_d01',online:true,bal:0,dep:150,wd:0,status:'禁止投注',tags:[]}),
+  mk({id:80000091,user:'demo_player91',name:'DEMO PLAYER E',bday:'1987-09-30',agent:'agent_demo01',station:'station_d03',online:false,bal:4200,dep:12500,wd:3000,status:'正常',tags:[]}),
+  mk({id:80000092,user:'demo_player92',name:'DEMO PLAYER F',bday:'1984-02-11',agent:'agent_demo02',station:'station_d04',online:false,bal:3500,dep:60000,wd:0,status:'NDRP提款',tags:['NDRP标签']}),
+  mk({id:80000093,user:'demo_player93',name:'DEMO PLAYER G',bday:'1979-06-05',agent:'agent_demo01',station:'station_d02',online:false,bal:0,dep:2000,wd:500,status:'ndrp冻结',tags:['NDRP标签']})
+];
+let audits=[
+  {aid:1,uid:80000101,src:'名单比对',hit:{name:'DEMO PLAYER A',bday:'1990-03-14'},time:'2026-11-30 09:12:07',lock:null},
+  {aid:2,uid:80000102,src:'NDRP API',hit:null,api:{fam:'B',first:'DEMO',mid:'PLAYER',bday:'1988-07-02'},time:'2026-11-30 09:31:48',lock:null},
+  {aid:3,uid:80000103,src:'名单比对',hit:{name:'DEMO PLAYER C',bday:'1995-11-21'},time:'2026-11-29 16:02:02',lock:null},
+  {aid:4,uid:80000104,src:'NDRP API',hit:null,api:{fam:'D',first:'DEMO',mid:'PLAYER',bday:'1999-01-09'},time:'2026-11-29 18:33:02',lock:'admin001'},
+  {aid:5,uid:80000091,src:'NDRP API',hit:null,api:{fam:'E',first:'DEMO',mid:'PLAYER',bday:'1987-09-30'},time:'2026-11-26 14:30:11',lock:null,result:'通过',after:'正常',cat:'GEL Holder',note:'APPROVED BY COMPLIANCE',opTime:'2026-11-26 14:48:37',op:'admin001'},
+  {aid:6,uid:80000092,src:'名单比对',hit:{name:'DEMO PLAYER F',bday:'1984-02-11'},time:'2026-11-24 12:58:03',lock:null,result:'拒绝',after:'NDRP提款',cat:'Government Official',note:'',opTime:'2026-11-24 13:19:24',op:'admin002'},
+  {aid:7,uid:80000093,src:'NDRP API',hit:null,api:{fam:'G',first:'DEMO',mid:'PLAYER',bday:'1979-06-05'},time:'2026-11-25 10:02:47',lock:null,result:'拒绝',after:'ndrp冻结',cat:'Self Exclusion',note:'',opTime:'2026-11-25 10:21:59',op:'admin001'}
+];
+let black=[
+  {sn:1,full:'DEMO RESTRICTED A',bday:'',time:'2026-11-05 14:59:50',op:'SYSTEM'},
+  {sn:2,full:'DEMO PLAYER A',bday:'1990-03-14',time:'2026-11-10 10:30:09',op:'SYSTEM'},
+  {sn:3,full:'DEMO PLAYER C',bday:'1995-11-21',time:'2026-11-12 18:16:41',op:'SYSTEM'},
+  {sn:4,full:'DEMO PLAYER F',bday:'1984-02-11',time:'2026-11-24 13:19:24',op:'admin002'},
+  {sn:5,full:'DEMO PLAYER G',bday:'1979-06-05',time:'2026-11-25 10:21:59',op:'admin001'}
+];
+let blackSeq=6;
+let white=[{sn:1,user:'demo_player91',full:'DEMO PLAYER E',bday:'1987-09-30',remark:'GEL HOLDER - APPROVED BY COMPLIANCE',time:'2026-11-26 14:48:37',op:'admin001'}];
+let whiteSeq=2;
+let logs=[
+  {time:'2026-11-25 10:21:59',user:'demo_player93',from:'正常',to:'ndrp冻结',op:'admin001',note:'NDRP审核拒绝'},
+  {time:'2026-11-24 13:19:24',user:'demo_player92',from:'正常',to:'NDRP提款',op:'admin002',note:'NDRP审核拒绝'}
+];
+/* 示例资料日期以 2026-11-30 为基准，开启时平移到当天，让「今日」统计有资料 */
+{const base=new Date(2026,10,30),t=new Date(),off=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-base)/864e5);
+ const sh=v=>{if(!v||!/^\d{4}-\d{2}-\d{2}/.test(v))return v;const [y,m,d]=v.slice(0,10).split('-').map(Number),n=new Date(y,m-1,d+off);return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`+v.slice(10);};
+ if(off){audits.forEach(a=>{a.time=sh(a.time);a.opTime=sh(a.opTime);});black.forEach(x=>x.time=sh(x.time));white.forEach(x=>x.time=sh(x.time));logs.forEach(x=>x.time=sh(x.time));cats.forEach(x=>x.time=sh(x.time));members.forEach(m=>{m.reg=sh(m.reg);m.last=sh(m.last);});}}
+/* 操作日志（NDRP审核统计 › 操作日志） */
+let ops=[];
+audits.filter(a=>a.result).sort((x,y)=>x.opTime.localeCompare(y.opTime)).forEach(a=>{const m=members.find(x=>x.id===a.uid);
+  ops.unshift({time:a.opTime,op:a.op,action:a.result,target:m.user,detail:`${a.cat}${a.note?' - '+a.note:''} → ${a.result==='通过'?'NDRP 白名单':'NDRP 黑名单配置'}`});});
+function oplog(action,target,detail){ops.unshift({time:now(),op:ME,action,target,detail});}
+/* 权限树：会员节点下最后新增 NDRP审核（查看、操作） */
+const MEMBER_PERMS=['会员搜索条件','查看会员列表','新增会员','修改会员','删除会员','返点设定','资金明细','注单明细','提款信息','修改余额','交易设定','变更代理','批量更新用户余额','资金明细(新)','导出用户数据','批量更新用户联系方式','导出不隐藏用户数据','第三方游戏','实名认证','实名审核','导出用户电话','换绑邮箱','解绑邮箱','导出用户邮箱','清除稽核记录','解锁金额','发送OTP','发送短信','积分调整','批量临时冻结未KYC会员','批量恢复临时冻结会员','重算任务','批量修改积分','查看会员详情','查看会员解密详情','用户三方RTP配置','实名认证审核(旧接口)','批量设置默认线路'];
+const TREE={id:'top',n:'顶层菜单',c:[
+  {id:'u',n:'用户管理',c:[
+    {id:'u1',n:'总代理'},{id:'u2',n:'代理'},
+    {id:'um',n:'会员',c:[...MEMBER_PERMS.map((n,i)=>({id:'um'+i,n})),{id:'ndrp',n:'NDRP审核',c:[{id:'ndrp-view',n:'查看'},{id:'ndrp-op',n:'操作'}]}]},
+    {id:'u3',n:'在线用户'},{id:'u4',n:'子账号'},{id:'u5',n:'会员等级管理'},{id:'u6',n:'成长值配置'},{id:'u7',n:'投注站'},{id:'u8',n:'下级代理'},
+    {id:'uk',n:'KYC审核',c:[{id:'uk1',n:'查询'},{id:'uk2',n:'锁定'},{id:'uk3',n:'解锁'},{id:'uk4',n:'KYC审核记录'}]},
+    {id:'u9',n:'会员资料修改审核'},{id:'u10',n:'VIP特权'},{id:'u11',n:'用户一级标签变更记录'},{id:'u12',n:'用户二级标签变更记录'},{id:'u13',n:'会员状态变更记录'}]},
+  {id:'t1',n:'查看会员在线统计'},{id:'t2',n:'登录飞单后台'},{id:'t3',n:'查看充值提款统计'},
+  {id:'f',n:'财务管理'},{id:'w',n:'提现管理'},{id:'d',n:'数据报表'},{id:'g',n:'游戏管理'},{id:'a',n:'活动配置'},{id:'s',n:'系统管理'}]};
+const allLeaves=(n,out=[])=>{if(!n.c)out.push(n.id);else n.c.forEach(c=>allLeaves(c,out));return out;};
+let roles=[
+  {id:1,name:'客服专员',sort:'',group:'',time:'2026-01-05 10:00:00',note:'',perms:new Set(['u1','u2','um0','um1','u3'])},
+  {id:2,name:'风控审核员',sort:'8',group:'',time:'2026-02-10 14:30:00',note:'',perms:new Set([...allLeaves(TREE.c[0]),'t1'])},
+  {id:3,name:'合规审核员',sort:'',group:'',time:'2026-11-30 09:00:00',note:'仅查看 NDRP 审核',perms:new Set(['um0','um1','ndrp-view'])},
+  {id:4,name:'财务专员',sort:'',group:'',time:'2026-03-18 09:15:00',note:'',perms:new Set(['t3'])}
+];
+
+/* =========================================================
+   工具
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+const money=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const peso=n=>'₱'+money(n);
+const mem=uid=>members.find(m=>m.id===uid);
+const empty=(cols)=>`<tr><td colspan="${cols}" class="empty">No Data</td></tr>`;
+let toastT;
+function toast(msg,err){const t=$('toast');t.textContent=(err?'✕ ':'✓ ')+msg;t.classList.toggle('toast--err',!!err);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600);}
+function openM(id){$(id).hidden=false;const f=$(id).querySelector('input:not([disabled]):not([type=radio]):not([type=checkbox]),select,textarea');if(f)f.focus();}
+function closeM(id){$(id).hidden=true;}
+let confirmCb=null;
+function ask(msg,cb){$('confirmMsg').textContent=msg;confirmCb=cb;openM('mConfirm');}
+function statusTag(s){
+  const cls={'正常':'tag--on','ndrp冻结':'tag--danger','NDRP提款':'tag--warn','冻结':'tag--danger','临时冻结':'tag--danger','停用':'tag--off','禁止投注':'tag--warn','待审核':'tag--info'}[s]||'tag--off';
+  return `<span class="tag ${cls}">${esc(s)}</span>`;
+}
+function memberCell(m){return `<div class="cell-lines"><span>会员ID：${m.id}</span><span>真实姓名：<b>${esc(m.name)}</b></span><span>生日：${esc(m.bday)}</span><span>上级代理：${esc(m.agent)}</span><span>投注站代码：${esc(m.station)}</span></div>`;}
+const apiName=x=>[x.first,x.mid,x.fam].filter(Boolean).join(' ');
+function hitCell(a){
+  return a.src==='名单比对'
+    ? `<div class="cell-lines"><span>名单全名：<b>${esc(a.hit.name)}</b></span><span>名单生日：<b>${esc(a.hit.bday||'')}</b></span></div>`
+    : `<div class="cell-lines"><span>NDRP 全名：<b>${esc(apiName(a.api))}</b></span><span>生日：<b>${esc(a.api.bday||'')}</b></span></div>`;
+}
+function fillCatSelect(sel,withAll){
+  const list=withAll?cats:cats.filter(c=>c.on);
+  sel.innerHTML=(withAll?'<option value="">全部</option>':'<option value="">请选择</option>')+list.map(c=>`<option>${esc(c.name)}</option>`).join('');
+}
+function inRange(t,f,to){const d=String(t||'');return (!f||d>=f)&&(!to||d<=to);}
+function matchKw(m,key,kw){if(!kw)return true;const k=kw.toLowerCase();return String(m.id)===kw||m.user.toLowerCase().includes(k)||m.name.toLowerCase().includes(k);}  /* 用户名／姓名模糊、会员ID完全比对 */
+(function tick(){const d=new Date();$('clock').textContent=`当前时间：${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} +08:00`;setTimeout(tick,1000);})();
+
+/* =========================================================
+   日期时间区间选择器（比照 el-date-picker type=datetimerange／daterange）
+   ========================================================= */
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmtD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d);};
+const sameDay=(x,y)=>x&&y&&fmtD(x)===fmtD(y);
+const ICON_CLOCK='<svg class="drp__icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ICON_CAL='<svg class="drp__icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+let openDrp=null;
+function makeDrp(el){
+  const dt=el.dataset.type!=='date', ph=[el.dataset.start||'开始日期',el.dataset.end||'结束日期'];
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+  const def=()=>el.dataset.default==='today'?[today()+(dt?' 00:00:00':''),today()+(dt?' 23:59:59':'')]:['',''];
+  const api={from:'',to:'',reset(){[api.from,api.to]=def();paint();},clear(){api.from=api.to='';paint();}};
+  [api.from,api.to]=def();
+  let a=null,b=null,hover=null,ta='00:00:00',tb='23:59:59',view=new Date();view.setDate(1);
+  el.tabIndex=0;el.setAttribute('role','button');
+  el.innerHTML=`${dt?ICON_CLOCK:ICON_CAL}<span class="drp__val"></span><span class="drp__sep">至</span><span class="drp__val"></span><button type="button" class="drp__clear" aria-label="清除">✕</button><div class="drp__panel${dt?'':' drp__panel--date'}" hidden></div>`;
+  const [v1,v2]=el.querySelectorAll('.drp__val'),clr=el.querySelector('.drp__clear'),panel=el.querySelector('.drp__panel');
+  function paint(){v1.textContent=api.from||ph[0];v2.textContent=api.to||ph[1];v1.classList.toggle('is-ph',!api.from);v2.classList.toggle('is-ph',!api.to);clr.classList.toggle('has',!!api.from);}
+  function monthHtml(y,m,side){
+    const first=new Date(y,m,1),start=new Date(y,m,1-(first.getDay()||7)),today=new Date(),end=b||(a&&hover);
+    const lo=a&&end?(a<end?a:end):null,hi=a&&end?(a<end?end:a):null;
+    let cells='';
+    for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),out=d.getMonth()!==m;
+      const cls=['drp__day'];
+      if(!out){if(sameDay(d,today))cls.push('is-today');if(sameDay(d,a)||sameDay(d,b))cls.push('is-edge');if(lo&&d>=lo&&d<=hi)cls.push('in-range');}
+      cells+=`<button type="button" class="${cls.join(' ')}" ${out?'disabled':`data-day="${fmtD(d)}"`}><span>${d.getDate()}</span></button>`;}
+    const nav=side==='l'?`<span class="drp__navs"><button type="button" class="drp__nav" data-nav="-12" aria-label="上一年">«</button><button type="button" class="drp__nav" data-nav="-1" aria-label="上个月">‹</button></span>`
+                        :`<span class="drp__navs drp__navs--r"><button type="button" class="drp__nav" data-nav="1" aria-label="下个月">›</button><button type="button" class="drp__nav" data-nav="12" aria-label="下一年">»</button></span>`;
+    return `<div class="drp__month"><div class="drp__mhead">${side==='l'?nav:'<span class="drp__navs"></span>'}<span>${y} ${MONTHS[m]}</span>${side==='r'?nav:'<span class="drp__navs"></span>'}</div>
+      <div class="drp__grid">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<span class="drp__wd">${w}</span>`).join('')}${cells}</div></div>`;
+  }
+  function draw(){
+    const R=new Date(view.getFullYear(),view.getMonth()+1,1);
+    panel.innerHTML=`<div class="drp__head"><input class="input" readonly value="${a?fmtD(a):''}" placeholder="开始日期" aria-label="开始日期">${dt?`<input class="input" data-time="a" value="${ta}" aria-label="开始时间">`:''}
+      <span class="drp__arrow" aria-hidden="true">›</span><input class="input" readonly value="${b?fmtD(b):''}" placeholder="结束日期" aria-label="结束日期">${dt?`<input class="input" data-time="b" value="${tb}" aria-label="结束时间">`:''}</div>
+      <div class="drp__months">${monthHtml(view.getFullYear(),view.getMonth(),'l')}${monthHtml(R.getFullYear(),R.getMonth(),'r')}</div>
+      <div class="drp__foot"><button type="button" class="link" data-act="clear">Clear</button><button type="button" class="btn btn--sm" data-act="ok" ${a&&b?'':'disabled'}>OK</button></div>`;
+  }
+  function show(){if(openDrp&&openDrp!==close)openDrp();a=api.from?parseD(api.from):null;b=api.to?parseD(api.to):null;hover=null;
+    ta=api.from&&dt?api.from.slice(11):'00:00:00';tb=api.to&&dt?api.to.slice(11):'23:59:59';
+    view=a?new Date(a.getFullYear(),a.getMonth(),1):new Date(new Date().getFullYear(),new Date().getMonth(),1);
+    draw();panel.hidden=false;el.classList.add('is-open');openDrp=close;}
+  function close(){panel.hidden=true;el.classList.remove('is-open');if(openDrp===close)openDrp=null;}
+  el.addEventListener('click',e=>{
+    if(e.target.closest('.drp__clear')){e.stopPropagation();api.reset();close();return;}
+    if(!e.target.closest('.drp__panel')){panel.hidden?show():close();return;}
+    const day=e.target.closest('[data-day]'),nav=e.target.closest('[data-nav]'),act=e.target.closest('[data-act]');
+    if(day){const d=parseD(day.dataset.day);if(!a||b){a=d;b=null;}else if(d<a){b=a;a=d;}else b=d;draw();}
+    else if(nav){view=new Date(view.getFullYear(),view.getMonth()+Number(nav.dataset.nav),1);draw();}
+    else if(act&&act.dataset.act==='clear'){api.reset();close();}
+    else if(act&&act.dataset.act==='ok'&&a&&b){api.from=fmtD(a)+(dt?' '+ta:'');api.to=fmtD(b)+(dt?' '+tb:'');paint();close();}
+  });
+  panel.addEventListener('mouseover',e=>{const day=e.target.closest('[data-day]');if(day&&a&&!b){const d=parseD(day.dataset.day);if(!sameDay(d,hover)){hover=d;draw();}}});
+  panel.addEventListener('change',e=>{const t=e.target.dataset.time;if(!t)return;const ok=/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(e.target.value.trim());
+    if(ok){t==='a'?ta=e.target.value.trim():tb=e.target.value.trim();}else e.target.value=t==='a'?ta:tb;});
+  el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===el){e.preventDefault();panel.hidden?show():close();}if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();close();}});
+  el._drp=api;paint();
+}
+document.querySelectorAll('.drp').forEach(makeDrp);
+document.addEventListener('click',e=>{if(openDrp&&!e.target.closest('.drp.is-open'))openDrp();},true);
+
+/* =========================================================
+   页面切换
+   ========================================================= */
+const TABS=['audit','history','category','stats'];
+const PAGES=[...TABS,'member','statuslog','perm','black','white'];
+function go(p){
+  if(!PAGES.includes(p))p='audit';
+  document.querySelectorAll('[data-page]').forEach(s=>s.hidden=!s.dataset.page.split(' ').includes(p));
+  document.querySelectorAll('[data-tab]').forEach(t=>t.hidden=t.dataset.tab!==p);
+  document.querySelectorAll('.subtab').forEach(b=>{const on=b.dataset.go===p;b.classList.toggle('subtab--on',on);b.setAttribute('aria-selected',on);});
+  const nav=TABS.includes(p)?'audit':p;
+  document.querySelectorAll('.nav__sub').forEach(b=>b.classList.toggle('nav__sub--on',b.dataset.nav===nav));
+  try{history.replaceState(null,'','#'+p);}catch(e){}
+  renderAll();
+}
+function renderAll(){renderAudit();renderHistory();renderCats();renderStats();renderMembers();renderLogs();renderRoles();renderBlack();renderWhite();}
+
+/* =========================================================
+   Tab 1：NDRP审核
+   ========================================================= */
+const pendingList=()=>audits.filter(a=>!a.result);
+function renderAudit(){
+  const key=$('aKey').value,kw=$('aKw').value.trim(),lk=$('aSt').value;
+  const rows=pendingList().filter(a=>{const m=mem(a.uid);return matchKw(m,key,kw)&&(!lk||(lk==='yes')===!!a.lock);})
+    .sort((x,y)=>x.time.localeCompare(y.time));
+  const pend=pendingList().length, fmt=pend>99?'99+':String(pend);
+  $('pendCount').textContent=fmt;$('grpCount').textContent=fmt;   /* 侧栏数字：子项目显示未审核笔数，主项目显示其下子项目合计（沿用既有选单规则） */
+  $('topNdrpCount').textContent=fmt;   /* 顶部提示：未审核笔数（待审核＋处理中） */
+  $('aBody').innerHTML=rows.length?rows.map(a=>{
+    const m=mem(a.uid);
+    let ops;
+    if(!a.lock) ops=`<button class="btn btn--warn btn--sm" data-lock="${a.aid}">锁定</button>`;
+    else if(a.lock===ME) ops=`<div class="ops ops--col"><button class="btn btn--success btn--sm" data-pass="${a.aid}">加入白名单</button><button class="btn btn--danger btn--sm" data-reject="${a.aid}">加入黑名单</button><button class="link" data-unlock="${a.aid}">解锁</button></div>`;
+    else ops=`<span class="muted">${esc(a.lock)} 处理中</span>`;
+    return `<tr><td>${m.online?'<span class="tag tag--on">在线</span><br><button class="link" data-kick="'+m.id+'">踢下线</button>':'<span class="tag tag--off">离线</span>'}</td>
+      <td>${esc(m.user)}</td><td>${memberCell(m)}</td><td>${hitCell(a)}</td>
+      <td><div class="cell-lines"><span>余额：<b class="num">${peso(m.bal)}</b></span><span>存款总额：${peso(m.dep)}</span><span>提款总额：${peso(m.wd)}</span></div></td>
+      <td class="time num">${a.time}</td><td>${statusTag(m.status)}</td>
+      <td>${a.lock?'<span class="tag tag--warn">已锁定</span>':'<span class="tag tag--off">未锁定</span>'}</td>
+      <td>${a.lock?esc(a.lock):''}</td><td>${ops}</td></tr>`;
+  }).join(''):empty(10);
+  $('aTotal').textContent='Total '+rows.length;
+}
+$('aBody').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.kick){const m=mem(+b.dataset.kick);ask(`确定将 ${m.user} 踢下线吗？`,()=>{m.online=false;oplog('踢下线',m.user,'所有会话已结束');renderAll();toast('已踢下线');});return;}
+  const id=+(b.dataset.lock||b.dataset.unlock||b.dataset.pass||b.dataset.reject||0);
+  const a=audits.find(x=>x.aid===id);if(!a)return;
+  if(b.dataset.lock!==undefined){
+    if(a.lock&&a.lock!==ME){toast(`此笔已被 ${a.lock} 锁定`,true);renderAudit();return;}
+    a.lock=ME;oplog('锁定',mem(a.uid).user,'审核任务已锁定');renderAudit();toast('锁定成功');
+  }else if(b.dataset.unlock!==undefined){a.lock=null;oplog('解锁',mem(a.uid).user,'审核任务已解锁');renderAudit();toast('已解锁');}
+  else if(b.dataset.pass!==undefined)openAudit(a,'通过');
+  else if(b.dataset.reject!==undefined)openAudit(a,'拒绝');
+});
+$('aQuery').onclick=renderAudit;
+$('aReset').onclick=()=>{$('aKw').value='';$('aSt').selectedIndex=0;renderAudit();};
+
+/* ---------- 审核弹窗 ---------- */
+let curAudit=null,curResult='';
+/* 拒绝后的账号状态由审核人员于弹窗选择（NDRP冻结＝ndrp冻结／NDRP提款） */
+const afterStatus=(m,result)=>result==='通过'?m.status:(document.querySelector('input[name=adSt]:checked')||{}).value;
+function openAudit(a,result){
+  curAudit=a;curResult=result;const m=mem(a.uid);
+  $('adUser').textContent=m.user;$('adId').textContent=m.id;$('adRes').textContent=result;
+  $('adHint').innerHTML=`该会员将自动加入 <b>${result==='通过'?'NDRP白名单':'NDRP名单配置'}</b>.`;
+  $('adStField').hidden=result!=='拒绝';document.querySelectorAll('input[name=adSt]').forEach(r=>r.checked=false);$('adStErr').hidden=true;
+  fillCatSelect($('adCat'),false);$('adCat').classList.remove('is-err');$('adCatErr').hidden=true;
+  $('adNote').value='';
+  openM('mAudit');
+}
+document.querySelectorAll('input[name=adSt]').forEach(r=>r.addEventListener('change',()=>$('adStErr').hidden=true));
+$('adCat').addEventListener('change',function(){if(this.value){this.classList.remove('is-err');$('adCatErr').hidden=true;}});
+$('adOk').onclick=()=>{
+  const cat=$('adCat').value;
+  const stOk=curResult!=='拒绝'||!!document.querySelector('input[name=adSt]:checked');
+  $('adStErr').hidden=stOk;
+  if(!cat){$('adCat').classList.add('is-err');$('adCatErr').hidden=false;}
+  if(!cat||!stOk)return;
+  const a=curAudit,m=mem(a.uid),t=now(),note=$('adNote').value.trim();
+  const before=m.status,after=afterStatus(m,curResult);
+  Object.assign(a,{result:curResult,after,cat,note,opTime:t,op:ME,lock:null});
+  if(curResult==='通过'){
+    const remark=(cat+(note?' - '+note:'')).toUpperCase();
+    const ex=white.find(x=>x.user===m.user);
+    if(ex)Object.assign(ex,{full:m.name,bday:m.bday,remark,time:t,op:ME});
+    else white.push({sn:whiteSeq++,user:m.user,full:m.name,bday:m.bday,remark,time:t,op:ME});
+    oplog('通过',m.user,`${cat}${note?' - '+note:''} → NDRP 白名单`);closeM('mAudit');renderAll();toast(`审核通过，${m.user} 已加入 NDRP白名单`);
+  }else{
+    const ex=black.find(x=>x.full===m.name.toUpperCase()&&x.bday===m.bday);
+    if(ex)Object.assign(ex,{time:t,op:ME});
+    else black.push({sn:blackSeq++,full:m.name.toUpperCase(),bday:m.bday,time:t,op:ME});
+    m.status=after;if(after==='NDRP提款')m.online=false;if(!m.tags.includes('NDRP标签'))m.tags.push('NDRP标签');
+    logs.unshift({time:t,user:m.user,from:before,to:after,op:ME,note:'NDRP审核拒绝'});
+    oplog('拒绝',m.user,`${cat}${note?' - '+note:''} → NDRP 黑名单配置`);closeM('mAudit');renderAll();toast(`审核拒绝，${m.user} 已加入 NDRP名单配置，状态改为「${after}」`);
+  }
+};
+
+/* =========================================================
+   Tab 2：NDRP审核历史
+   ========================================================= */
+function histRows(){
+  const key=$('hKey').value,kw=$('hKw').value.trim(),r=$('hRes').value;
+  return audits.filter(a=>a.result&&matchKw(mem(a.uid),key,kw)&&(!r||a.result===r)).sort((x,y)=>y.opTime.localeCompare(x.opTime));
+}
+function renderHistory(){
+  const rows=histRows();
+  $('hBody').innerHTML=rows.length?rows.map(a=>{const m=mem(a.uid);const ok=a.result==='通过';
+    return `<tr><td>${esc(m.user)}</td><td>${memberCell(m)}</td><td>${hitCell(a)}</td><td class="time num">${a.time}</td>
+      <td><span class="${ok?'res--ok':'res--no'}">${a.result}</span><br><button class="link" data-go="${ok?'white':'black'}">${ok?'查看 NDRP白名单':'查看 NDRP名单配置'}</button></td>
+      <td>${statusTag(a.after)}</td><td>${esc(a.cat)}</td><td><div class="remark" title="${esc(a.note)}">${esc(a.note)}</div></td>
+      <td class="time num">${a.opTime}</td><td>${esc(a.op)}</td></tr>`;}).join(''):empty(10);
+  $('hTotal').textContent='Total '+rows.length;
+}
+$('hQuery').onclick=renderHistory;
+$('hReset').onclick=()=>{$('hKw').value='';$('hRes').selectedIndex=0;renderHistory();};
+$('hExport').onclick=()=>toast(`已导出 ${histRows().length} 笔审核历史`);
+
+/* =========================================================
+   Tab 3：NDRP类别配置
+   ========================================================= */
+function renderCats(){
+  $('cBody').innerHTML=cats.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.name)}</td><td>${c.on?'<span class="tag tag--on">启用</span>':'<span class="tag tag--off">停用</span>'}</td>
+    <td class="time num">${c.time}</td><td>${esc(c.op)}</td>
+    <td><div class="ops__row"><button class="btn btn--primary btn--sm" data-cedit="${c.id}">编辑</button><button class="btn ${c.on?'btn--danger':'btn--success'} btn--sm" data-ctog="${c.id}">${c.on?'停用':'启用'}</button></div></td></tr>`).join('');
+}
+let editCat=null;
+function openCat(c){editCat=c;$('mCatTitle').textContent=c?'编辑类别':'新增类别';$('catName').value=c?c.name:'';$('catName').classList.remove('is-err');$('catErr').hidden=true;openM('mCat');}
+$('cAdd').onclick=()=>openCat(null);
+$('cBody').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-cedit]'),tg=e.target.closest('[data-ctog]');
+  if(ed)openCat(cats.find(c=>c.id===+ed.dataset.cedit));
+  if(tg){const c=cats.find(x=>x.id===+tg.dataset.ctog);
+    if(c.on&&cats.filter(x=>x.on).length===1){toast('至少需保留一个启用的类别',true);return;}
+    ask(c.on?`确定停用「${c.name}」吗？停用后审核时不可选择此类别。`:`确定启用「${c.name}」吗？`,()=>{c.on=!c.on;c.time=now();c.op=ME;renderCats();toast(c.on?'已启用':'已停用');});}
+});
+$('catOk').onclick=()=>{
+  const n=$('catName').value.trim();
+  const err=!n?'请输入类别名称':cats.some(c=>c!==editCat&&c.name.toLowerCase()===n.toLowerCase())?'类别名称已存在':'';
+  if(err){$('catName').classList.add('is-err');$('catErr').textContent=err;$('catErr').hidden=false;return;}
+  if(editCat)Object.assign(editCat,{name:n,time:now(),op:ME});else cats.push({id:catSeq++,name:n,on:true,time:now(),op:ME});
+  const was=!!editCat;closeM('mCat');renderCats();toast(was?'修改成功':'新增成功');
+};
+$('catName').addEventListener('input',function(){this.classList.remove('is-err');$('catErr').hidden=true;});
+
+/* =========================================================
+   Tab 4：NDRP审核统计
+   ========================================================= */
+/* NDRP审核统计：所有项目皆依查询日期区间显示 */
+const dIn=(t,f,to)=>{const d=String(t||'').slice(0,10);return (!f||d>=f)&&(!to||d<=to);};
+let sAct='全部';
+function renderStats(){
+  const f=$('sRange')._drp.from,t=$('sRange')._drp.to;
+  const done=audits.filter(a=>a.result&&dIn(a.opTime,f,t)), sub=audits.filter(a=>dIn(a.time,f,t));
+  const N=done.filter(a=>a.result==='通过').length,R=done.length-N;
+  const pend=sub.filter(a=>!a.result&&!a.lock).length,proc=sub.filter(a=>!a.result&&a.lock).length;
+  const wN=white.filter(x=>dIn(x.time,f,t)).length,bN=black.filter(x=>dIn(x.time,f,t)).length;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const card=(k,v,c='')=>`<div class="card ${c}"><span class="card__k">${k}</span><span class="card__v">${v}</span></div>`;
+  $('sCards').innerHTML=card('提交总人数',sub.length)+card('已审核人数',done.length)+card('通过（已加白）',N,'card--ok')+card('拒绝（已加黑）',R,'card--no')
+    +card('通过比例',pct(N,done.length),'card--ok')+card('待审核',pend,'card--warn')+card('处理中（已锁定）',proc,'card--warn')
+    +card('NDRP 白名单记录数',wN,'card--x')+card('NDRP 黑名单记录数',bN,'card--x');
+  const group=(arr,key)=>{const m={};arr.forEach(a=>{const g=m[key(a)]??={n:0,r:0};a.result==='通过'?g.n++:g.r++;});return m;};
+  const byCat=group(done,a=>a.cat),catMax=Math.max(1,...Object.values(byCat).map(g=>g.n+g.r));
+  /* 分布：该类别内 通过／拒绝 的比例（百分比文字） */
+  const bar=(n,r)=>{const t=n+r,pn=t?Math.round(n/t*100):0,pr=t?100-pn:0;
+    return `<div class="dist"><span class="dist__txt"><span class="res--ok">通过 ${pn}%</span> ／ <span class="res--no">拒绝 ${pr}%</span></span></div>`;};
+  $('sCat').innerHTML=Object.entries(byCat).sort((a,b)=>(b[1].n+b[1].r)-(a[1].n+a[1].r)).map(([k,g])=>`<tr><td>${esc(k)}</td><td class="res--ok">${g.n}</td><td class="res--no">${g.r}</td><td><b>${g.n+g.r}</b></td><td>${bar(g.n,g.r)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+  const byOp=group(done,a=>a.op);
+  $('sOp').innerHTML=Object.entries(byOp).map(([k,g])=>`<tr><td>${esc(k)}</td><td class="res--ok">${g.n}</td><td class="res--no">${g.r}</td><td><b>${g.n+g.r}</b></td><td>${pct(g.n,g.n+g.r)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+  const days={};sub.forEach(a=>{const d=a.time.slice(0,10);(days[d]??={s:0,n:0,r:0,p:0}).s++;if(!a.result)days[d].p++;});
+  done.forEach(a=>{const d=a.opTime.slice(0,10);days[d]??={s:0,n:0,r:0,p:0};a.result==='通过'?days[d].n++:days[d].r++;});
+  $('sDay').innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,g])=>`<tr><td class="num">${d}</td><td>${g.s}</td><td class="res--ok">${g.n}</td><td class="res--no">${g.r}</td><td style="color:var(--c-warn)">${g.p}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+  const acts=['全部',...new Set(ops.filter(l=>dIn(l.time,f,t)).map(l=>l.action))];if(!acts.includes(sAct))sAct='全部';
+  $('sAct').innerHTML=acts.map(a=>`<option ${a===sAct?'selected':''}>${esc(a)}</option>`).join('');
+  const lg=ops.filter(l=>dIn(l.time,f,t)&&(sAct==='全部'||l.action===sAct));
+  const actCls=a=>a==='通过'?'act act--ok':(a==='拒绝'?'act act--no':'act');
+  $('sLog').innerHTML=lg.map(l=>`<tr><td class="time num">${l.time}</td><td>${esc(l.op)}</td><td><span class="${actCls(l.action)}">${esc(l.action)}</span></td><td>${esc(l.target)}</td><td class="left">${esc(l.detail)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">暂无操作记录</td></tr>';
+  $('sLogTotal').textContent='合计 '+lg.length;
+}
+$('sQuery').onclick=renderStats;
+$('sReset').onclick=()=>{$('sRange')._drp.clear();sAct='全部';renderStats();};   /* 同需求原型：重置清空日期与操作类型 */
+$('sAct').addEventListener('change',function(){sAct=this.value;renderStats();});
+$('sExport').onclick=()=>toast('已导出操作日志');
+
+/* =========================================================
+   会员
+   ========================================================= */
+$('mSt').innerHTML='<option value="">全部状态</option>'+STATUSES.map(s=>`<option>${s}</option>`).join('');
+$('lgTo').innerHTML='<option value="">全部</option>'+STATUSES.map(s=>`<option>${s}</option>`).join('');
+function renderMembers(){
+  const st=$('mSt').value,kw=$('mKw').value.trim().toLowerCase();
+  const rows=members.filter(m=>(!st||m.status===st)&&(!kw||[m.user,String(m.id),m.name.toLowerCase()].some(v=>v.includes(kw))));
+  $('mBody').innerHTML=rows.length?rows.map(m=>`<tr><td>${m.online?'<span class="tag tag--on">在线</span><br><button class="link" data-mkick="'+m.id+'">踢下线</button>':'<span class="tag tag--warn">离线</span>'}</td>
+    <td><div class="avatar-lg" role="img" aria-label="头像"></div></td>
+    <td><div class="cell-lines"><span>会员ID：${m.id}</span><span>会员名：${esc(m.user)}</span><span>真实姓名：${esc(m.name)}</span><span>昵称：${esc(m.nick)}</span><span>上级代理：${esc(m.agent)}</span><span>投注站代码：${esc(m.station)}</span><span>国家：<span class="red">${m.country}</span></span><span>币种：<span class="red">${m.cur}</span></span></div></td>
+    <td><div class="cell-lines"><span>会员层级：${m.level}</span><span>成长值：${m.growth}</span><span>等级：${m.vip}</span><span>账号类型：${m.acct}</span><span>会员类型：${m.mtype}</span></div></td>
+    <td><div class="cell-lines"><span>余额：<span class="red">${money(m.bal)}</span></span><span>余额宝：0.00</span><span>欠款：0.00</span><span>锁定额度：0.00</span><span>会员积分：0.00</span></div></td>
+    <td><div class="cell-lines"><span>存款总额：${money(m.dep)}</span><span>提款总额：${money(m.wd)}</span><span>存款次数：${m.depN}</span><span>提款次数：${m.wdN}</span></div></td>
+    <td>${statusTag(m.status)}</td>
+    <td><div class="cell-lines"><span>新增时间：${m.reg}</span><span>最后登录：${m.last}</span><span>首存时间：–</span></div></td>
+    <td><span class="tag tag--on">${m.kyc}</span></td>
+    <td>${m.tags.map(t=>`<span class="tag tag--danger">${esc(t)}</span>`).join(' ')}</td><td>${esc(m.ulabel)}</td><td>${esc(m.remark)}</td>
+    <td><div class="ops__row"><button class="link" data-edit="${m.id}">编辑用户</button><button class="link">详情</button><button class="link">资金明细</button><button class="link">资金明细(新)</button><button class="link">注单明细</button></div><button class="btn btn--sm" style="margin-top:6px">更多...</button></td></tr>`).join(''):empty(13);
+  $('mTotal').textContent='Total '+rows.length;
+}
+$('mQuery').onclick=renderMembers;
+$('mBody').addEventListener('click',e=>{
+  const k=e.target.closest('[data-mkick]');if(k){const m=mem(+k.dataset.mkick);ask(`确定将 ${m.user} 踢下线吗？`,()=>{m.online=false;oplog('踢下线',m.user,'所有会话已结束');renderAll();toast('已踢下线');});return;}
+  const b=e.target.closest('[data-edit]');if(b)openEdit(mem(+b.dataset.edit));
+});
+/* ---------- 编辑用户 ---------- */
+let editMem=null;
+const TEXT_FIELDS=['名字','中间名','姓氏'];
+function openEdit(m){
+  editMem=m;
+  const row=(label,ctl)=>`<div class="frow"><span class="frow__label">${label}：</span><div class="frow__ctl">${ctl}</div></div>`;
+  const txt=(label,val='',dis=false)=>row(label,`<input class="input" value="${esc(val)}" ${dis?'disabled':''} aria-label="${label}">`);
+  const sel=(label,opts)=>row(label,`<select class="select" aria-label="${label}">${opts.map(o=>`<option>${o}</option>`).join('')}</select>`);
+  const nameParts=m.name.split(' ');
+  $('edBody').innerHTML=
+    row('账号',`<span class="frow__val">${esc(m.user)}</span>`)+
+    row('状态',`<div class="radios" role="radiogroup" aria-label="状态">${STATUSES.map(s=>`<label><input type="radio" name="edSt" value="${s}" ${s===m.status?'checked':''}> ${s}</label>`).join('')}</div>`)+
+    txt('登录密码','',true)+txt('真实姓名',m.name,true)+txt('名字',nameParts[0])+
+    row('中间名',`<div class="combo"><input class="input" style="flex:1" aria-label="中间名" value="${esc(nameParts.length>2?nameParts[1]:'')}"><label class="chk-inline" style="color:var(--c-text-2)"><input type="checkbox"> 无</label></div>`)+
+    txt('姓氏',nameParts[nameParts.length-1])+txt('昵称',m.nick)+
+    row('性别',`<div class="radios"><label><input type="radio" name="edSex"> 女</label><label><input type="radio" name="edSex"> 男</label><label><input type="radio" name="edSex"> 其他</label></div>`)+
+    sel('会员层级',['默认层'])+txt('投注站名称',m.station,true)+row('生日',`<input type="date" class="input" value="${m.bday}" aria-label="生日">`)+
+    ['身分证字号','薪资来源','薪资范围','身分证件类别','电话前缀国码','手机号','邮箱','国籍','出生地','工作性质','当前地址','省/城市','邮递区号','永久居住地','省/城市','邮递区号','QQ','微信','zalo','whatsapp','telegram','facebook','安全问题','安全问题回答','提款密码','备注'].map(l=>txt(l,l==='国籍'?'菲律宾':'')).join('')+
+    row('新增备注',`<input class="input" id="edNote" maxlength="200" aria-label="新增备注">`)+
+    row('停止第三方返水',`<button class="switch" role="switch" aria-checked="false" aria-label="停止第三方返水"></button>`)+
+    row('停止体育返水',`<button class="switch" role="switch" aria-checked="false" aria-label="停止体育返水"></button>`)+
+    txt('当天最大充值返利次数','')+
+    ['Google授权登录','Apple授权登录','Facebook授权登录','Telegram授权登录'].map(l=>row(l,'<span class="frow__val">未关联</span>')).join('')+
+    row('会员标签',`<div class="radios">${MEMBER_TAGS.map(t=>`<label><input type="checkbox" ${m.tags.includes(t)?'checked':''} value="${t}" class="edTag"> ${t}</label>`).join('')}</div>`)+
+    row('今日密码错误次数',`<span class="frow__val">0次 <button class="link">清除</button></span>`);
+  openM('mEdit');
+}
+$('edBody').addEventListener('click',e=>{const s=e.target.closest('.switch');if(s)s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true');});
+$('edOk').onclick=()=>{
+  const to=document.querySelector('input[name="edSt"]:checked').value,from=editMem.status;
+  editMem.tags=[...document.querySelectorAll('.edTag:checked')].map(c=>c.value);
+  if(to!==from){editMem.status=to;if(to==='NDRP提款')editMem.online=false;logs.unshift({time:now(),user:editMem.user,from,to,op:ME,note:$('edNote').value.trim()});}
+  closeM('mEdit');renderAll();toast('修改成功');
+};
+
+/* =========================================================
+   会员状态变更记录
+   ========================================================= */
+function renderLogs(){
+  const kw=$('lgKw').value.trim().toLowerCase(),to=$('lgTo').value;
+  const rows=logs.filter(l=>(!kw||l.user.toLowerCase().includes(kw))&&(!to||l.to===to));
+  $('logBody').innerHTML=rows.length?rows.map(l=>`<tr><td>${esc(l.user)}</td><td>${statusTag(l.from)}</td><td>${statusTag(l.to)}</td><td>${esc(l.op)}</td><td class="time num">${l.time}</td><td class="left">${esc(l.note)||'—'}</td></tr>`).join(''):empty(6);
+  $('logTotal').textContent='Total '+rows.length;
+}
+$('lgQuery').onclick=renderLogs;
+
+/* =========================================================
+   权限管理：角色列表＋编辑弹窗（权限树）
+   ========================================================= */
+function renderRoles(){
+  $('roleBody').innerHTML=roles.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.sort)}</td><td>${esc(r.group)}</td><td class="time num">${r.time}</td><td>${esc(r.note)}</td>
+    <td><div class="ops__row"><button class="btn btn--sm" data-role="${r.id}">编辑</button><button class="btn btn--danger btn--sm">删除</button></div></td></tr>`).join('');
+}
+const OPEN=new Set(['top','u','um','ndrp']);
+let editRole=null,checked=new Set();
+function leafIds(n){return allLeaves(n);}
+function nodeState(n){if(!n.c)return checked.has(n.id)?'all':'none';const l=leafIds(n),k=l.filter(x=>checked.has(x)).length;return k===0?'none':k===l.length?'all':'some';}
+function treeHtml(n){
+  const st=nodeState(n),has=!!n.c,open=OPEN.has(n.id);
+  return `<li><div class="tree__row"><button class="tree__tog ${has?'':'tree__tog--leaf'}" data-tog="${n.id}" aria-label="${open?'收合':'展开'} ${esc(n.n)}" ${has?'':'tabindex="-1"'}>${has?(open?'▼':'▶'):''}</button>
+    <label><input type="checkbox" data-node="${n.id}" ${st==='all'?'checked':''} ${st==='some'?'data-ind="1"':''}> ${esc(n.n)}</label></div>
+    ${has&&open?`<ul class="tree">${n.c.map(treeHtml).join('')}</ul>`:''}</li>`;
+}
+function find(n,id){if(n.id===id)return n;for(const c of n.c||[]){const r=find(c,id);if(r)return r;}return null;}
+function drawTree(){$('permTree').innerHTML=treeHtml(TREE);$('permTree').querySelectorAll('[data-ind]').forEach(c=>c.indeterminate=true);}
+$('roleBody').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;
+  editRole=roles.find(r=>r.id===+b.dataset.role);checked=new Set(editRole.perms);
+  $('roleName').value=editRole.name;$('roleSort').value=editRole.sort;$('roleGroup').value=editRole.group;$('roleNote').value=editRole.note;
+  drawTree();openM('mRole');});
+$('permTree').addEventListener('click',e=>{const t=e.target.closest('[data-tog]');if(!t||t.classList.contains('tree__tog--leaf'))return;const id=t.dataset.tog;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);drawTree();});
+$('permTree').addEventListener('change',e=>{const id=e.target.dataset.node;if(!id)return;const ls=leafIds(find(TREE,id));ls.forEach(l=>e.target.checked?checked.add(l):checked.delete(l));drawTree();});
+$('roleOk').onclick=()=>{if(!$('roleName').value.trim()){$('roleName').classList.add('is-err');return;}
+  Object.assign(editRole,{name:$('roleName').value.trim(),sort:$('roleSort').value.trim(),group:$('roleGroup').value.trim(),note:$('roleNote').value.trim(),perms:new Set(checked)});
+  closeM('mRole');renderRoles();toast('保存成功');};
+$('roleName').addEventListener('input',function(){this.classList.remove('is-err');});
+
+/* =========================================================
+   NDRP名单配置／NDRP白名单
+   ========================================================= */
+function renderBlack(){
+  const kw=$('bKw').value.trim().toLowerCase();const rows=black.filter(x=>!kw||x.full.toLowerCase().includes(kw));
+  $('bBody').innerHTML=rows.length?rows.map(x=>`<tr><td>${x.sn}</td><td>${esc(x.full)}</td><td class="num">${esc(x.bday)}</td><td class="time num">${x.time}</td><td>${esc(x.op)}</td>
+    <td><div class="ops__row"><button class="btn btn--primary btn--sm" data-bedit="${x.sn}">修改</button><button class="btn btn--danger btn--sm" data-bdel="${x.sn}">删除</button></div></td></tr>`).join(''):empty(6);
+  $('bTotal').textContent='Total '+rows.length;
+}
+function renderWhite(){
+  const kw=$('wKw').value.trim().toLowerCase();const rows=white.filter(x=>!kw||x.user.toLowerCase().includes(kw)).slice().sort((a,b)=>b.sn-a.sn);
+  $('wBody').innerHTML=rows.length?rows.map(x=>`<tr><td>${x.sn}</td><td>${esc(x.user)}</td><td>${esc(x.full)}</td><td class="num">${esc(x.bday)}</td><td><div class="remark">${esc(x.remark)}</div></td><td class="time num">${x.time}</td><td>${esc(x.op)}</td>
+    <td><div class="ops__row"><button class="btn btn--primary btn--sm" data-wedit="${x.sn}">修改</button><button class="btn btn--danger btn--sm" data-wdel="${x.sn}">删除</button></div></td></tr>`).join(''):empty(8);
+  $('wTotal').textContent='Total '+rows.length;
+}
+$('bQuery').onclick=renderBlack;$('wQuery').onclick=renderWhite;
+$('wExport').onclick=()=>toast('已导出 NDRP白名单');
+let listMode=null;
+function openList(kind,item){
+  listMode={kind,item};$('mListTitle').textContent=item?'修改':'新增';
+  $('mListBody').innerHTML=kind==='black'
+    ?`<div class="frow"><label class="frow__label" for="lFull"><span class="req">*</span>全名：</label><div class="frow__ctl"><input id="lFull" class="input" value="${item?esc(item.full):''}"><span class="err" hidden>请输入全名</span></div></div>
+      <div class="frow"><label class="frow__label" for="lBday">生日：</label><div class="frow__ctl"><input id="lBday" type="date" class="input" value="${item?esc(item.bday):''}"></div></div>`
+    :`<div class="frow"><label class="frow__label" for="lUser"><span class="req">*</span>会员名：</label><div class="frow__ctl"><input id="lUser" class="input" placeholder="请输入账号" value="${item?esc(item.user):''}"><span class="err" hidden>请输入会员名</span></div></div>
+      <div class="frow"><label class="frow__label" for="lRemark">备注：</label><div class="frow__ctl"><input id="lRemark" class="input" placeholder="请输入备注" value="${item?esc(item.remark):''}"></div></div>`;
+  openM('mList');
+}
+$('bAdd').onclick=()=>openList('black');$('wAdd').onclick=()=>openList('white');
+$('listOk').onclick=()=>{
+  const {kind,item}=listMode,t=now();
+  if(kind==='black'){const i=$('lFull'),v=i.value.trim().toUpperCase();if(!v){i.classList.add('is-err');i.nextElementSibling.hidden=false;return;}
+    const d={full:v,bday:$('lBday').value,time:t,op:ME};item?Object.assign(item,d):black.push({sn:blackSeq++,...d});oplog(item?'编辑黑名单':'新增黑名单',v,d.bday?'出生日期 '+d.bday:'');}
+  else{const i=$('lUser'),v=i.value.trim(),er=i.nextElementSibling;if(!v){i.classList.add('is-err');er.textContent='请输入会员名';er.hidden=false;return;}
+    const m=members.find(x=>x.user===v);if(!m){i.classList.add('is-err');er.textContent='查无此会员';er.hidden=false;return;}
+    const d={user:v,full:m.name,bday:m.bday,remark:$('lRemark').value.trim(),time:t,op:ME};item?Object.assign(item,d):white.push({sn:whiteSeq++,...d});oplog(item?'编辑白名单':'新增白名单',v,m.name);}
+  closeM('mList');renderAll();toast(item?'修改成功':'新增成功');
+};
+$('bBody').addEventListener('click',e=>{const ed=e.target.closest('[data-bedit]'),dl=e.target.closest('[data-bdel]');
+  if(ed)openList('black',black.find(x=>x.sn===+ed.dataset.bedit));
+  if(dl)ask('确定删除此记录吗？',()=>{const x0=black.find(x=>x.sn===+dl.dataset.bdel);oplog('删除',x0.full,'已从黑名单移除');black=black.filter(x=>x.sn!==+dl.dataset.bdel);renderBlack();toast('删除成功');});});
+$('wBody').addEventListener('click',e=>{const ed=e.target.closest('[data-wedit]'),dl=e.target.closest('[data-wdel]');
+  if(ed)openList('white',white.find(x=>x.sn===+ed.dataset.wedit));
+  if(dl)ask('确定删除此记录吗？',()=>{const x0=white.find(x=>x.sn===+dl.dataset.wdel);oplog('删除',x0.user,'已从白名单移除');white=white.filter(x=>x.sn!==+dl.dataset.wdel);renderWhite();toast('删除成功');});});
+
+/* =========================================================
+   全域事件
+   ========================================================= */
+$('confirmOk').onclick=()=>{closeM('mConfirm');const cb=confirmCb;confirmCb=null;if(cb)cb();};
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return;}
+  const c=e.target.closest('[data-close]');if(c){closeM(c.dataset.close);return;}
+  if(e.target.classList&&e.target.classList.contains('mask'))closeM(e.target.id);
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=[...document.querySelectorAll('.mask')].filter(m=>!m.hidden);if(open.length)closeM(open[open.length-1].id);});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+go(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

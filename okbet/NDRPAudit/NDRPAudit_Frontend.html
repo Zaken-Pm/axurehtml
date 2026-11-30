@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDRP 提款前台原型</title>
+<style>
+/* VOICE  仿真 H5 前台：只有平台画面，不加任何说明面板
+   IDEA   账号状态由登录账号决定（正常／NDRP提款／ndrp冻结）
+   PICTURE 前台画面本身；NDRP 提示弹窗沿用需求方提供的版面
+   COLOUR 主色 #0a5bd8（弹窗按钮蓝）、文字 #4a5568、背景白
+   TYPE / LAYOUT 根字级 16px；画面宽度上限 430px 置中 */
+:root{
+  color-scheme:light;
+  --c-primary:#0a5bd8; --c-primary-d:#0848ad; --c-primary-l:#e7f0ff;
+  --c-text:#1f2733; --c-text-2:#4a5568; --c-text-3:#5f6b7a;
+  --c-border:#dfe4ec; --c-bg:#eef2f8; --c-surface:#fff;
+  --c-danger:#c62f34; --c-danger-l:#fdecec; --c-success:#17784a; --c-success-l:#e6f6ee; --c-warn:#9a5b00; --c-warn-l:#fff4e0;
+  --c-new:#b4106d; --c-new-l:#fbe9f3;
+  --r:12px; --r-s:8px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+  --font:"Avenir Next","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+*{box-sizing:border-box;}
+[hidden]{display:none!important;}
+html{font-size:16px;}
+body{margin:0;font-family:var(--font);color:var(--c-text);background:var(--c-bg);line-height:1.5;}
+h1,h2,h3,p{margin:0;}
+button{font-family:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px;}
+
+/* === App frame === */
+body{background:#dfe5ee;}
+.screen{position:relative;max-width:430px;margin:0 auto;height:100vh;height:100dvh;overflow:hidden;background:#f4f6fa;display:flex;flex-direction:column;box-shadow:0 0 30px rgba(20,40,80,.12);}
+.view{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;}
+.appbar{display:flex;align-items:center;gap:var(--sp-2);padding:12px 16px;background:var(--c-primary);color:#fff;}
+.appbar__logo{font-weight:800;font-size:1.25rem;letter-spacing:.5px;}
+.appbar__back{background:none;border:none;color:#fff;font-size:1.25rem;padding:0 6px 0 0;min-height:32px;}
+.appbar__title{font-weight:600;}
+.appbar__spacer{flex:1;}
+.appbar__bal{font-size:.875rem;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;}
+
+/* login */
+.login{padding:40px 24px;display:flex;flex-direction:column;gap:var(--sp-4);background:#fff;flex:1;}
+.login__logo{font-size:2rem;font-weight:800;color:var(--c-primary);text-align:center;margin-bottom:var(--sp-3);}
+.fld{display:flex;flex-direction:column;gap:6px;}
+.fld label{font-size:.875rem;color:var(--c-text-2);}
+.inp{height:44px;border:1px solid var(--c-border);border-radius:var(--r-s);padding:0 12px;font-size:1rem;font-family:inherit;min-width:0;width:100%;background:#fff;color:var(--c-text);}
+.inp:focus{outline:none;border-color:var(--c-primary);box-shadow:0 0 0 3px var(--c-primary-l);}
+.inp.is-err{border-color:var(--c-danger);}
+.err{font-size:.8125rem;color:var(--c-danger);}
+.btn{min-height:44px;border-radius:var(--r-s);border:1px solid var(--c-border);background:#fff;color:var(--c-text);font-size:1rem;font-weight:600;padding:0 16px;}
+.btn:hover{border-color:var(--c-primary);color:var(--c-primary);}
+.btn:active{transform:translateY(1px);}
+.btn--primary{background:var(--c-primary);border-color:var(--c-primary);color:#fff;}
+.btn--primary:hover{background:var(--c-primary-d);color:#fff;}
+.btn--block{width:100%;}
+
+/* home */
+.wallet{margin:12px;background:#fff;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 8px rgba(20,40,80,.06);}
+.wallet__label{font-size:.8125rem;color:var(--c-text-3);}
+.wallet__bal{font-size:1.75rem;font-weight:700;font-variant-numeric:tabular-nums;}
+.wallet__btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.banner{margin:0 12px;border-radius:var(--r);background:linear-gradient(120deg,#0a5bd8,#3b8cff);color:#fff;padding:18px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.banner b{font-size:1.0625rem;display:block;}
+.banner small{font-size:.8125rem;opacity:.92;}
+.sec-title{margin:16px 12px 8px;font-size:1rem;font-weight:700;}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px;}
+.game{min-height:88px;border:none;border-radius:var(--r);color:#fff;font-weight:700;font-size:.9375rem;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:12px;text-align:left;}
+.game small{font-weight:500;font-size:.8125rem;opacity:.9;}
+.game:active{transform:scale(.98);}
+.g1{background:linear-gradient(135deg,#127a4a,#27b36f);} .g2{background:linear-gradient(135deg,#8a1f4f,#d04a85);}
+.g3{background:linear-gradient(135deg,#a35a00,#e39a28);} .g4{background:linear-gradient(135deg,#3b2a8f,#6a55e0);}
+.promo{margin:0 12px 16px;background:#fff;border-radius:var(--r);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.promo b{display:block;font-size:.9375rem;}
+.promo small{color:var(--c-text-3);font-size:.8125rem;}
+.promo .btn{min-height:36px;font-size:.875rem;}
+
+/* bottom nav */
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--c-border);}
+.tabbar button{background:none;border:none;min-height:56px;font-size:.8125rem;color:var(--c-text-3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.tabbar button i{font-style:normal;font-size:1.125rem;}
+.tabbar .is-on{color:var(--c-primary);font-weight:700;}
+
+/* withdraw & account */
+.card{margin:12px;background:#fff;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:14px;}
+.kv{display:flex;justify-content:space-between;font-size:.9375rem;}
+.kv span{color:var(--c-text-3);}
+.menu{margin:12px;background:#fff;border-radius:var(--r);overflow:hidden;}
+.menu button{display:flex;justify-content:space-between;width:100%;background:none;border:none;border-bottom:1px solid var(--c-border);min-height:52px;padding:0 16px;font-size:.9375rem;color:var(--c-text);text-align:left;align-items:center;}
+.menu button:last-child{border-bottom:none;}
+.menu button:hover{background:#f7f9fc;}
+.menu .is-danger{color:var(--c-danger);}
+
+/* NDRP popup (沿用需求方提供版面) */
+.ndrp-mask{position:absolute;inset:0;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20;}
+.ndrp{background:#fff;border-radius:14px;width:100%;max-width:320px;padding:22px 22px 20px;text-align:center;color:#5a6577;display:flex;flex-direction:column;align-items:center;gap:16px;font-size:1rem;line-height:1.45;}
+.ndrp img{width:72px;height:auto;}
+.ndrp a{color:var(--c-primary);text-decoration:none;}
+.ndrp a:hover{text-decoration:underline;}
+.ndrp .btn{width:100%;font-weight:500;}
+
+/* toast */
+.ptoast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(20,28,40,.88);color:#fff;font-size:.875rem;padding:8px 14px;border-radius:8px;z-index:30;max-width:85%;text-align:center;}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<main class="screen" id="screen">
+
+      <!-- 登录 -->
+      <div class="view" data-view="login">
+        <div class="login">
+          <p class="login__logo">OKBet</p>
+          <div class="fld"><label for="lgUser">Username</label><input id="lgUser" class="inp" value="demo_player92" autocomplete="off"></div>
+          <div class="fld"><label for="lgPwd">Password</label><input id="lgPwd" class="inp" type="password" value="demo1234" autocomplete="off"><span class="err" id="lgErr" hidden></span></div>
+          <button class="btn btn--primary btn--block" id="lgBtn">Log In</button>
+        </div>
+      </div>
+
+      <!-- 首页 -->
+      <div class="view" data-view="home" hidden>
+        <div class="appbar"><span class="appbar__logo">OKBet</span><span class="appbar__spacer"></span><span class="appbar__bal" id="barBal"></span></div>
+        <div class="wallet">
+          <span class="wallet__label">Main Wallet</span><span class="wallet__bal" id="homeBal"></span>
+          <div class="wallet__btns"><button class="btn" data-act="deposit">Deposit</button><button class="btn btn--primary" data-act="withdraw">Withdraw</button></div>
+        </div>
+        <div class="banner"><div><b>Weekend Reload Bonus</b><small>Deposit ₱500, get 20% extra</small></div><button class="btn" data-act="claim" style="min-height:36px;font-size:.875rem">Claim</button></div>
+        <h2 class="sec-title">Games</h2>
+        <div class="games">
+          <button class="game g1" data-act="game" data-name="Sports">Sports<small>Live odds</small></button>
+          <button class="game g2" data-act="game" data-name="Live Casino">Live Casino<small>Baccarat · Roulette</small></button>
+          <button class="game g3" data-act="game" data-name="Slots">Slots<small>500+ titles</small></button>
+          <button class="game g4" data-act="game" data-name="Bingo">Bingo<small>Every 5 min</small></button>
+        </div>
+        <h2 class="sec-title">Promotions</h2>
+        <div class="promo"><div><b>Daily Check-in</b><small>Claim your reward today</small></div><button class="btn" data-act="claim">Claim</button></div>
+      </div>
+
+      <!-- 提款 -->
+      <div class="view" data-view="withdraw" hidden>
+        <div class="appbar"><button class="appbar__back" data-nav="home" aria-label="返回">‹</button><span class="appbar__title">Withdraw</span></div>
+        <div class="card">
+          <div class="kv"><span>Available balance</span><b id="wdBal"></b></div>
+          <div class="fld"><label for="wdAcc">Withdraw to</label><select id="wdAcc" class="inp"><option>GCash ****8812</option><option>Maya ****2045</option></select></div>
+          <div class="fld"><label for="wdAmt">Amount (min ₱100)</label><input id="wdAmt" class="inp" inputmode="decimal" placeholder="Enter amount"><span class="err" id="wdErr" hidden></span></div>
+          <button class="btn btn--primary btn--block" id="wdBtn">Submit</button>
+        </div>
+      </div>
+
+      <!-- 我的 -->
+      <div class="view" data-view="account" hidden>
+        <div class="appbar"><span class="appbar__title">Account</span><span class="appbar__spacer"></span><span class="appbar__bal" id="accBal"></span></div>
+        <div class="menu">
+          <button data-act="profile">Profile <span>›</span></button>
+          <button data-act="records">Transaction Records <span>›</span></button>
+          <button data-act="withdraw">Withdraw <span>›</span></button>
+          <button data-act="deposit">Deposit <span>›</span></button>
+          <button data-act="vip">VIP Rewards <span>›</span></button>
+          <button data-act="cs">Customer Support <span>›</span></button>
+          <button data-act="logout" class="is-danger">Log Out <span>›</span></button>
+        </div>
+      </div>
+
+      <!-- 底部导览 -->
+      <nav class="tabbar" id="tabbar" hidden aria-label="底部导览">
+        <button data-nav="home" class="is-on"><i aria-hidden="true">⌂</i>Home</button>
+        <button data-act="promos"><i aria-hidden="true">★</i>Promos</button>
+        <button data-act="deposit"><i aria-hidden="true">＋</i>Deposit</button>
+        <button data-nav="account"><i aria-hidden="true">☺</i>Account</button>
+      </nav>
+
+      <!-- NDRP 提示弹窗 -->
+      <div class="ndrp-mask" id="ndrp" hidden role="alertdialog" aria-modal="true" aria-labelledby="ndrpText">
+        <div class="ndrp">
+          <img src="data:image/png;base64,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" alt="OKBet mascot">
+          <p id="ndrpText">You are listed in the National Database of Restricted Persons and are prohibited from gambling.</p>
+          <p>If you believe that this is an error, kindly contact OKBet for assistance.</p>
+          <p>Email: <a href="mailto:csd.support@okbet.com">csd.support@okbet.com</a></p>
+          <p>For concerns about withdrawals, account verification, transactions, and other account-related matters, please contact OKBet Customer Support.</p>
+          <button class="btn btn--primary" id="ndrpOk">Okay</button>
+        </div>
+      </div>
+  <div class="ptoast" id="ptoast" hidden role="status"></div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* 示例账号（虚构）：账号状态由后台「会员 › 编辑用户 › 状态」决定 */
+const ACCOUNTS={
+  demo_player01:{status:'正常',bal:12350},
+  demo_player92:{status:'NDRP提款',bal:3500},
+  demo_player93:{status:'ndrp冻结',bal:0}
+};
+const state={user:null,status:null,bal:0,view:'login'};
+const BLOCKED=['game','deposit','claim','vip'];   /* NDRP提款 被拦截的动作 */
+const money=n=>'₱'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let tt;function ptoast(msg){const t=$('ptoast');t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2000);}
+let ndrpAfter=null;
+function showNdrp(after){ndrpAfter=after||null;$('ndrp').hidden=false;$('ndrpOk').focus();}
+function show(v){
+  state.view=v;
+  document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
+  $('tabbar').hidden=v==='login';
+  document.querySelectorAll('#tabbar [data-nav]').forEach(b=>b.classList.toggle('is-on',b.dataset.nav===v));
+  ['barBal','homeBal','accBal','wdBal'].forEach(id=>$(id).textContent=money(state.bal));
+}
+
+/* ---- 登录 ---- */
+$('lgBtn').onclick=()=>{
+  const u=$('lgUser').value.trim(),p=$('lgPwd').value,acc=ACCOUNTS[u];
+  const msg=!u||!p?'Please enter your username and password.':(!acc?'Incorrect username or password.':'');
+  $('lgErr').textContent=msg;$('lgErr').hidden=!msg;$('lgUser').classList.toggle('is-err',!!msg);$('lgPwd').classList.toggle('is-err',!p);
+  if(msg)return;
+  if(acc.status==='ndrp冻结'){showNdrp('stay-login');return;}       /* 既有：无法登录 */
+  state.user=u;state.status=acc.status;state.bal=acc.bal;show('home');
+  if(acc.status==='NDRP提款')showNdrp('login');                       /* 新增：登录后先弹提示 */
+};
+$('ndrpOk').onclick=()=>{$('ndrp').hidden=true;ndrpAfter=null;};
+
+/* ---- 动作分派 ---- */
+function act(a,el){
+  if(state.status==='NDRP提款'&&BLOCKED.includes(a)){showNdrp();return;}
+  switch(a){
+    case 'withdraw':show('withdraw');$('wdAmt').value='';$('wdErr').hidden=true;$('wdAmt').classList.remove('is-err');break;
+    case 'game':ptoast('Entering '+el.dataset.name+'…');break;
+    case 'deposit':ptoast('Opening Deposit…');break;
+    case 'claim':ptoast('Reward claimed');break;
+    case 'vip':ptoast('Opening VIP Rewards…');break;
+    case 'promos':ptoast('Promotions');break;
+    case 'profile':case 'records':case 'cs':ptoast('Opening…');break;
+    case 'logout':ACCOUNTS[state.user].bal=state.bal;state.user=null;state.status=null;show('login');break;
+  }
+}
+$('screen').addEventListener('click',e=>{
+  if(e.target.closest('#ndrp'))return;
+  const n=e.target.closest('[data-nav]');if(n){show(n.dataset.nav);return;}
+  const a=e.target.closest('[data-act]');if(a)act(a.dataset.act,a);
+});
+
+/* ---- 提款 ---- */
+$('wdBtn').onclick=()=>{
+  const v=$('wdAmt').value.trim(),n=Number(v);
+  const msg=!v?'Please enter an amount.':(!/^\d+(\.\d{1,2})?$/.test(v)?'Please enter a valid amount.':(n<100?'Minimum withdrawal is ₱100.':(n>state.bal?'Amount exceeds available balance.':'')));
+  $('wdErr').textContent=msg;$('wdErr').hidden=!msg;$('wdAmt').classList.toggle('is-err',!!msg);
+  if(msg)return;
+  state.bal=Math.round((state.bal-n)*100)/100;show('home');ptoast('Withdrawal request submitted');
+};
+show('login');
+}
+</script>
+</body>
+</html>
