@@ -116,6 +116,7 @@ body{background:#dfe5ee;}
 .nw a{color:var(--c-primary);font-weight:700;text-decoration:none;}
 .nw hr{border:none;border-top:1px solid #e3e8ef;margin:2px 0;}
 .nw .btn{width:100%;font-weight:500;}
+#homeWallet[hidden]+.banner{margin-top:12px;}
 </style>
 </head>
 <body>
@@ -133,8 +134,8 @@ body{background:#dfe5ee;}
 
       <!-- 首页 -->
       <div class="view" data-view="home" hidden>
-        <div class="appbar"><span class="appbar__logo">OKBet</span><span class="appbar__spacer"></span><span class="appbar__bal" id="barBal"></span></div>
-        <div class="wallet">
+        <div class="appbar"><span class="appbar__logo">OKBet</span><span class="appbar__spacer"></span><span class="appbar__bal" id="barBal"></span><button class="btn" id="barLogin" data-nav="login" hidden style="min-height:34px;font-size:.875rem">Log In</button></div>
+        <div class="wallet" id="homeWallet">
           <span class="wallet__label">Main Wallet</span><span class="wallet__bal" id="homeBal"></span>
           <div class="wallet__btns"><button class="btn" data-act="deposit">Deposit</button><button class="btn btn--primary" data-act="withdraw">Withdraw</button></div>
         </div>
@@ -230,7 +231,8 @@ function showNdrp(after){ndrpAfter=after||null;$('ndrp').hidden=false;$('ndrpOk'
 function show(v){
   state.view=v;
   document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
-  $('tabbar').hidden=v==='login';
+  const out=!state.user;   /* 未登录（登出后）首页：显示 Log In，隐藏钱包与底部导航 */
+  $('tabbar').hidden=v==='login'||out;$('barBal').hidden=out;$('barLogin').hidden=!out;$('homeWallet').hidden=out;
   document.querySelectorAll('#tabbar [data-nav]').forEach(b=>b.classList.toggle('is-on',b.dataset.nav===v));
   ['barBal','homeBal','accBal','wdBal'].forEach(id=>$(id).textContent=money(state.bal));
 }
@@ -248,10 +250,11 @@ $('lgBtn').onclick=()=>{
 $('ndrpOk').onclick=()=>{$('ndrp').hidden=true;ndrpAfter=null;};
 function showW(){$('ndrpW').hidden=false;$('nwGo').focus();}
 $('nwGo').onclick=()=>{$('ndrpW').hidden=true;act('withdraw');};
-$('nwOut').onclick=()=>{$('ndrpW').hidden=true;act('logout');};
+$('nwOut').onclick=()=>{$('ndrpW').hidden=true;act('logout');show('home');};   /* Close & Logout：登出并回到首页 */
 
 /* ---- 动作分派 ---- */
 function act(a,el){
+  if(!state.user&&a!=='logout'){show('login');return;}   /* 未登录点任何功能 → 登录页 */
   if(state.status==='NDRP提款'&&!ALLOWED.includes(a)){showW();return;}
   switch(a){
     case 'withdraw':show('withdraw');$('wdAmt').value='';$('wdErr').hidden=true;$('wdAmt').classList.remove('is-err');break;
