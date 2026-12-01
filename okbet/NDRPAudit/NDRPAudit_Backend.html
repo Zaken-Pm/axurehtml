@@ -905,7 +905,7 @@ $('adOk').onclick=()=>{
     const ex=black.find(x=>x.full===m.name.toUpperCase()&&x.bday===m.bday);
     if(ex)Object.assign(ex,{time:t,op:ME});
     else black.push({sn:blackSeq++,full:m.name.toUpperCase(),bday:m.bday,time:t,op:ME});
-    m.status=after;if(after==='NDRP提款')m.online=false;if(after==='ndrp冻结'&&!m.tags.includes('NDRP标签'))m.tags.push('NDRP标签');   /* 仅 ndrp冻结 自动加 NDRP标签 */
+    m.status=after;if(after==='ndrp冻结'&&!m.tags.includes('NDRP标签'))m.tags.push('NDRP标签');   /* 仅 ndrp冻结 自动加 NDRP标签 */
     logs.unshift({time:t,user:m.user,from:before,to:after,op:ME,note:'NDRP审核拒绝'});
     oplog('拒绝',m.user,`${cat}${note?' - '+note:''} → NDRP 黑名单配置`);closeM('mAudit');renderAll();toast(`审核拒绝，${m.user} 已加入 NDRP名单配置，状态改为「${after}」`);
   }
@@ -1055,7 +1055,7 @@ $('edBody').addEventListener('click',e=>{const s=e.target.closest('.switch');if(
 $('edOk').onclick=()=>{
   const to=document.querySelector('input[name="edSt"]:checked').value,from=editMem.status;
   editMem.tags=[...document.querySelectorAll('.edTag:checked')].map(c=>c.value);
-  if(to!==from){editMem.status=to;if(to==='NDRP提款')editMem.online=false;
+  if(to!==from){editMem.status=to;
     if(to==='ndrp冻结'&&!editMem.tags.includes('NDRP标签'))editMem.tags.push('NDRP标签');   /* 手动改为 ndrp冻结：自动加 NDRP标签；NDRP提款 不加 */
     logs.unshift({time:now(),user:editMem.user,from,to,op:ME,note:$('edNote').value.trim()});}
   closeM('mEdit');renderAll();toast('修改成功');
