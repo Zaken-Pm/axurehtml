@@ -104,6 +104,18 @@ body{background:#dfe5ee;}
 .ptoast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(20,28,40,.88);color:#fff;font-size:.875rem;padding:8px 14px;border-radius:8px;z-index:30;max-width:85%;text-align:center;}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+
+/* NDRP提款 专用提示弹窗（前端写死英文） */
+.nw{background:#fff;border-radius:16px;width:100%;max-width:340px;padding:24px 20px 20px;color:#1f2a3a;font-size:.875rem;line-height:1.5;display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto;}
+.nw__icon{display:block;margin:0 auto;}
+.nw h2{margin:0;text-align:center;color:#e5383b;font-size:1.0625rem;font-weight:700;}
+.nw p{margin:0;}
+.nw__box{display:flex;gap:10px;background:#f1f5fa;border-radius:12px;padding:12px;}
+.nw__box b{display:block;margin-bottom:2px;}
+.nw__small{font-size:.8125rem;color:#3a4657;}
+.nw a{color:var(--c-primary);font-weight:700;text-decoration:none;}
+.nw hr{border:none;border-top:1px solid #e3e8ef;margin:2px 0;}
+.nw .btn{width:100%;font-weight:500;}
 </style>
 </head>
 <body>
@@ -182,6 +194,21 @@ body{background:#dfe5ee;}
           <button class="btn btn--primary" id="ndrpOk">Okay</button>
         </div>
       </div>
+      <!-- NDRP提款 提示弹窗（无 ✕；点遮罩不关闭） -->
+      <div class="ndrp-mask" id="ndrpW" hidden role="alertdialog" aria-modal="true" aria-labelledby="nwTitle">
+        <div class="nw">
+          <svg class="nw__icon" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z" fill="none" stroke="#e5383b" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="#e5383b" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="#e5383b"/></svg>
+          <h2 id="nwTitle">NDRP Restriction Notice</h2>
+          <p>You are listed in the National Database of Restricted Persons (NDRP) and are prohibited from gambling.</p>
+          <div class="nw__box"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="#4a5568" stroke-width="1.8"/><path d="M16 12.5h2" stroke="#4a5568" stroke-width="1.8" stroke-linecap="round"/><path d="M5 6l9-2.5a1.5 1.5 0 0 1 1.9 1.4V6" fill="none" stroke="#4a5568" stroke-width="1.8"/></svg>
+            <div><b>Remaining Balance Withdrawal:</b>You may still withdraw your remaining account balance directly without contacting support. Please proceed to the withdrawal page to cash out your funds.</div></div>
+          <p class="nw__small">If you believe this restriction is an error, or for concerns regarding account verification, past transactions, or other matters, please contact OKBet Customer Support:</p>
+          <p class="nw__small">Email: <a href="mailto:csd.support@okbet.com">csd.support@okbet.com</a></p>
+          <hr>
+          <button class="btn btn--primary" id="nwGo">Proceed to Withdrawal</button>
+          <button class="btn" id="nwOut">Close &amp; Logout</button>
+        </div>
+      </div>
   <div class="ptoast" id="ptoast" hidden role="status"></div>
 </main>
 
@@ -195,7 +222,7 @@ const ACCOUNTS={
   demo_player93:{status:'ndrp冻结',bal:0}
 };
 const state={user:null,status:null,bal:0,view:'login'};
-const BLOCKED=['game','deposit','claim','vip'];   /* NDRP提款 被拦截的动作 */
+const ALLOWED=['withdraw','records','logout'];   /* NDRP提款 只允许提款相关与登出，其余一律拦截 */
 const money=n=>'₱'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 let tt;function ptoast(msg){const t=$('ptoast');t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2000);}
 let ndrpAfter=null;
@@ -216,13 +243,16 @@ $('lgBtn').onclick=()=>{
   if(msg)return;
   if(acc.status==='ndrp冻结'){showNdrp('stay-login');return;}       /* 既有：无法登录 */
   state.user=u;state.status=acc.status;state.bal=acc.bal;show('home');
-  if(acc.status==='NDRP提款')showNdrp('login');                       /* 新增：登录后先弹提示 */
+  if(acc.status==='NDRP提款')showW();                                  /* 新增：登录后先弹 NDRP提款 提示弹窗 */
 };
 $('ndrpOk').onclick=()=>{$('ndrp').hidden=true;ndrpAfter=null;};
+function showW(){$('ndrpW').hidden=false;$('nwGo').focus();}
+$('nwGo').onclick=()=>{$('ndrpW').hidden=true;act('withdraw');};
+$('nwOut').onclick=()=>{$('ndrpW').hidden=true;act('logout');};
 
 /* ---- 动作分派 ---- */
 function act(a,el){
-  if(state.status==='NDRP提款'&&BLOCKED.includes(a)){showNdrp();return;}
+  if(state.status==='NDRP提款'&&!ALLOWED.includes(a)){showW();return;}
   switch(a){
     case 'withdraw':show('withdraw');$('wdAmt').value='';$('wdErr').hidden=true;$('wdAmt').classList.remove('is-err');break;
     case 'game':ptoast('Entering '+el.dataset.name+'…');break;
@@ -235,7 +265,7 @@ function act(a,el){
   }
 }
 $('screen').addEventListener('click',e=>{
-  if(e.target.closest('#ndrp'))return;
+  if(e.target.closest('#ndrp')||e.target.closest('#ndrpW'))return;
   const n=e.target.closest('[data-nav]');if(n){show(n.dataset.nav);return;}
   const a=e.target.closest('[data-act]');if(a)act(a.dataset.act,a);
 });
