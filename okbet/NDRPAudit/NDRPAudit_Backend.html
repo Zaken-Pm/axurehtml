@@ -556,22 +556,22 @@ td.time{white-space:nowrap;}
 
 <!-- ================= 弹窗：确认 NDRP 审核结果（比照需求原型） ================= -->
 <div class="mask" id="mAudit" hidden role="dialog" aria-modal="true" aria-labelledby="mAuditTitle">
-  <div class="modal modal--sm">
-    <div class="modal__head"><h2 class="modal__title" id="mAuditTitle">确认 NDRP 审核结果</h2><button class="modal__close" data-close="mAudit" aria-label="关闭">✕</button></div>
+  <div class="modal">
+    <div class="modal__head"><h2 class="modal__title" id="mAuditTitle">审核</h2><button class="modal__close" data-close="mAudit" aria-label="关闭">✕</button></div>
     <div class="modal__body">
-      <p>用户名：<span id="adUser"></span></p>
-      <p>会员ID：<span id="adId"></span></p>
-      <p>审核结果：<b id="adRes"></b></p>
-      <p class="help" id="adHint"></p>
-      <div class="field" id="adStField"><span class="field__label"><span class="req">*</span>状态</span>
-        <div class="radios" role="radiogroup" aria-label="状态"><label><input type="radio" name="adSt" value="ndrp冻结"> NDRP冻结</label><label><input type="radio" name="adSt" value="NDRP提款"> NDRP提款</label></div>
-        <span class="err" id="adStErr" hidden>请选择状态</span></div>
-      <div class="field"><label class="field__label" for="adCat"><span class="req">*</span>NDRP 类别</label>
-        <select id="adCat" class="select"></select><span class="err" id="adCatErr" hidden>请选择NDRP类别</span></div>
-      <div class="field"><label class="field__label" for="adNote">备注</label>
-        <textarea id="adNote" class="textarea"></textarea></div>
+      <div class="frow"><span class="frow__label">会员名</span><span class="frow__val" id="adUser"></span></div>
+      <div class="frow"><span class="frow__label">全名</span><span class="frow__val" id="adFull"></span></div>
+      <div class="frow"><span class="frow__label">生日</span><span class="frow__val" id="adBday"></span></div>
+      <div class="frow"><span class="frow__label">命中来源</span><span class="frow__val" id="adSrc"></span></div>
+      <div class="frow"><span class="frow__label">提交时间</span><span class="frow__val" id="adTime"></span></div>
+      <div class="frow" id="adStField"><span class="frow__label">结果账号状态</span>
+        <div class="frow__ctl"><div class="radios" role="radiogroup" aria-label="结果账号状态"><label><input type="radio" name="adSt" value="ndrp冻结" checked> ndrp冻结</label><label><input type="radio" name="adSt" value="NDRP提款"> NDRP提款</label></div></div></div>
+      <div class="frow"><label class="frow__label" for="adCat">NDRP 类别</label>
+        <div class="frow__ctl"><select id="adCat" class="select"></select><span class="err" id="adCatErr" hidden>请选择NDRP类别</span></div></div>
+      <div class="frow"><label class="frow__label" for="adNote">备注</label>
+        <div class="frow__ctl"><textarea id="adNote" class="textarea"></textarea></div></div>
     </div>
-    <div class="modal__foot"><button class="btn" data-close="mAudit">取消</button><button class="btn btn--primary" id="adOk">确认</button></div>
+    <div class="modal__foot"><button class="btn" data-close="mAudit">取消</button><button class="btn btn--success" id="adOk">加入白名单</button></div>
   </div>
 </div>
 
@@ -876,23 +876,20 @@ $('aReset').onclick=()=>{$('aKw').value='';$('aSt').selectedIndex=0;renderAudit(
 let curAudit=null,curResult='';
 /* 拒绝后的账号状态由审核人员于弹窗选择（NDRP冻结＝ndrp冻结／NDRP提款） */
 const afterStatus=(m,result)=>result==='通过'?m.status:(document.querySelector('input[name=adSt]:checked')||{}).value;
+const fmtBday=b=>b||'';
 function openAudit(a,result){
   curAudit=a;curResult=result;const m=mem(a.uid);
-  $('adUser').textContent=m.user;$('adId').textContent=m.id;$('adRes').textContent=result;
-  $('adHint').innerHTML=`该会员将自动加入 <b>${result==='通过'?'NDRP白名单':'NDRP名单配置'}</b>.`;
-  $('adStField').hidden=result!=='拒绝';document.querySelectorAll('input[name=adSt]').forEach(r=>r.checked=false);$('adStErr').hidden=true;
+  $('adUser').textContent=m.user;$('adFull').textContent=m.name;$('adBday').textContent=fmtBday(m.bday);$('adSrc').textContent=a.src;$('adTime').textContent=a.time;
+  $('adStField').hidden=result!=='拒绝';document.querySelector('input[name=adSt][value="ndrp冻结"]').checked=true;   /* 预设 ndrp冻结 */
+  const ok=$('adOk');ok.textContent=result==='通过'?'加入白名单':'加入黑名单';ok.className='btn '+(result==='通过'?'btn--success':'btn--danger');
   fillCatSelect($('adCat'),false);$('adCat').classList.remove('is-err');$('adCatErr').hidden=true;
   $('adNote').value='';
   openM('mAudit');
 }
-document.querySelectorAll('input[name=adSt]').forEach(r=>r.addEventListener('change',()=>$('adStErr').hidden=true));
 $('adCat').addEventListener('change',function(){if(this.value){this.classList.remove('is-err');$('adCatErr').hidden=true;}});
 $('adOk').onclick=()=>{
   const cat=$('adCat').value;
-  const stOk=curResult!=='拒绝'||!!document.querySelector('input[name=adSt]:checked');
-  $('adStErr').hidden=stOk;
-  if(!cat){$('adCat').classList.add('is-err');$('adCatErr').hidden=false;}
-  if(!cat||!stOk)return;
+  if(!cat){$('adCat').classList.add('is-err');$('adCatErr').hidden=false;return;}
   const a=curAudit,m=mem(a.uid),t=now(),note=$('adNote').value.trim();
   const before=m.status,after=afterStatus(m,curResult);
   Object.assign(a,{result:curResult,after,cat,note,opTime:t,op:ME,lock:null});

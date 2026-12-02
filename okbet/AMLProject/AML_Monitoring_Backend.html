@@ -89,7 +89,12 @@ button,input,select,textarea{font:inherit;color:inherit;}
   padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));background:var(--c-bg);border-bottom:1px solid var(--c-border-2);}
 .topbar__left{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4);}
 .topbar__stats{display:flex;flex-wrap:wrap;gap:var(--space-3);background:var(--c-primary-soft);border-radius:999px;padding:4px 14px;font-size:var(--fs-min);color:var(--c-text-2);}
-.topbar__stats b{color:var(--c-primary);}
+.topbar__stats{align-items:center;font-size:var(--fs-s);color:var(--c-text);padding:4px 16px 4px 8px;}
+.tip{display:inline-flex;align-items:center;white-space:nowrap;}
+.tip__n{border:0;background:none;padding:0 4px;font:inherit;font-weight:700;color:var(--c-primary);cursor:pointer;border-radius:4px;}
+.tip__n:hover{text-decoration:underline;}
+.tip-icon{border:0;background:none;padding:0 4px;font-size:1.1rem;line-height:1;cursor:pointer;}
+.tip--new{outline:1px dashed var(--c-new);outline-offset:2px;border-radius:4px;padding:0 2px;}
 .topbar__right{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);min-width:0;}
 .demo{flex-wrap:wrap;}
 .demo{display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-min);color:var(--c-text-2);background:var(--c-warn-soft);border:1px dashed var(--c-warn);border-radius:var(--radius);padding:3px 8px;}
@@ -145,8 +150,8 @@ button,input,select,textarea{font:inherit;color:inherit;}
 .btn--link{border:0;background:none;padding:0 2px;color:var(--c-primary);}
 .btn--link:hover{text-decoration:underline;}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
-:root[data-theme="dark"] .btn--primary,:root[data-theme="dark"] .btn--danger{color:#10131a;}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn--primary,:root:not([data-theme="light"]) .btn--danger{color:#10131a;} }
+:root[data-theme="dark"] .btn--primary,:root[data-theme="dark"] .btn--danger,:root[data-theme="dark"] .btn--ok,:root[data-theme="dark"] .btn--warn,:root[data-theme="dark"] .btn--violet,:root[data-theme="dark"] .qstat__ico{color:#10131a;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn--primary,:root:not([data-theme="light"]) .btn--danger,:root:not([data-theme="light"]) .btn--ok,:root:not([data-theme="light"]) .btn--warn,:root:not([data-theme="light"]) .btn--violet,:root:not([data-theme="light"]) .qstat__ico{color:#10131a;} }
 
 /* === Stat cards & charts === */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3);}
@@ -188,6 +193,9 @@ th[aria-sort="ascending"] .th-sort__icon,th[aria-sort="descending"] .th-sort__ic
 .tag-filter{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;}
 .chip--x{display:inline-flex;align-items:center;gap:4px;background:var(--c-primary-soft);color:var(--c-primary);}
 .chip--x button{border:0;background:none;padding:0 2px;color:inherit;cursor:pointer;font-size:var(--fs-min);line-height:1;}
+.acct-ops{display:flex;flex-wrap:wrap;gap:var(--space-2);}
+.btn--ok{background:var(--c-ok);border-color:var(--c-ok);color:#fff;}
+.btn--ok:hover{filter:brightness(.92);color:#fff;}
 .ops{display:flex;flex-wrap:wrap;gap:4px 10px;}
 .bulk__count{font-weight:700;margin-right:auto;}
 
@@ -249,6 +257,42 @@ th[aria-sort="ascending"] .th-sort__icon,th[aria-sort="descending"] .th-sort__ic
   padding:max(40px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) 24px max(16px, env(safe-area-inset-left,0px));z-index:70;overflow-y:auto;}
 .modal{width:100%;max-width:560px;background:var(--c-bg);border-radius:var(--radius-l);box-shadow:var(--shadow-pop);display:flex;flex-direction:column;}
 .modal--l{max-width:900px;}
+.overlay--drawer{justify-content:flex-end;align-items:flex-start;padding:0;}
+.modal--drawer{max-width:560px;min-height:100vh;border-radius:0;}
+.qtitle{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);}
+.qtitle__pill{background:var(--c-chart-5);color:#fff;font-size:var(--fs-min);font-weight:700;padding:3px 10px;border-radius:999px;}
+.qstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-3);}
+.qstat{display:flex;align-items:center;gap:var(--space-3);border:1px solid var(--c-border-2);border-radius:var(--radius-l);padding:var(--space-3) var(--space-4);}
+.qstat__ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;flex:none;}
+.qstat__ico--red{background:var(--c-danger);} .qstat__ico--blue{background:var(--c-primary);} .qstat__ico--violet{background:var(--c-chart-5);}
+.qstat__label{font-size:var(--fs-s);color:var(--c-text-2);}
+.qstat__value{font-size:1.375rem;font-weight:700;font-variant-numeric:tabular-nums;}
+.qstat__delta{font-size:var(--fs-min);}
+.qstat__delta.is-up{color:var(--c-danger);} .qstat__delta.is-down{color:var(--c-ok);}
+.qflag{display:inline-block;font-size:var(--fs-min);font-weight:700;padding:1px 6px;border-radius:4px;background:var(--c-danger-soft);color:var(--c-danger);border:1px solid currentColor;margin-left:4px;}
+.qflag--d{background:var(--c-warn-soft);color:var(--c-warn);}
+.trig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-3);}
+.trig-card{display:flex;flex-direction:column;gap:var(--space-2);text-align:left;border:1px solid var(--c-border-2);border-top:3px solid var(--c-chart-1);border-radius:var(--radius-l);background:var(--c-bg);padding:var(--space-3) var(--space-4);cursor:pointer;color:var(--c-text);}
+.trig-card:hover{box-shadow:var(--shadow-pop);}
+.trig-card--2{border-top-color:var(--c-danger);} .trig-card--3{border-top-color:var(--c-chart-2);}
+.trig-card__head{display:flex;align-items:center;gap:var(--space-2);font-weight:700;}
+.trig-card__ico{font-size:1.1rem;}
+.trig-card__desc{font-size:var(--fs-s);color:var(--c-text-2);}
+.trig-card__foot{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-s);color:var(--c-text-3);}
+.trig-card__foot b{font-size:1.25rem;color:var(--c-text);}
+.qid{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);font-size:var(--fs-m);}
+.qnote{font-size:var(--fs-s);background:var(--c-surface);border:1px solid var(--c-border-2);border-radius:var(--radius-s);padding:var(--space-2) var(--space-3);}
+.qbars{display:flex;align-items:flex-end;gap:var(--space-2);height:150px;padding-top:var(--space-2);}
+.qbars__col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;}
+.qbars__bar{width:100%;max-width:44px;background:var(--c-chart-1);border-radius:4px 4px 0 0;opacity:.75;}
+.qbars__bar.is-today{background:var(--c-danger);opacity:1;}
+.qbars__v,.qbars__x{font-size:var(--fs-min);color:var(--c-text-3);white-space:nowrap;}
+.qact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);}
+.qact__btn{flex-direction:column;white-space:normal;padding:10px 8px;font-weight:700;}
+.qact__btn small{font-size:var(--fs-min);font-weight:400;opacity:.9;}
+.qwarn{font-size:var(--fs-s);color:var(--c-danger);}
+.btn--warn{background:var(--c-warn);border-color:var(--c-warn);color:#fff;} .btn--warn:hover{filter:brightness(.92);color:#fff;}
+.btn--violet{background:var(--c-chart-5);border-color:var(--c-chart-5);color:#fff;} .btn--violet:hover{filter:brightness(.92);color:#fff;}
 .modal__head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--c-border-2);}
 .modal__title{font-size:var(--fs-l);}
 .modal__close{border:0;background:none;font-size:1.25rem;line-height:1;color:var(--c-text-3);cursor:pointer;padding:4px;}
@@ -284,7 +328,21 @@ th[aria-sort="ascending"] .th-sort__icon,th[aria-sort="descending"] .th-sort__ic
     <header class="topbar">
       <div class="topbar__left">
         <span class="muted">当前时间：<span class="num" id="clock">2026/11/27 10:00:00</span> +08:00</span>
-        <span class="topbar__stats" aria-label="平台概况">在线人数：<b>28</b> 当日注册：<b>13</b> 充值：<b>0</b> 提款：<b>0</b></span>
+        <div class="topbar__stats" aria-label="平台概况">
+          <button class="tip-icon" type="button" data-demo aria-label="提示音" title="提示音">🔕</button>
+          <span class="tip">在线人数：<button class="tip__n" type="button" data-demo>36</button></span>
+          <span class="tip">当日注册：<button class="tip__n" type="button" data-demo>15</button></span>
+          <span class="tip">实名认证待处理：<button class="tip__n" type="button" data-demo>2</button></span>
+          <span class="tip">当日充值成功：<button class="tip__n" type="button" data-demo>2</button></span>
+          <span class="tip">充值：<button class="tip__n" type="button" data-demo>1</button></span>
+          <span class="tip">提款：<button class="tip__n" type="button" data-demo>0</button></span>
+          <span class="tip">风控审核：<button class="tip__n" type="button" data-demo>0</button></span>
+          <span class="tip tip--new" id="amlTip">AML告警：<button class="tip__n" type="button" id="amlTipN" title="待审核告警，点击前往 General Alert Queue">0</button></span>
+          <span class="tip">待处理修改余额审批：<button class="tip__n" type="button" data-demo>0</button></span>
+          <span class="tip">VIP派奖审核：<button class="tip__n" type="button" data-demo>873</button></span>
+          <span class="tip">最近充值：<button class="tip__n" type="button" data-demo>53分钟前</button></span>
+          <span class="tip">最近提款：<button class="tip__n" type="button" data-demo>1天前</button></span>
+        </div>
       </div>
       <div class="topbar__right">
         <label class="lang">语言 <select id="langSel" data-no-i18n><option value="zh">中文</option><option value="en">English</option></select></label>
@@ -295,12 +353,7 @@ th[aria-sort="ascending"] .th-sort__icon,th[aria-sort="descending"] .th-sort__ic
             <option value="none">无 AML Monitoring 权限</option>
           </select>
         </label>
-        <button class="bell" id="bellBtn" type="button" aria-label="告警提示" aria-expanded="false">🔔<span class="bell__count" id="bellCount">3</span></button>
         <strong>admin01</strong>
-      </div>
-      <div class="bell-pop" id="bellPop" hidden>
-        <div class="bell-pop__head"><span>AML 告警</span><button class="btn--link btn" type="button" id="bellAll">查看全部</button></div>
-        <ul id="bellList"></ul>
       </div>
     </header>
 
@@ -354,16 +407,6 @@ const players = [
 ];
 const findP = id => players.find(p=>p.id===id);
 
-let alerts = [
-  { aid:'AL20261127003', pid:'1059548', type:'重复账户侦测', sev:'中', time:'2026-11-27 09:42', detail:'与 1 个账户证件号码相同', state:'待处理', handler:'', handledAt:'', remark:'',
-    dup:{ fields:['证件号码'], matches:[{id:'1048772', acc:'lchen_ph', status:'停用', field:'证件号码', val:'P2391****8'}] } },
-  { aid:'AL20261127002', pid:'1059545', type:'NDRP／受限玩家侦测', sev:'高', time:'2026-11-27 08:15', detail:'NDRP 名单全名、生日皆相同（登录筛查）', state:'待处理', handler:'', handledAt:'', remark:'',
-    ndrp:{ timing:'登录', result:'命中', listName:'DIEGO FERNANDEZ', listBirth:'1988-03-14', pName:'DIEGO FERNANDEZ', pBirth:'1988-03-14', action:'账户改为 ndrp冻结；加上标签「NDRP标签」' } },
-  { aid:'AL20261127001', pid:'1059546', type:'休眠账户重新激活并伴随大额存款', sev:'中', time:'2026-11-27 01:03', detail:'休眠 213 天，激活当日存款 ₱250,000.00', state:'待处理', handler:'', handledAt:'', remark:'',
-    dorm:{ lastDep:'2026-04-20 13:10', lastWd:'2026-04-18 09:02', lastBet:'2026-04-27 21:45', days:213, react:'2026-11-26', sum:250000 } },
-  { aid:'AL20261126004', pid:'1059548', type:'NDRP／受限玩家侦测', sev:'中', time:'2026-11-26 14:22', detail:'NDRP 名单仅全名相同（生日不同）', state:'已处理', handler:'admin01', handledAt:'2026-11-26 15:10', remark:'生日不同，经 RCPD 比对证件确认非同一人。',
-    ndrp:{ timing:'eKYC', result:'仅全名相同', listName:'LI CHEN', listBirth:'1975-08-02', pName:'LI CHEN', pBirth:'1997-01-19', action:'只产生告警，不冻结' } },
-];
 
 /* ==========================================================================
    权限（原型示意）
@@ -382,6 +425,7 @@ const AML_PAGES = [
   { id:'alerts', name:'Red Flag Alerts' },
   { id:'large', name:'Large Amount Report' },
   { id:'periodic', name:'Periodic Updating of Users' },
+  { id:'gaq', name:'General Alert Queue' },
   { id:'config', name:'AML配置' },
 ];
 const USER_ITEMS = ['总代','投注站','大代理','代理','会员','会员状态变更记录','子账号','会员代理标签配置','VIP特权','KYC审核','会员资料修改审核','一级标签数据变更记录','二级标签数据变更记录'];
@@ -551,62 +595,162 @@ function pageTxn(){
 /* ==========================================================================
    页面：Red Flag Alerts（含原 General Alert Queue）
    ========================================================================== */
+/* ==========================================================================
+   告警资料：General Alert Queue（一线 RCPD）＋ AMLA 队列（Red Flag Alerts 页）
+   gaq：待审核 → 已排除／待 EDD／已升级；已升级者进入 AMLA 队列（caseState）
+   ========================================================================== */
 const TYPES = ['重复账户侦测','NDRP／受限玩家侦测','休眠账户重新激活并伴随大额存款'];
-let alertFilter = { type:'全部', sev:'全部', state:'全部' };
+const TYPE_DESC = {
+  '重复账户侦测':'新玩家 KYC 验证通过、旧玩家上线后第一次登录时，比对 AML配置勾选的字段，与其他账户全部相同即告警。',
+  'NDRP／受限玩家侦测':'eKYC 与每次登录时比对 NDRP 名单；全名与生日相同即冻结并告警，只有全名相同时只告警。',
+  '休眠账户重新激活并伴随大额存款':'超过 180 天无存款、提款、投注的账户重新激活，且激活当日累计存款 ≥ ₱200,000。'};
+const TYPE_ICON = {'重复账户侦测':'⧉','NDRP／受限玩家侦测':'⛔','休眠账户重新激活并伴随大额存款':'⏻'};
+let alerts = [
+  { aid:'AL20261127003', pid:'1059548', type:'重复账户侦测', sev:'中', time:'2026-11-27 09:42', detail:'与 1 个账户证件号码相同', flag:'', assignee:'Maria S.', gaq:'待审核', note:'',
+    dup:{ fields:['证件号码'], matches:[{id:'1048772', acc:'lchen_ph', status:'停用', field:'证件号码', val:'P2391****8'}] } },
+  { aid:'AL20261127002', pid:'1059545', type:'NDRP／受限玩家侦测', sev:'高', time:'2026-11-27 08:15', detail:'NDRP 名单全名、生日皆相同（登录筛查）', flag:'N', assignee:'Rodel T.', gaq:'待审核', note:'',
+    ndrp:{ timing:'登录', result:'命中', listName:'DIEGO FERNANDEZ', listBirth:'1988-03-14', pName:'DIEGO FERNANDEZ', pBirth:'1988-03-14', action:'账户改为 ndrp冻结；加上标签「NDRP标签」（KYC配置）及 AML用户标签配置「NDRP名单命中用户标签」' } },
+  { aid:'AL20261127001', pid:'1059546', type:'休眠账户重新激活并伴随大额存款', sev:'中', time:'2026-11-27 01:03', detail:'休眠 213 天，激活当日存款 ₱250,000.00', flag:'D', assignee:'Carla D.', gaq:'待审核', note:'',
+    dorm:{ lastDep:'2026-04-20 13:10', lastWd:'2026-04-18 09:02', lastBet:'2026-04-27 21:45', days:213, react:'2026-11-26', sum:250000 } },
+  { aid:'AL20261126005', pid:'1059549', type:'重复账户侦测', sev:'中', time:'2026-11-26 14:58', detail:'与 1 个账户手机号码相同', flag:'', assignee:'Maria S.', gaq:'已升级', note:'与停用账户 ana_m 手机号码相同，近 24 小时充值 ₱160,000，疑似同一人多开账户。',
+    caseState:'待审核', escAt:'2026-11-26 15:20', dup:{ fields:['手机号码'], matches:[{id:'1031207', acc:'ana_m', status:'停用', field:'手机号码', val:'0917****321'}] } },
+  { aid:'AL20261125003', pid:'1059543', type:'NDRP／受限玩家侦测', sev:'高', time:'2026-11-25 09:51', detail:'NDRP 名单全名、生日皆相同（eKYC 筛查）', flag:'N', assignee:'Rodel T.', gaq:'已升级', note:'eKYC 时命中 NDRP 名单，账户已 ndrp冻结，需 AMLA 确认是否申报。',
+    caseState:'调查中', escAt:'2026-11-25 10:12', ndrp:{ timing:'eKYC', result:'命中', listName:'SOFIA DEL ROSARIO', listBirth:'1995-02-11', pName:'SOFIA DEL ROSARIO', pBirth:'1995-02-11', action:'账户改为 ndrp冻结；加上标签「NDRP标签」' } },
+  { aid:'AL20261124002', pid:'1059547', type:'休眠账户重新激活并伴随大额存款', sev:'中', time:'2026-11-24 16:30', detail:'休眠 241 天，激活当日存款 ₱320,000.00', flag:'D', assignee:'Carla D.', gaq:'已升级', note:'休眠 8 个月后单日存款 ₱320,000，无对应投注，资金来源不明。',
+    caseState:'STR／PSTR', escAt:'2026-11-24 17:05', decision:'申报 STR', decidedBy:'admin01', decidedAt:'2026-11-25 11:30',
+    dorm:{ lastDep:'2026-03-28 10:02', lastWd:'2026-03-20 18:40', lastBet:'2026-03-28 22:15', days:241, react:'2026-11-24', sum:320000 } },
+  { aid:'AL20261123001', pid:'1059544', type:'重复账户侦测', sev:'中', time:'2026-11-23 11:20', detail:'与 1 个账户电子邮件相同', flag:'', assignee:'Maria S.', gaq:'已升级', note:'与账户 kt_2024 邮箱相同，需确认是否为家人共用。',
+    caseState:'已结案', escAt:'2026-11-23 13:00', decision:'降级为排除', decidedBy:'admin01', decidedAt:'2026-11-24 09:40',
+    dup:{ fields:['电子邮件'], matches:[{id:'1022451', acc:'kt_2024', status:'正常', field:'电子邮件', val:'k.t****@mail.com'}] } },
+  { aid:'AL20261126004', pid:'1059548', type:'NDRP／受限玩家侦测', sev:'中', time:'2026-11-26 14:22', detail:'NDRP 名单仅全名相同（生日不同）', flag:'', assignee:'Rodel T.', gaq:'已排除', note:'生日不同，经 RCPD 比对证件确认非同一人。',
+    ndrp:{ timing:'eKYC', result:'仅全名相同', listName:'LI CHEN', listBirth:'1975-08-02', pName:'LI CHEN', pBirth:'1997-01-19', action:'只产生告警，不冻结' } },
+];
+const DEP7 = [['11-21',10000],['11-22',12000],['11-23',8000],['11-24',22000],['11-25',130000],['11-26',320000],['11-27',150000]];
+const flagBadge = f => f==='N' ? '<span class="qflag">NDRP-FLAG</span>' : f==='D' ? '<span class="qflag qflag--d">DORMANT-REACTIVATED</span>' : '';
+const caseTone = s => ({'待审核':'mid','调查中':'info','STR／PSTR':'high','已结案':'muted'})[s]||'muted';
+const casePill = s => `<span class="pill pill--${caseTone(s)}">${esc(s)}</span>`;
+const qstat = (ico, tone, label, val, delta, up) => `<div class="qstat"><span class="qstat__ico qstat__ico--${tone}" aria-hidden="true">${ico}</span><div><p class="qstat__label">${label}</p><p class="qstat__value">${val}</p><p class="qstat__delta ${up?'is-up':'is-down'}">${delta}</p></div></div>`;
+const depChart = () => { const max=Math.max(...DEP7.map(d=>d[1]));
+  return `<div class="qbars" role="img" aria-label="近 7 日存款">${DEP7.map((d,i)=>`<div class="qbars__col"><span class="qbars__v">₱${d[1]/1000}k</span><span class="qbars__bar${i===DEP7.length-1?' is-today':''}" style="height:${Math.max(4,d[1]/max*96)}px"></span><span class="qbars__x">${d[0]}</span></div>`).join('')}</div>`; };
+const payBlock = () => `<p class="sec-title">付款方式</p><dl class="kv"><dt>GCash</dt><dd>…4821 主要 · 最后使用 2026-11-26</dd><dt>Maya</dt><dd>…3176 次要 · 最后使用 2026-11-25</dd><dt>银行转账</dt><dd>…5589</dd></dl>
+  <p class="sec-title">存款速度（近 7 日）</p><dl class="kv"><dt>近 30 日平均存款</dt><dd class="num">${peso(8333.33)} · 每日 1 次</dd><dt>近 24 小时</dt><dd class="num">${peso(150000)} · 6 笔（GCash）</dd><dt>近 7 日存款合计</dt><dd class="num">${peso(652000)}</dd><dt>总赢额</dt><dd class="num">${peso(200)}</dd></dl>${depChart()}`;
+
+/* ==========================================================================
+   页面：Red Flag Alerts（告警类型、统计、AMLA 队列）
+   ========================================================================== */
+let amlaTab='全部升级案件', amlaF={q:'', type:'全部', sev:'全部'};
+const AMLA_TABS = ['全部升级案件','高风险','STR／PSTR','调查中','已结案'];
 function pageAlerts(){
   const today = t => alerts.filter(a=>a.type===t && a.time.startsWith('2026-11-27')).length;
-  const pending = alerts.filter(a=>a.state==='待处理').length;
-  const list = alerts.filter(a=>(alertFilter.type==='全部'||a.type===alertFilter.type)&&(alertFilter.sev==='全部'||a.sev===alertFilter.sev)&&(alertFilter.state==='全部'||a.state===alertFilter.state));
+  const cases = alerts.filter(a=>a.gaq==='已升级');
+  const tabOk = a => amlaTab==='全部升级案件' || (amlaTab==='高风险'&&a.sev==='高') || (amlaTab==='STR／PSTR'&&a.caseState==='STR／PSTR') || (amlaTab==='调查中'&&a.caseState==='调查中') || (amlaTab==='已结案'&&a.caseState==='已结案');
+  const q = amlaF.q.trim().toLowerCase();
+  const list = cases.filter(a=>tabOk(a) && (amlaF.type==='全部'||a.type===amlaF.type) && (amlaF.sev==='全部'||a.sev===amlaF.sev) && (!q || (a.aid+findP(a.pid).id+findP(a.pid).acc).toLowerCase().includes(q)));
   return `${crumb('用户管理','AML Monitoring','Red Flag Alerts')}
-  ${head('Red Flag Alerts','系统依 AML配置的三项规则自动产生告警，只供后台查询与提示，不对外申报。')}
-  <div class="stats">${TYPES.map(t=>`<div class="stat"><p class="stat__label">${t}（今日）</p><p class="stat__value">${today(t)}</p></div>`).join('')}<div class="stat"><p class="stat__label">待处理</p><p class="stat__value">${pending}</p></div></div>
-  <div class="charts">${donut('严重度分布（本次查询）',[['高',list.filter(a=>a.sev==='高').length],['中',list.filter(a=>a.sev==='中').length]])}${donut('告警类型分布（全部告警）',TYPES.map(t=>[t,alerts.filter(a=>a.type===t).length]))}</div>
+  ${head('Red Flag Alerts','玩家行为符合预设规则时，系统自动产生告警，无需人工筛查。')}
+  <h2 class="list-head__title">告警类型</h2>
+  <div class="trig-grid">${TYPES.map((t,i)=>`<button class="trig-card trig-card--${i+1}" type="button" data-trig="${t}"><span class="trig-card__head"><span class="trig-card__ico" aria-hidden="true">${TYPE_ICON[t]}</span><span class="trig-card__name">${t}</span></span><span class="trig-card__desc">${TYPE_DESC[t]}</span><span class="trig-card__foot"><span>今日触发</span><b>${today(t)}</b></span></button>`).join('')}</div>
+  <h2 class="list-head__title">统计总览</h2>
+  <div class="charts">${donut('严重度分布（全部告警）',[['高',alerts.filter(a=>a.sev==='高').length],['中',alerts.filter(a=>a.sev==='中').length]])}${donut('规则类型分布（全部告警）',TYPES.map(t=>[t,alerts.filter(a=>a.type===t).length]))}</div>
+  <h2 class="list-head__title" id="amlaHead">AMLA 队列</h2>
+  <p class="page-desc">高级合规队列：处理 RCPD 升级的案件、高风险案件与申报。</p>
+  <div class="qstats">${qstat('⚠','red','待审核 AMLA 案件',cases.filter(a=>a.caseState==='待审核').length,'↑ 较昨日 +1',true)}${qstat('◔','blue','平均处理时间','6h 24m','↓ 较昨日 42%',false)}${qstat('⇄','violet','今日升级数',cases.filter(a=>a.escAt.startsWith('2026-11-27')).length,'↑ 较昨日 +1',true)}${qstat('▤','blue','今日申报 STR',cases.filter(a=>a.decision==='申报 STR'&&a.decidedAt.startsWith('2026-11-27')).length,'— 与昨日持平',false)}</div>
+  <div class="tabs" role="tablist">${AMLA_TABS.map(t=>`<button role="tab" type="button" aria-selected="${t===amlaTab}" data-atab="${t}">${t}</button>`).join('')}</div>
   <div class="filters">
-    <label class="sr-only" for="fType">告警类型</label><select class="select" id="fType">${['全部',...TYPES].map(o=>`<option value="${o}" ${alertFilter.type===o?'selected':''}>${o==='全部'?'告警类型（全部）':o}</option>`).join('')}</select>
-    <label class="sr-only" for="fSev">严重度</label><select class="select" id="fSev">${['全部','高','中'].map(o=>`<option value="${o}" ${alertFilter.sev===o?'selected':''}>${o==='全部'?'严重度（全部）':o}</option>`).join('')}</select>
-    <label class="sr-only" for="fState">处理状态</label><select class="select" id="fState">${['全部','待处理','已处理'].map(o=>`<option value="${o}" ${alertFilter.state===o?'selected':''}>${o==='全部'?'处理状态（全部）':o}</option>`).join('')}</select>
-    ${dateRange('fR','触发起始时间','触发结束时间')}<label class="sr-only" for="fK">关键字</label><input class="input input--w" id="fK" placeholder="告警ID／账号／会员ID">
-    <button class="btn btn--primary" type="button" id="alertSearch">搜索</button><button class="btn" type="button" data-act="export" ${can('op')?'':'disabled'}>导出</button>
+    <label class="sr-only" for="aQ">关键字</label><input class="input input--w" id="aQ" placeholder="会员ID／账号／告警ID" value="${esc(amlaF.q)}">
+    <label class="sr-only" for="aT">告警类型</label><select class="select" id="aT">${['全部',...TYPES].map(o=>`<option value="${o}" ${amlaF.type===o?'selected':''}>${o==='全部'?'告警类型（全部）':o}</option>`).join('')}</select>
+    <label class="sr-only" for="aS">风险等级</label><select class="select" id="aS">${['全部','高','中','低'].map(o=>`<option value="${o}" ${amlaF.sev===o?'selected':''}>${o==='全部'?'风险等级（全部）':o}</option>`).join('')}</select>
+    <button class="btn btn--primary" type="button" id="aSearch">搜索</button><button class="btn" type="button" id="aReset">⟳ 重置</button>
   </div>
-  <div class="table-wrap"><table class="table"><thead><tr><th>告警ID</th><th>会员信息</th><th>告警类型</th><th>触发详情</th><th>严重度</th><th>风险等级</th><th>触发时间</th><th>处理状态</th><th>处理人</th><th>操作</th></tr></thead>
-  <tbody>${list.length?list.map(a=>{const p=findP(a.pid);return `<tr><td class="num">${a.aid}</td><td>${member(p)}</td><td>${a.type}</td><td>${esc(a.detail)}</td>
-    <td>${pillRisk(a.sev)}</td><td>${pillRisk(p.risk)}</td><td class="num">${a.time}</td>
-    <td>${a.state==='待处理'?'<span class="pill pill--mid">待处理</span>':'<span class="pill pill--low">已处理</span>'}</td><td>${a.handler||'<span class="muted">—</span>'}</td>
-    <td><button class="btn btn--link" type="button" data-alert="${a.aid}">${a.state==='待处理'&&can('op')?'处理':'详情'}</button></td></tr>`;}).join(''):'<tr><td colspan="10" class="empty">没有符合条件的告警</td></tr>'}</tbody></table></div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>会员ID</th><th>账号</th><th>风险等级</th><th>告警类型</th><th>触发详情</th><th>升级人</th><th>升级时间</th><th>状态</th><th>操作</th></tr></thead>
+  <tbody>${list.length?list.map((a,i)=>{const p=findP(a.pid);return `<tr><td class="num">${i+1}</td><td class="num">${p.id}</td><td>${esc(p.acc)} ${flagBadge(a.flag)}</td><td>${pillRisk(a.sev)}</td><td>${a.type}</td><td>${esc(a.detail)}</td><td>RCPD</td><td class="num">${a.escAt}</td><td>${casePill(a.caseState)}</td><td><button class="btn btn--link" type="button" data-case="${a.aid}">查看</button></td></tr>`;}).join(''):'<tr><td colspan="10" class="empty">没有符合条件的案件</td></tr>'}</tbody></table></div>
   ${pager(list.length)}`;
 }
 function evidence(a){
   if(a.dup) return `<p class="sec-title">比对结果</p><p class="note">比对字段（AML配置勾选）：${a.dup.fields.join('、')}；勾选字段全部相同才命中。</p>
     <table class="mini-table"><thead><tr><th>相符账户</th><th>账号</th><th>账户状态</th><th>相符字段</th><th>值</th></tr></thead><tbody>${a.dup.matches.map(m=>`<tr><td class="num">${m.id}</td><td>${m.acc}</td><td>${statusPill(m.status)}</td><td class="hit">${m.field}</td><td>${m.val}</td></tr>`).join('')}</tbody></table>
-    <p class="note">系统动作：加上标签（AML配置所选标签）。</p>`;
+    <p class="note">系统动作：加上标签（AML用户标签配置「重复账户命中用户标签」）。</p>`;
   if(a.ndrp) return `<p class="sec-title">NDRP 名单比对</p><dl class="kv"><dt>筛查时机</dt><dd>${a.ndrp.timing}</dd><dt>比对结果</dt><dd>${a.ndrp.result==='命中'?'<span class="pill pill--high">命中</span>':'<span class="pill pill--mid">仅全名相同</span>'}</dd></dl>
     <table class="mini-table"><thead><tr><th></th><th>全名</th><th>生日</th></tr></thead><tbody><tr><td>NDRP 名单</td><td>${a.ndrp.listName}</td><td class="${a.ndrp.listBirth===a.ndrp.pBirth?'hit':''}">${a.ndrp.listBirth}</td></tr><tr><td>玩家</td><td>${a.ndrp.pName}</td><td class="${a.ndrp.listBirth===a.ndrp.pBirth?'hit':''}">${a.ndrp.pBirth}</td></tr></tbody></table>
     <p class="note">系统动作：${a.ndrp.action}</p>`;
   if(a.dorm) return `<p class="sec-title">休眠与激活</p><dl class="kv"><dt>最后存款</dt><dd class="num">${a.dorm.lastDep}</dd><dt>最后提款</dt><dd class="num">${a.dorm.lastWd}</dd><dt>最后投注</dt><dd class="num">${a.dorm.lastBet}</dd>
-    <dt>休眠天数</dt><dd class="num">${a.dorm.days} 天（门槛 &gt; 180 天）</dd><dt>激活日期</dt><dd class="num">${a.dorm.react}</dd><dt>激活当日存款合计</dt><dd class="num">${peso(a.dorm.sum)}（门槛 ≥ ₱200,000.00）</dd></dl><p class="note">系统动作：只产生告警，不冻结、不加标签。</p>`;
+    <dt>休眠天数</dt><dd class="num">${a.dorm.days} 天（门槛 &gt; 180 天）</dd><dt>激活日期</dt><dd class="num">${a.dorm.react}</dd><dt>激活当日存款合计</dt><dd class="num">${peso(a.dorm.sum)}（门槛 ≥ ₱200,000.00）</dd></dl><p class="note">系统动作：不冻结；加上标签（AML用户标签配置「休眠账户重新激活用户标签」）。</p>`;
   return '';
 }
-function openAlert(aid){
-  const a=alerts.find(x=>x.aid===aid); const p=findP(a.pid); const editable = a.state==='待处理' && can('op');
-  bellRead.add(aid); renderBell();
-  openModal(`${mHead(`告警详情 · ${a.aid}`)}<div class="modal__body">
-    <dl class="kv"><dt>告警类型</dt><dd>${a.type}</dd><dt>严重度</dt><dd>${pillRisk(a.sev)}</dd><dt>触发时间</dt><dd class="num">${a.time}</dd></dl>
-    <p class="sec-title">玩家资料</p><dl class="kv"><dt>账号</dt><dd>${p.acc}（会员ID ${p.id}）</dd><dt>真实姓名</dt><dd>${p.name}</dd><dt>KYC状态</dt><dd>${kycPill(p.kyc)}</dd><dt>账户状态</dt><dd>${statusPill(p.status)}</dd><dt>风险等级</dt><dd>${pillRisk(p.risk)}</dd></dl>
+/* AMLA 案件详情 */
+const CASE_ACT = {
+  term:{ label:'确认并停权', sub:'冻结账号并踢下线', cls:'btn--danger', to:'冻结', state:'已结案', toast:'案件已确认：账号已冻结并踢下线' },
+  deesc:{ label:'降级为排除', sub:'解除冻结', cls:'btn--primary', to:'正常', state:'已结案', toast:'案件已降级排除：账户已恢复正常' },
+  str:{ label:'申报 STR', sub:'AMLC Portal', cls:'btn--violet', to:null, state:'STR／PSTR', toast:'已记录申报 STR' } };
+function openCase(aid){
+  const a=alerts.find(x=>x.aid===aid), p=findP(a.pid), canAct = can('op') && a.caseState!=='已结案';
+  openModal(`${mHead('案件详情 · '+a.aid)}<div class="modal__body">
+    <p class="qid"><b>${p.id}</b> ${esc(p.acc)} ${pillRisk(a.sev)} ${casePill(a.caseState)}</p>
+    <p class="note">升级人：RCPD · ${a.escAt}</p>
+    <p class="sec-title">风险摘要</p><dl class="kv"><dt>风险等级</dt><dd>${pillRisk(a.sev)}</dd><dt>告警类型</dt><dd>${a.type}</dd><dt>触发详情</dt><dd>${esc(a.detail)}</dd><dt>目前状态</dt><dd>${casePill(a.caseState)}</dd></dl>
+    <p class="sec-title">玩家资料</p><dl class="kv"><dt>会员ID</dt><dd class="num">${p.id}</dd><dt>账号</dt><dd>${esc(p.acc)} ${flagBadge(a.flag)}</dd><dt>KYC状态</dt><dd>${kycPill(p.kyc)}</dd><dt>账户状态</dt><dd>${statusPill(p.status)}</dd><dt>注册时间</dt><dd class="num">${p.reg}</dd><dt>国籍</dt><dd>${p.nat}</dd></dl>
     ${evidence(a)}
-    <p class="sec-title">存款概况</p><dl class="kv"><dt>近 24 小时成功充值</dt><dd class="num">${peso(250000)}</dd><dt>近 30 日平均（每日）</dt><dd class="num">${peso(8333.33)}</dd></dl>
-    <p class="sec-title">处理</p>
-    ${editable?`<fieldset class="field" style="border:0;padding:0;margin:0"><legend class="field__label"><span class="req">*</span>处理状态</legend>
-      <span style="display:flex;gap:16px"><label class="check"><input type="radio" name="hs" value="待处理" checked> 待处理</label><label class="check"><input type="radio" name="hs" value="已处理"> 已处理</label></span></fieldset>
-      <div class="field"><label class="field__label" for="hr">结论备注</label><textarea class="textarea" id="hr" rows="3" maxlength="500" placeholder="改为「已处理」时必填，最多 500 字">${esc(a.remark)}</textarea>
-      <div style="display:flex;justify-content:space-between"><span class="field__error" id="hrErr"></span><span class="note" id="hrCnt">${a.remark.length}/500</span></div></div>`
-    :`<dl class="kv"><dt>处理状态</dt><dd>${a.state}</dd><dt>处理人</dt><dd>${a.handler||'—'}</dd><dt>处理时间</dt><dd class="num">${a.handledAt||'—'}</dd><dt>结论备注</dt><dd>${esc(a.remark)||'—'}</dd></dl>`}
-    </div><footer class="modal__foot"><button class="btn" data-close>${editable?'取消':'关闭'}</button>${editable?'<button class="btn btn--primary" id="hSave">保存</button>':''}</footer>`, 'modal--l');
-  if(!editable) return;
-  const ta=$('#hr'); ta.addEventListener('input',()=>{ $('#hrCnt').textContent=ta.value.length+'/500'; if(ta.value.trim()) { ta.classList.remove('textarea--error'); $('#hrErr').textContent=''; } });
-  $('#hSave').onclick=()=>{ const st=$('input[name="hs"]:checked').value;
-    if(st==='已处理' && !ta.value.trim()){ ta.classList.add('textarea--error'); $('#hrErr').textContent='请填写结论备注'; return; }
-    if(st==='待处理'){ a.remark=ta.value.trim(); closeModal(); toast('已保存'); return; }
-    Object.assign(a,{state:'已处理',handler:'admin01',handledAt:NOW,remark:ta.value.trim()}); closeModal(); render(); renderBell(); toast('已标记为已处理'); };
+    ${payBlock()}
+    <p class="sec-title">调查说明（RCPD）</p><p class="qnote">${esc(a.note)}</p>
+    ${a.decision?`<p class="sec-title">AMLA 决定</p><dl class="kv"><dt>决定</dt><dd>${a.decision}</dd><dt>处理人</dt><dd>${a.decidedBy}</dd><dt>处理时间</dt><dd class="num">${a.decidedAt}</dd></dl>`:''}
+    ${canAct?`<div class="qact">${Object.entries(CASE_ACT).map(([k,v])=>`<button class="btn ${v.cls} qact__btn" type="button" data-cact="${k}">${v.label}<small>${v.sub}</small></button>`).join('')}</div>
+    <p class="qwarn">🔒 AMLA 确认后，该玩家所有提款将立即锁定。</p>`:''}
+    </div><footer class="modal__foot"><button class="btn" data-close>关闭</button></footer>`, 'modal--drawer');
+  $$('[data-cact]').forEach(b=>b.onclick=()=>{ const v=CASE_ACT[b.dataset.cact];
+    openModal(`${mHead(v.label)}<div class="modal__body"><p>${v.to?`确定将 ${esc(p.acc)} 的账户状态改为「${v.to}」${v.to==='冻结'?'、将玩家踢下线':''}，并将案件 ${a.aid} 结案吗？`:`确定将案件 ${a.aid} 记录为已申报 STR 吗？`}</p></div>
+      <footer class="modal__foot"><button class="btn" type="button" id="cBack">取消</button><button class="btn ${v.cls}" type="button" id="cOk">确定</button></footer>`);
+    $('#cBack').onclick=()=>openCase(aid);
+    $('#cOk').onclick=()=>{ if(v.to && p.status!==v.to) setStatus(p, v.to, `AMLA 案件 ${a.aid}：${v.label}`); if(v.to==='冻结') p.online=false;
+      Object.assign(a,{caseState:v.state, decision:v.label, decidedBy:'admin01', decidedAt:NOW}); closeModal(); render(); toast(v.toast); }; });
+}
+
+/* ==========================================================================
+   页面：General Alert Queue（一线 RCPD 告警队列）
+   ========================================================================== */
+let gaqF = {q:'', sev:'全部', type:'全部'};
+function pageGaq(){
+  const pend = alerts.filter(a=>a.gaq==='待审核');
+  const q = gaqF.q.trim().toLowerCase();
+  const list = pend.filter(a=>(gaqF.sev==='全部'||a.sev===gaqF.sev) && (gaqF.type==='全部'||a.type===gaqF.type) && (!q || (a.aid+findP(a.pid).id+findP(a.pid).acc).toLowerCase().includes(q)));
+  return `${crumb('用户管理','AML Monitoring','General Alert Queue')}
+  <div class="qtitle"><h1 class="page-title">General Alert Queue</h1><span class="qtitle__pill">一线调查（RCPD）</span></div>
+  <p class="page-desc">即时监控所有自动告警，由 RCPD 进行初步审核。</p>
+  <div class="qstats">${qstat('⚠','red','待审核告警',pend.length,'↑ 较昨日 12%',true)}${qstat('◔','blue','平均处理时间','1h 36m','↓ 较昨日 34%',false)}${qstat('⇄','violet','今日升级数',alerts.filter(a=>a.escAt&&a.escAt.startsWith('2026-11-27')).length,'↑ 较昨日 75%',true)}</div>
+  <div class="filters">
+    <label class="sr-only" for="gQ">关键字</label><input class="input input--w" id="gQ" placeholder="会员ID／账号／告警ID" value="${esc(gaqF.q)}">
+    <label class="sr-only" for="gS">风险等级</label><select class="select" id="gS">${['全部','高','中','低'].map(o=>`<option value="${o}" ${gaqF.sev===o?'selected':''}>${o==='全部'?'风险等级（全部）':o}</option>`).join('')}</select>
+    <label class="sr-only" for="gT">告警类型</label><select class="select" id="gT">${['全部',...TYPES].map(o=>`<option value="${o}" ${gaqF.type===o?'selected':''}>${o==='全部'?'告警类型（全部）':o}</option>`).join('')}</select>
+    <button class="btn btn--primary" type="button" id="gSearch">搜索</button>
+  </div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>会员ID</th><th>账号</th><th>风险等级</th><th>告警类型</th><th>触发详情</th><th>KYC状态</th><th>触发时间</th><th>指派人员</th><th>操作</th></tr></thead>
+  <tbody>${list.length?list.map((a,i)=>{const p=findP(a.pid);return `<tr><td class="num">${i+1}</td><td class="num">${p.id}</td><td>${esc(p.acc)} ${flagBadge(a.flag)}</td><td>${pillRisk(a.sev)}</td><td>${a.type}</td><td>${esc(a.detail)}</td><td>${kycPill(p.kyc)}</td><td class="num">${a.time}</td><td>${esc(a.assignee)}</td><td><button class="btn btn--link" type="button" data-gaq="${a.aid}">查看</button></td></tr>`;}).join(''):'<tr><td colspan="10" class="empty">没有待审核的告警</td></tr>'}</tbody></table></div>
+  <p class="note">显示 ${list.length} 笔，共 ${pend.length} 笔待审核告警</p>`;
+}
+const GAQ_ACT = {
+  clear:{ label:'排除', sub:'误报', cls:'btn--ok', toast:'告警已排除（误报）' },
+  edd:{ label:'待 EDD', sub:'要求资金来源', cls:'btn--warn', toast:'已标记待 EDD，并要求资金来源' },
+  esc:{ label:'＋ 升级至 AMLA', sub:'移交案件', cls:'btn--danger', toast:'已升级至 AMLA 队列' } };
+function openGaq(aid){
+  const a=alerts.find(x=>x.aid===aid), p=findP(a.pid), canAct = can('op') && a.gaq==='待审核';
+  openModal(`${mHead('告警详情 · '+a.aid)}<div class="modal__body">
+    <p class="qid"><b>${p.id}</b> ${esc(p.acc)} ${flagBadge(a.flag)} ${pillRisk(a.sev)}</p>
+    <p class="sec-title">玩家资料</p><dl class="kv"><dt>会员ID</dt><dd class="num">${p.id}</dd><dt>账号</dt><dd>${esc(p.acc)}</dd><dt>KYC状态</dt><dd>${kycPill(p.kyc)}</dd><dt>账户状态</dt><dd>${statusPill(p.status)}</dd><dt>注册时间</dt><dd class="num">${p.reg}</dd><dt>告警类型</dt><dd>${a.type}</dd><dt>触发详情</dt><dd>${esc(a.detail)}</dd><dt>指派人员</dt><dd>${esc(a.assignee)}</dd></dl>
+    ${evidence(a)}
+    ${payBlock()}
+    ${canAct?`<div class="field"><label class="field__label" for="gN"><span class="req">*</span>调查说明（必填）</label><textarea class="textarea" id="gN" rows="3" maxlength="250" placeholder="至少 20 个字">${esc(a.note)}</textarea>
+      <div style="display:flex;justify-content:space-between"><span class="field__error" id="gNErr"></span><span class="note" id="gNCnt">${a.note.length}/250</span></div></div>
+      <div class="qact">${Object.entries(GAQ_ACT).map(([k,v])=>`<button class="btn ${v.cls} qact__btn" type="button" data-gact="${k}">${v.label}<small>${v.sub}</small></button>`).join('')}</div>`
+    :`<p class="sec-title">调查说明</p><p class="qnote">${esc(a.note)||'—'}</p>`}
+    </div><footer class="modal__foot"><button class="btn" data-close>关闭</button></footer>`, 'modal--drawer');
+  if(!canAct) return;
+  const ta=$('#gN'); ta.addEventListener('input',()=>{ a.note=ta.value; $('#gNCnt').textContent=ta.value.length+'/250'; if(ta.value.trim().length>=20){ ta.classList.remove('textarea--error'); $('#gNErr').textContent=''; } });
+  $$('[data-gact]').forEach(b=>b.onclick=()=>{ const k=b.dataset.gact, v=GAQ_ACT[k], n=ta.value.trim();
+    if(n.length<20){ ta.classList.add('textarea--error'); $('#gNErr').textContent='调查说明至少需 20 个字'; ta.focus(); return; }
+    a.note=n; a.handler='admin01'; a.handledAt=NOW;
+    if(k==='clear') a.gaq='已排除';
+    if(k==='edd'){ a.gaq='待 EDD'; p.edd='待 EDD'; }
+    if(k==='esc'){ a.gaq='已升级'; a.caseState='待审核'; a.escAt=NOW; }
+    closeModal(); render(); toast(v.toast); });
 }
 
 /* ==========================================================================
@@ -639,7 +783,7 @@ function pagePeriodic(){
   <div class="table-wrap"><table class="table"><thead><tr><th class="c"><input type="checkbox" data-all aria-label="全选"></th><th>照片</th>${thS('会员信息')}<th>缺少项目</th>${thS('列入日期')}<th>操作</th></tr></thead>
   <tbody>${periodic.map(r=>{const p=findP(r[0]);return `<tr><td class="c"><input type="checkbox" data-row="${p.id}" aria-label="选取 ${p.acc}"></td>${photo()}<td data-v="${p.id}">${member(p)}</td>
     <td>${r[1].map(m=>`<span class="chip chip--warn" title="后台字段：${MISSING_FIELD[m]}">${m}</span>`).join('')}</td><td class="num">${r[2]}</td>
-    <td><button class="btn btn--link" type="button" data-remind="${p.id}" ${can('op')?'':'disabled'}>发送提醒</button><button class="btn btn--link" type="button" data-demo>查看会员</button></td></tr>`;}).join('')}</tbody></table></div>
+    <td><button class="btn btn--link" type="button" data-remind="${p.id}" ${can('op')?'':'disabled'}>发送提醒</button><button class="btn btn--link" type="button" data-jump="用户管理 › 会员" data-acc="${p.acc}">查看会员</button></td></tr>`;}).join('')}</tbody></table></div>
   ${pager(periodic.length)}`;
 }
 function openRemind(ids){
@@ -662,7 +806,8 @@ function openRemind(ids){
 /* ==========================================================================
    页面：AML配置（版面比照「系统参数管理 › 风控配置」）
    ========================================================================== */
-const cfg = { dupOn:true, dupFields:['证件号码'], dupTag:'', ndrpOn:true, dormOn:true, dormDays:'180', dormAmt:'200000', salary:[...SALARY_LV], highNat:['伊朗','朝鲜','俄罗斯'] };
+const cfg = { dupOn:true, dupFields:['证件号码'], ndrpOn:true, dormOn:true, dormDays:'180', dormAmt:'200000', salary:[...SALARY_LV], highNat:['伊朗','朝鲜','俄罗斯'],
+  utag:[['dupTag','重复账户命中用户标签','',false],['ndrpTag','NDRP名单命中用户标签','NDRP标签',true],['dormTag','休眠账户重新激活用户标签','',false]] };
 const sw = (key, on, label) => `<button class="switch" type="button" role="switch" aria-checked="${on}" aria-label="${label} 开启" data-sw="${key}" ${can('op')?'':'disabled'}><span class="switch__track"></span><span class="switch__text">开启</span></button>`;
 function pageConfig(){
   const dis = can('op')?'':'disabled';
@@ -677,23 +822,29 @@ function pageConfig(){
         <fieldset style="border:0;padding:0;margin:0"><legend class="field__label">比对字段（勾选的字段全部相同才命中）</legend>
           <div class="check-grid" id="dupFields">${DUP_FIELDS.map(f=>`<label class="check"><input type="checkbox" value="${f}" ${cfg.dupFields.includes(f)?'checked':''} ${dis}> ${f}</label>`).join('')}</div></fieldset>
         <span class="field__error" id="dupFieldsErr"></span>
-        <div class="cfg-row__inline"><label for="dupTag">命中后加上标签</label><select class="select" id="dupTag" ${dis}><option value="">请选择</option>${TAGS.map(t=>`<option ${cfg.dupTag===t?'selected':''}>${t}</option>`).join('')}</select></div>
-        <span class="field__error" id="dupTagErr"></span>
-        <span class="note">比对时机：新玩家 KYC 验证通过时；旧玩家于上线后第一次登录时比对一次。比对对象含已冻结、停用、注销账户。标签来源：会员代理标签配置（类型：会员）。</span>
+        <span class="note">比对时机：新玩家 KYC 验证通过时；旧玩家于上线后第一次登录时比对一次。比对对象含已冻结、停用、注销账户。命中后的标签在下方「AML用户标签配置」设定。</span>
       </div>
       <span><button class="btn btn--primary" type="button" data-save="dup" ${dis}>保存</button></span>
       <span class="cfg-row__switch">${sw('dupOn',cfg.dupOn,'重复账户侦测')}</span></div>
 
-    <div class="cfg-row cfg-row--switch"><span class="cfg-row__label">登录时比对 NDRP 名单<br><span class="note">每次登录比对「NDRP名单配置」；全名、生日都相同为命中（冻结＋上标签，沿用 KYC配置「NDRP名单自动冻结用户标签」）；只有全名相同产生告警、不冻结</span></span>
+    <div class="cfg-row cfg-row--switch"><span class="cfg-row__label">登录时比对 NDRP 名单<br><span class="note">每次登录比对「NDRP名单配置」；全名、生日都相同为命中（冻结＋上标签，沿用 KYC配置「NDRP名单自动冻结用户标签」，另加下方「AML用户标签配置」所选标签）；只有全名相同产生告警、不冻结</span></span>
       <span class="cfg-row__switch">${sw('ndrpOn',cfg.ndrpOn,'登录时比对 NDRP 名单')}</span></div>
 
     <div class="cfg-row"><span class="cfg-row__label">休眠账户重新激活</span>
       <div class="cfg-row__fields"><div class="cfg-row__inline">
         <span>无存款、提款、投注: &gt;</span><label class="sr-only" for="dDays">休眠天数</label><input class="input num" id="dDays" inputmode="numeric" value="${cfg.dormDays}" ${dis}><span>天</span>
         <span>激活当日累计存款: &gt;=</span><label class="sr-only" for="dAmt">激活当日累计存款</label><input class="input num" id="dAmt" inputmode="numeric" value="${cfg.dormAmt}" ${dis}></div>
-        <span class="field__error" id="dormErr"></span><span class="note">登录不重置休眠；只产生告警，不冻结、不加标签。</span></div>
+        <span class="field__error" id="dormErr"></span><span class="note">登录不重置休眠；只产生告警，不冻结。命中后的标签在下方「AML用户标签配置」设定。</span></div>
       <span><button class="btn btn--primary" type="button" data-save="dorm" ${dis}>保存</button></span>
       <span class="cfg-row__switch">${sw('dormOn',cfg.dormOn,'休眠账户重新激活')}</span></div>
+  </section>
+
+  <section class="cfg-card" aria-labelledby="c3"><h3 class="cfg-card__head" id="c3">AML用户标签配置</h3>
+    <p class="cfg-card__note">AML 专用设定，与「系统参数管理 › KYC配置」的用户标签配置各自独立、互不影响。AML 规则命中时，另外加上此处所选的标签；KYC配置的标签照常由原系统加上。标签来源：会员代理标签配置（类型：会员）。</p>
+    ${cfg.utag.map(([k,label,tag,on])=>`<div class="cfg-row"><span class="cfg-row__label">${label}</span>
+      <div class="cfg-row__fields"><div class="cfg-row__inline"><label class="sr-only" for="ut_${k}">${label}</label><select class="select" id="ut_${k}" ${dis}><option value="">请选择</option>${TAGS.filter(t=>t!=='无标签').map(t=>`<option ${t===tag?'selected':''}>${esc(t)}</option>`).join('')}</select></div><span class="field__error" id="ut_${k}Err"></span></div>
+      <span><button class="btn btn--primary" type="button" data-save="ut_${k}" ${dis}>保存</button></span>
+      <span class="cfg-row__switch">${sw('ut_'+k,on,label)}</span></div>`).join('')}
   </section>
 
   <section class="cfg-card" aria-labelledby="c2"><h3 class="cfg-card__head" id="c2">风险分级配置</h3>
@@ -709,10 +860,9 @@ function pageConfig(){
 }
 function saveCfg(k){
   if(k==='dup'){
-    const f=$$('#dupFields input:checked').map(i=>i.value); const t=$('#dupTag').value; let ok=true;
-    $('#dupFieldsErr').textContent = f.length?'':'请至少勾选一个比对字段'; if(!f.length) ok=false;
-    $('#dupTagErr').textContent = t?'':'请选择命中后加上的标签'; if(!t) ok=false;
-    if(!ok) return; cfg.dupFields=f; cfg.dupTag=t;
+    const f=$$('#dupFields input:checked').map(i=>i.value);
+    $('#dupFieldsErr').textContent = f.length?'':'请至少勾选一个比对字段'; if(!f.length) return;
+    cfg.dupFields=f;
   }
   if(k==='dorm'){
     const d=$('#dDays').value.trim(), a=$('#dAmt').value.trim(); const bad = v => !/^\d+$/.test(v) || Number(v)<1;
@@ -721,6 +871,7 @@ function saveCfg(k){
     cfg.dormDays=d; cfg.dormAmt=a;
   }
   if(k.startsWith('sl')){ const i=+k.slice(2); cfg.salary[i]=$('#sl'+i).value; }
+  if(k.startsWith('ut_')){ const r=cfg.utag.find(x=>'ut_'+x[0]===k), v=$('#'+k).value; $('#'+k+'Err').textContent=v?'':'请选择标签'; if(!v) return; r[2]=v; }
   if(k==='nat'){ if(!cfg.highNat.length){ $('#natErr').textContent='请至少选择一个国籍'; return; } $('#natErr').textContent=''; }
   toast('保存成功');
 }
@@ -743,9 +894,10 @@ const PTREE = { id:'root', name:'顶层菜单', open:true, children:[
       { id:'a2', name:'Risk Profiling', children:[{id:'a2v',name:'查看列表、风险详情'},{id:'a2d',name:'更新 EDD 状态'},{id:'a2t',name:'批量加标签'},{id:'a2e',name:'导出'}]},
       { id:'a3', name:'Account Status', children:[{id:'a3v',name:'查看列表'},{id:'a3r',name:'恢复正常、冻结'},{id:'a3e',name:'导出'}]},
       { id:'a4', name:'Daily Transaction Monitoring', children:[{id:'a4v',name:'查看列表'},{id:'a4e',name:'导出'}]},
-      { id:'a5', name:'Red Flag Alerts', children:[{id:'a5v',name:'查看告警'},{id:'a5h',name:'处理告警（处理状态、结论备注）'},{id:'a5e',name:'导出'}]},
+      { id:'a5', name:'Red Flag Alerts', children:[{id:'a5v',name:'查看（告警类型、统计、AMLA 队列）'},{id:'a5h',name:'AMLA 案件处理（确认并停权、降级为排除、申报 STR）'}]},
       { id:'a6', name:'Large Amount Report', children:[{id:'a6v',name:'查看'},{id:'a6e',name:'导出'}]},
       { id:'a7', name:'Periodic Updating of Users', children:[{id:'a7v',name:'查看列表'},{id:'a7r',name:'发送提醒'},{id:'a7e',name:'导出'}]},
+      { id:'a9', name:'General Alert Queue', children:[{id:'a9v',name:'查看告警'},{id:'a9h',name:'审核告警（排除、待 EDD、升级至 AMLA）'}]},
       { id:'a8', name:'AML配置', children:[{id:'a8v',name:'查看'},{id:'a8m',name:'修改'}]},
     ]},
   ]},
@@ -754,7 +906,7 @@ const PTREE = { id:'root', name:'顶层菜单', open:true, children:[
 const leaves = n => n.children ? n.children.flatMap(leaves) : [n.id];
 const findN = (id,n=PTREE) => n.id===id ? n : (n.children||[]).map(c=>findN(id,c)).find(Boolean);
 let draft = new Set();
-const roles = [ ['超级管理员', new Set(leaves(PTREE))], ['RCPD', new Set(['a1s','a1v','a2v','a5v','a5h','a7v','a7r','u2'])], ['客服权限', new Set(['u2','u3'])] ];
+const roles = [ ['超级管理员', new Set(leaves(PTREE))], ['RCPD', new Set(['a1s','a1v','a2v','a9v','a9h','a7v','a7r','u2'])], ['客服权限', new Set(['u2','u3'])] ];
 function pagePerm(){
   return `${crumb('系统管理','权限管理')}${head('权限管理','既有页面。本次异动：权限树「用户管理」最后新增「AML Monitoring」，含各页的查询与控制权限。')}
   <div class="filters"><button class="btn btn--primary" type="button" data-role="new">＋ 新增角色权限</button><label class="sr-only" for="roleK">筛选名称</label><input class="input input--w" id="roleK" placeholder="筛选名称"><button class="btn btn--primary" type="button" data-demo>搜索</button></div>
@@ -786,7 +938,7 @@ function openRole(i){
    ========================================================================== */
 let lastFocus=null;
 const mHead = t => `<header class="modal__head"><h2 class="modal__title" id="mTitle">${esc(t)}</h2><button class="modal__close" type="button" data-close aria-label="关闭">✕</button></header>`;
-function openModal(html, size=''){ lastFocus=document.activeElement; $('#modalRoot').innerHTML=`<div class="overlay" data-ov><div class="modal ${size}" role="dialog" aria-modal="true" aria-labelledby="mTitle">${html}</div></div>`;
+function openModal(html, size=''){ lastFocus=document.activeElement; $('#modalRoot').innerHTML=`<div class="overlay${size.includes('drawer')?' overlay--drawer':''}" data-ov><div class="modal ${size}" role="dialog" aria-modal="true" aria-labelledby="mTitle">${html}</div></div>`;
   const f=$('#modalRoot').querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,button.modal__close'); f&&f.focus(); }
 function closeModal(){ $('#modalRoot').innerHTML=''; lastFocus&&lastFocus.focus&&lastFocus.focus(); }
 function openTagPicker(n){
@@ -796,7 +948,13 @@ function openTagPicker(n){
 }
 /* Account Status › 单笔修改状态（选项与「会员」页修改状态相同） */
 const EDIT_STATUS = ['待审核','正常','冻结','停用','禁止投注','临时冻结','ndrp冻结'];
-function openChangeStatus(id){
+function setStatus(p, v, remark){
+  const row=acctLog.find(r=>r[0]===p.id), before=row?row[2]:p.status;
+  if(row){ row[1]=before; row[2]=v; row[3]=remark||'—'; row[4]='admin01'; row[5]=NOW; }
+  else acctLog.unshift([p.id, before, v, remark||'—', 'admin01', NOW]);
+  p.status=v;
+}
+function openChangeStatus(id, onDone){
   const p=findP(id), row=acctLog.find(r=>r[0]===id), cur=row?row[2]:p.status;
   openModal(`${mHead('修改状态 · '+p.acc)}<div class="modal__body">
     <dl class="kv"><dt>会员ID</dt><dd class="num">${p.id}</dd><dt>真实姓名</dt><dd>${esc(p.name)}</dd><dt>目前状态</dt><dd>${statusPill(cur)}</dd></dl>
@@ -804,12 +962,11 @@ function openChangeStatus(id){
       <div class="check-grid">${EDIT_STATUS.map(st=>`<label class="check"><input type="radio" name="chst" value="${st}" ${st===cur?'checked':''}> ${st}</label>`).join('')}</div>
       <span class="field__error" id="chstErr"></span></fieldset>
     <div class="field"><label class="field__label" for="chstR">备注</label><textarea class="textarea" id="chstR" rows="2" maxlength="200" placeholder="选填，写入会员状态变更记录"></textarea></div></div>
-    <footer class="modal__foot"><button class="btn" data-close>取消</button><button class="btn btn--primary" id="chstOk">确定</button></footer>`);
+    <footer class="modal__foot"><button class="btn" type="button" id="chstCancel">取消</button><button class="btn btn--primary" id="chstOk">确定</button></footer>`);
+  $('#chstCancel').onclick=()=>{ if(onDone) onDone(); else closeModal(); };
   $('#chstOk').onclick=()=>{ const v=$('input[name="chst"]:checked').value;
     if(v===cur){ $('#chstErr').textContent='请选择与目前不同的状态'; return; }
-    const remark=$('#chstR').value.trim();
-    if(row){ row[1]=cur; row[2]=v; row[3]=remark||'—'; row[4]='admin01'; row[5]=NOW; }
-    p.status=v; closeModal(); render(); toast('修改成功'); };
+    setStatus(p, v, $('#chstR').value.trim()); closeModal(); render(); toast('修改成功'); if(onDone) onDone(); };
 }
 function openStatus(n, to){
   openModal(`${mHead(to==='冻结'?'冻结账号':'恢复正常')}<div class="modal__body"><p>确定将已选的 ${n} 位玩家状态改为「${to}」吗？</p>
@@ -827,19 +984,17 @@ function openEdd(n){
 /* ==========================================================================
    铃铛告警提示
    ========================================================================== */
-let bellRead = new Set(['AL20261126004']);
+/* 顶部讯息列「AML告警」：显示 General Alert Queue 待审核告警数，点击前往该页 */
 function renderBell(){
-  const show = role!=='none';
-  $('#bellBtn').hidden=!show; if(!show) return;
-  const unread = alerts.filter(a=>!bellRead.has(a.aid));
-  $('#bellCount').textContent=unread.length; $('#bellCount').hidden=!unread.length;
-  $('#bellList').innerHTML = alerts.slice(0,8).map(a=>`<li class="${bellRead.has(a.aid)?'read':''}"><button type="button" data-bell="${a.aid}"><span class="t">${a.type}</span><br><span class="d">${findP(a.pid).acc} · ${a.time}</span></button></li>`).join('');
+  const tip=$('#amlTip'); tip.hidden = role==='none'; if(tip.hidden) return;
+  const n = alerts.filter(a=>a.gaq==='待审核').length;
+  $('#amlTipN').textContent=n;
 }
 
 /* ==========================================================================
    渲染与事件（集中）
    ========================================================================== */
-const PAGES = { players:pagePlayers, risk:pageRisk, acct:pageAcct, txn:pageTxn, alerts:pageAlerts, large:pageLarge, periodic:pagePeriodic, config:pageConfig, perm:pagePerm };
+const PAGES = { players:pagePlayers, risk:pageRisk, acct:pageAcct, txn:pageTxn, alerts:pageAlerts, gaq:pageGaq, large:pageLarge, periodic:pagePeriodic, config:pageConfig, perm:pagePerm };
 function render(){
   renderNav(); renderBell();
   const amlPage = current!=='perm';
@@ -869,19 +1024,21 @@ document.addEventListener('click', e=>{
     if(k==='tag') openTagPicker(n); if(k==='freeze') openStatus(n,'冻结'); if(k==='restore') openStatus(n,'正常'); if(k==='edd') openEdd(n);
     if(k==='expSel') toast(`已导出所选 ${n} 笔`,'info'); if(k==='remind') openRemind(ids); return; }
   const rk=t.closest('[data-risk]'); if(rk){ openRisk(rk.dataset.risk); return; }
-  const al=t.closest('[data-alert]'); if(al){ openAlert(al.dataset.alert); return; }
+  const gq=t.closest('[data-gaq]'); if(gq){ openGaq(gq.dataset.gaq); return; }
+  const cs2=t.closest('[data-case]'); if(cs2){ openCase(cs2.dataset.case); return; }
+  const tr2=t.closest('[data-trig]'); if(tr2){ amlaTab='全部升级案件'; amlaF={q:'',type:tr2.dataset.trig,sev:'全部'}; render(); $('#amlaHead').scrollIntoView({block:'start'}); toast('AMLA 队列已筛选：'+tr2.dataset.trig,'info'); return; }
+  const at=t.closest('[data-atab]'); if(at){ amlaTab=at.dataset.atab; render(); return; }
+  if(t.closest('#aSearch')){ amlaF={q:$('#aQ').value,type:$('#aT').value,sev:$('#aS').value}; render(); return; }
+  if(t.closest('#aReset')){ amlaTab='全部升级案件'; amlaF={q:'',type:'全部',sev:'全部'}; render(); return; }
+  if(t.closest('#gSearch')){ gaqF={q:$('#gQ').value,sev:$('#gS').value,type:$('#gT').value}; render(); return; }
   const rm=t.closest('[data-remind]'); if(rm){ openRemind([rm.dataset.remind]); return; }
   const lt=t.closest('[data-ltab]'); if(lt){ largeTab=lt.dataset.ltab; render(); return; }
   const sv=t.closest('[data-save]'); if(sv){ saveCfg(sv.dataset.save); return; }
-  const s=t.closest('[data-sw]'); if(s && !s.disabled){ cfg[s.dataset.sw]=!cfg[s.dataset.sw]; s.setAttribute('aria-checked',cfg[s.dataset.sw]); toast('保存成功'); return; }
+  const s=t.closest('[data-sw]'); if(s && !s.disabled){ const k=s.dataset.sw, u=cfg.utag.find(x=>'ut_'+x[0]===k); let v; if(u){ if(!u[3] && !u[2]){ $('#ut_'+u[0]+'Err').textContent='请先选择标签并保存，再开启'; return; } u[3]=!u[3]; v=u[3]; } else { cfg[k]=!cfg[k]; v=cfg[k]; } s.setAttribute('aria-checked',v); toast('保存成功'); return; }
   if(t.closest('#natBox')){ openNat(); return; }
   const cs=t.closest('[data-chst]'); if(cs){ openChangeStatus(cs.dataset.chst); return; }
   const ro=t.closest('[data-role]'); if(ro){ openRole(ro.dataset.role); return; }
-  if(t.closest('#alertSearch')){ alertFilter={type:$('#fType').value,sev:$('#fSev').value,state:$('#fState').value}; render(); return; }
-  if(t.closest('#bellBtn')){ const pop=$('#bellPop'); pop.hidden=!pop.hidden; $('#bellBtn').setAttribute('aria-expanded',!pop.hidden); return; }
-  const bl=t.closest('[data-bell]'); if(bl){ bellRead.add(bl.dataset.bell); $('#bellPop').hidden=true; current='alerts'; render(); openAlert(bl.dataset.bell); return; }
-  if(t.closest('#bellAll')){ $('#bellPop').hidden=true; current='alerts'; render(); return; }
-  if(!t.closest('#bellPop')) $('#bellPop').hidden=true;
+  if(t.closest('#amlTipN')){ gaqF={q:'',sev:'全部',type:'全部'}; current='gaq'; render(); window.scrollTo(0,0); return; }
 });
 function sortBy(th){
   const table=th.closest('table'), idx=[...th.parentNode.children].indexOf(th), tb=table.tBodies[0];
@@ -899,7 +1056,7 @@ document.addEventListener('change', e=>{
   if(e.target.matches('#main input[data-all]')){ $$('#main input[data-row]').forEach(i=>i.checked=e.target.checked); syncBulk(); }
   if(e.target.matches('#main input[data-row]')) syncBulk();
 });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if($('#modalRoot').innerHTML) closeModal(); $('#bellPop').hidden=true; } if(e.key==='Enter' && e.target.id==='natBox') openNat(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if($('#modalRoot').innerHTML) closeModal(); } if(e.key==='Enter' && e.target.id==='natBox') openNat(); });
 $('#roleSel').addEventListener('change', e=>{ role=e.target.value; render(); });
 setInterval(()=>{ const d=new Date(2026,10,27,10,0,0); d.setSeconds(d.getSeconds()+Math.floor(performance.now()/1000)); $('#clock').textContent=d.toLocaleString('zh-CN',{hour12:false}).replace(/\//g,'/'); },1000);
 /* ==========================================================================
@@ -917,7 +1074,7 @@ const I18N_EXACT = {
   'AML配置':'AML Config','新增':'New','异动':'Changed','后台选单':'Backend menu','位置':'Location','平台概况':'Platform overview','告警提示':'Alerts',
   '原型示意 · 当前账号权限':'Prototype · Account permission','AML 全部权限':'All AML permissions','只有查询权限':'View only','无 AML Monitoring 权限':'No AML Monitoring permission',
   'AML 告警':'AML Alerts','查看全部':'View all','语言':'Language','AML Monitoring 后台原型':'AML Monitoring Backend Prototype',
-  '原型仅示意 AML Monitoring 与权限管理':'This prototype only covers AML Monitoring and Permission Management',
+  '提示音':'Notification sound','待审核告警，点击前往 Red Flag Alerts':'Alerts pending review; click to open Red Flag Alerts','原型仅示意 AML Monitoring 与权限管理':'This prototype only covers AML Monitoring and Permission Management',
   '您没有「AML Monitoring」权限，无法查看此页。':'You do not have AML Monitoring permission to view this page.',
   '您没有「AML配置 · 修改」权限，以下为只读示意。':'You do not have "AML Config · Edit" permission. The page below is read-only.',
   // 通用
@@ -957,7 +1114,7 @@ const I18N_EXACT = {
   // Account Status
   '账户状态与限制原因。原因沿用「会员状态变更记录」的备注。':'Account status and restriction reason. The reason uses the remarks in the Member Status Change Log.',
   '状态变更起始时间':'Status Change Start','状态变更结束时间':'Status Change End','受限账户类型':'Restricted Accounts by Type','账户状态列表':'Account Status List',
-  '原因（备注）':'Reason (remarks)','操作人':'Operator','变更时间':'Status Since','恢复正常':'Restore to Normal','修改状态':'Change Status','目前状态':'Current status','请选择与目前不同的状态':'Please select a status different from the current one',
+  '原因（备注）':'Reason (remarks)','操作人':'Operator','变更时间':'Status Since','恢复正常':'Restore to Normal',"一线调查（RCPD）":"Frontline Investigators (RCPD)","即时监控所有自动告警，由 RCPD 进行初步审核。":"Real-time monitoring of all automated alerts, with initial review by RCPD.","待审核告警":"Pending Alerts","平均处理时间":"Avg. Resolution Time","今日升级数":"Total Escalations Today","指派人员":"Assigned To","待审核告警，点击前往 General Alert Queue":"Alerts pending review; click to open General Alert Queue","会员ID／账号／告警ID":"Member ID / Username / Alert ID","玩家行为符合预设规则时，系统自动产生告警，无需人工筛查。":"Automated alerts generated whenever a player's activity trips a predefined rule; no manual scanning required.","新玩家 KYC 验证通过、旧玩家上线后第一次登录时，比对 AML配置勾选的字段，与其他账户全部相同即告警。":"When a new player passes KYC, or an existing player first logs in after launch, the fields selected in AML Config are compared; a full match with another account raises an alert.","今日触发":"Triggered today","eKYC 与每次登录时比对 NDRP 名单；全名与生日相同即冻结并告警，只有全名相同时只告警。":"Checked against the NDRP list at eKYC and every login. Full name and birthday match = freeze and alert; full name only = alert.","超过 180 天无存款、提款、投注的账户重新激活，且激活当日累计存款 ≥ ₱200,000。":"An account with no deposit, withdrawal or bet for over 180 days is reactivated and deposits ≥ ₱200,000 on the reactivation day.","统计总览":"Overview — Alert Statistics","严重度分布（全部告警）":"By Severity (all alerts)","规则类型分布（全部告警）":"By Rule Type (all alerts)","AMLA 队列":"AMLA Queue","高级合规队列：处理 RCPD 升级的案件、高风险案件与申报。":"Senior compliance queue: manage escalations from RCPD, high-risk cases and regulatory reports.","待审核 AMLA 案件":"Pending AMLA Cases","今日申报 STR":"STR Filed Today","— 与昨日持平":"— same as yesterday","全部升级案件":"All Escalated Cases","高风险":"High Risk","调查中":"Investigation","已结案":"Closed","⟳ 重置":"⟳ Reset","升级人":"Escalated By","升级时间":"Escalation Date","NDRP 名单全名、生日皆相同（eKYC 筛查）":"NDRP list: full name and birthday both match (eKYC screening)","付款方式":"Payment Methods","银行转账":"Bank Transfer","存款速度（近 7 日）":"Deposit Velocity (last 7 days)","近 30 日平均存款":"30-day avg deposit","近 24 小时":"Current 24h","近 7 日存款合计":"Total deposits (7d)","总赢额":"Total wins","调查说明（必填）":"Investigator Justification Note (mandatory)","排除":"Cleared","误报":"False positive","要求资金来源":"Request SOF","＋ 升级至 AMLA":"+ Escalate to AMLA","移交案件":"Hand over case","近 7 日存款":"Deposits, last 7 days","至少 20 个字":"At least 20 characters","调查说明至少需 20 个字":"Justification note requires at least 20 characters","已升级至 AMLA 队列":"Escalated to AMLA queue","告警已排除（误报）":"Alert cleared (false positive)","已标记待 EDD，并要求资金来源":"Marked Pending EDD; SOF requested","没有待审核的告警":"No alerts pending review","没有符合条件的案件":"No matching cases","风险摘要":"Risk Summary","调查说明（RCPD）":"Investigator Notes (RCPD)","调查说明":"Investigator Notes","确认并停权":"Confirm & Terminate","冻结账号并踢下线":"Freeze account and log out","降级为排除":"De-escalate to Cleared","解除冻结":"Unblock account","申报 STR":"File STR","🔒 AMLA 确认后，该玩家所有提款将立即锁定。":"🔒 All withdrawals will be locked immediately once this case is confirmed by AMLA.","AMLA 决定":"AMLA Decision","决定":"Decision","案件已确认：账号已冻结并踢下线":"Case confirmed: account frozen and player logged out","案件已降级排除：账户已恢复正常":"De-escalated to cleared: account restored to normal","已记录申报 STR":"STR filing recorded","查看（告警类型、统计、AMLA 队列）":"View (trigger types, statistics, AMLA queue)","AMLA 案件处理（确认并停权、降级为排除、申报 STR）":"Handle AMLA cases (Confirm & Terminate, De-escalate, File STR)","审核告警（排除、待 EDD、升级至 AMLA）":"Review alerts (Cleared, Pending EDD, Escalate to AMLA)","与停用账户 ana_m 手机号码相同，近 24 小时充值 ₱160,000，疑似同一人多开账户。":"Same phone number as deactivated account ana_m; ₱160,000 deposited in the last 24 hours; likely multiple accounts by one person.","eKYC 时命中 NDRP 名单，账户已 ndrp冻结，需 AMLA 确认是否申报。":"Matched the NDRP list at eKYC; account is NDRP-frozen. AMLA to decide whether to file.","休眠 8 个月后单日存款 ₱320,000，无对应投注，资金来源不明。":"Deposited ₱320,000 in one day after 8 months dormant, with no matching bets; source of funds unclear.","与账户 kt_2024 邮箱相同，需确认是否为家人共用。":"Same email as account kt_2024; need to confirm whether it is shared by family.","名单全名与生日皆相同，需 AMLA 确认后续处理与申报。":"Full name and birthday both match the list; AMLA to confirm next steps and filing.",'账户操作':'Account action','确认并冻结账号':'Confirm & Freeze Account','排除并恢复正常':'Clear & Restore to Normal','修改账户状态':'Change Account Status','点击任一按钮即完成审核（告警改为「已审核」），需先填写结论备注；「确认并冻结账号」会同时将玩家踢下线。账户状态变更写入会员状态变更记录。':'Either button completes the review (the alert becomes "Reviewed"); conclusion notes are required first. "Confirm & Freeze Account" also logs the player out. The status change is written to the Member Status Change Log.','修改状态':'Change Status','目前状态':'Current status','请选择与目前不同的状态':'Please select a status different from the current one',
   'EDD 资料不符':'EDD documents mismatch','系统：未满21岁自动冻结':'System: auto-frozen (under 21)','批量临时冻结未KYC会员':'Batch temporary freeze of non-KYC members',
   // Daily Transaction Monitoring
   '每人每日存提款统计。只计入充值「成功」与提款「出款成功」订单，按菲律宾时间逐日计算。':'Daily deposit and withdrawal totals per player. Only successful deposits and paid-out withdrawals are counted, per day in Philippine time.',
@@ -966,16 +1123,16 @@ const I18N_EXACT = {
   // Red Flag Alerts
   '系统依 AML配置的三项规则自动产生告警，只供后台查询与提示，不对外申报。':'Alerts are generated automatically from the three rules in AML Config. They are for backend review and notification only, with no external reporting.',
   '重复账户侦测':'Duplicate Account Detection','NDRP／受限玩家侦测':'NDRP / Restricted Player Detection','休眠账户重新激活并伴随大额存款':'Dormant Account Reactivation with a Significant Deposit',
-  '待处理':'Pending','已处理':'Resolved','告警类型（全部）':'Alert Type (all)','严重度（全部）':'Severity (all)','处理状态（全部）':'Handling Status (all)','触发起始时间':'Trigger Start Time','触发结束时间':'Trigger End Time',
+  '已审核':'Reviewed','告警类型（全部）':'Alert Type (all)','严重度（全部）':'Severity (all)','处理状态（全部）':'Handling Status (all)','触发起始时间':'Trigger Start Time','触发结束时间':'Trigger End Time',
   '告警ID／账号／会员ID':'Alert ID / Username / Member ID','严重度分布（本次查询）':'By Severity (this search)','告警类型分布（全部告警）':'By Alert Type (all alerts)',
-  '告警ID':'Alert ID','告警类型':'Alert Type','触发详情':'Trigger Details','严重度':'Severity','触发时间':'Trigger Time','处理状态':'Handling Status','处理人':'Handled By','处理':'Handle','详情':'Details',
+  '告警ID':'Alert ID','告警类型':'Alert Type','触发详情':'Trigger Details','严重度':'Severity','触发时间':'Trigger Time','处理状态':'Handling Status','处理人':'Handled By','处理':'Handle','审核':'Review','详情':'Details',
   '没有符合条件的告警':'No matching alerts','账户状态':'Account Status','比对结果':'Match result','相符账户':'Matching account','相符字段':'Matching field',
-  '系统动作：加上标签（AML配置所选标签）。':'System action: add tag (tag selected in AML Config).','NDRP 名单比对':'NDRP list check','筛查时机':'Screening point','命中':'Match','仅全名相同':'Full name only',
+  '系统动作：加上标签（AML用户标签配置「重复账户命中用户标签」）。':'System action: add tag (AML User Tag Config "Duplicate account hit user tag").','系统动作：不冻结；加上标签（AML用户标签配置「休眠账户重新激活用户标签」）。':'System action: no freeze; add tag (AML User Tag Config "Dormant reactivation user tag").','系统动作：账户改为 ndrp冻结；加上标签「NDRP标签」（KYC配置）及 AML用户标签配置「NDRP名单命中用户标签」':'System action: account set to NDRP Freeze; tag "NDRP标签" added (KYC Config) plus AML User Tag Config "NDRP list hit user tag"','NDRP 名单比对':'NDRP list check','筛查时机':'Screening point','命中':'Match','仅全名相同':'Full name only',
   'NDRP 名单':'NDRP list','玩家':'Player','全名':'Full name','生日':'Birthday','登录':'Login','系统动作：账户改为 ndrp冻结；加上标签「NDRP标签」':'System action: account set to NDRP Freeze; tag "NDRP标签" added',
   '系统动作：只产生告警，不冻结':'System action: alert only, no freeze','休眠与激活':'Dormancy and reactivation','最后存款':'Last deposit','最后提款':'Last withdrawal','最后投注':'Last bet',
   '休眠天数':'Dormant days','激活日期':'Reactivation date','激活当日存款合计':'Reactivation-day deposit total','系统动作：只产生告警，不冻结、不加标签。':'System action: alert only, no freeze, no tag.',
-  '存款概况':'Deposit overview','近 24 小时成功充值':'Successful deposits (last 24 h)','近 30 日平均（每日）':'30-day average (per day)','结论备注':'Conclusion notes',
-  '改为「已处理」时必填，最多 500 字':'Required when set to "Resolved"; up to 500 characters','请填写结论备注':'Please enter conclusion notes','已标记为已处理':'Marked as resolved','处理时间':'Handled At',
+  '存款概况':'Deposit overview','近 24 小时成功充值':'Successful deposits (last 24 h)','近 30 日平均（每日）':'30-day average (per day)','结论备注':'Conclusion notes','审核结论，最多 500 字':'Review conclusion, up to 500 characters','已踢下线':'logged out','账户已冻结并踢下线，告警已标为已审核':'Account frozen and player logged out; alert marked as reviewed','账户已恢复正常，告警已标为已审核':'Account restored to normal; alert marked as reviewed',
+  '改为「已审核」时必填，最多 500 字':'Required when set to "Reviewed"; up to 500 characters','请填写结论备注':'Please enter conclusion notes','已标记为已审核':'Marked as reviewed','处理时间':'Handled At',
   'NDRP 名单全名、生日皆相同（登录筛查）':'NDRP list: full name and birthday both match (login screening)','NDRP 名单仅全名相同（生日不同）':'NDRP list: full name matches only (different birthday)',
   '生日不同，经 RCPD 比对证件确认非同一人。':'Different birthday; RCPD checked the ID and confirmed it is not the same person.','系统：NDRP 名单命中（AL20261127002）':'System: NDRP list match (AL20261127002)',
   // Large Amount Report
@@ -993,12 +1150,14 @@ const I18N_EXACT = {
   '国家设置':'Country Settings','国家':'Country','AML 告警条件配置':'AML Alert Rule Config','比对字段（勾选的字段全部相同才命中）':'Fields to compare (hit only when all selected fields match)',
   '姓名（姓、名、中间名）':'Name (last, first, middle)','出生日期':'Date of birth','地址':'Address','银行／金融账户号码':'Bank / financial account number','证件号码':'ID number','手机号码':'Phone number','电子邮件':'Email','设备':'Device','支付资料':'Payment details',
   '命中后加上标签':'Tag to add on match','请至少勾选一个比对字段':'Please select at least one field','请选择命中后加上的标签':'Please select the tag to add on match',
-  '比对时机：新玩家 KYC 验证通过时；旧玩家于上线后第一次登录时比对一次。比对对象含已冻结、停用、注销账户。标签来源：会员代理标签配置（类型：会员）。':'When: new players when KYC passes; existing players once at their first login after launch. Includes frozen, deactivated and deleted accounts. Tag source: Member & Agent Tag Config (type: Member).',
+  '比对时机：新玩家 KYC 验证通过时；旧玩家于上线后第一次登录时比对一次。比对对象含已冻结、停用、注销账户。命中后的标签在下方「AML用户标签配置」设定。':'When: new players when KYC passes; existing players once at their first login after launch. Includes frozen, deactivated and deleted accounts. The tag added on a hit is set in "AML User Tag Config" below.',
   '登录时比对 NDRP 名单':'Check NDRP list at login',
-  '每次登录比对「NDRP名单配置」；全名、生日都相同为命中（冻结＋上标签，沿用 KYC配置「NDRP名单自动冻结用户标签」）；只有全名相同产生告警、不冻结':'Checks "NDRP List Config" at every login. Full name and birthday both match = hit (freeze + tag, per KYC Config "NDRP auto-freeze tag"). Full name only = alert, no freeze.',
+  '每次登录比对「NDRP名单配置」；全名、生日都相同为命中（冻结＋上标签，沿用 KYC配置「NDRP名单自动冻结用户标签」，另加下方「AML用户标签配置」所选标签）；只有全名相同产生告警、不冻结':'Checks "NDRP List Config" at every login. Full name and birthday both match = hit (freeze + tag per KYC Config "NDRP auto-freeze user tag", plus the tag selected in "AML User Tag Config" below). Full name only = alert, no freeze.',
+  'AML用户标签配置':'AML User Tag Config','AML 专用设定，与「系统参数管理 › KYC配置」的用户标签配置各自独立、互不影响。AML 规则命中时，另外加上此处所选的标签；KYC配置的标签照常由原系统加上。标签来源：会员代理标签配置（类型：会员）。':'AML-only settings, independent of the user tags in "System Parameters › KYC Config". When an AML rule is hit, the tag selected here is added as well; the KYC Config tags are still added by the existing system. Tag source: Member & Agent Tag Config (type: Member).','重复账户命中用户标签':'Duplicate account hit user tag','NDRP名单命中用户标签':'NDRP list hit user tag','休眠账户重新激活用户标签':'Dormant reactivation user tag','请选择标签':'Please select a tag','请先选择标签并保存，再开启':'Select and save a tag before turning this on',
+  '手动通过KYC的用户标签':'User tag for manual KYC approval','未满21岁自动冻结用户标签':'Auto-freeze user tag (under 21)','NDRP名单自动冻结用户标签':'Auto-freeze user tag (NDRP list)','玩家开启自我约束用户标签':'User tag for self-restriction enabled',
   '休眠账户重新激活':'Dormant account reactivation','无存款、提款、投注: >':'No deposit, withdrawal or bet: >','激活当日累计存款: >=':'Reactivation-day total deposits: >=',
   '激活当日累计存款':'Reactivation-day total deposits','休眠天数请输入大于 0 的整数':'Dormant days must be an integer greater than 0','存款金额请输入大于 0 的整数':'Deposit amount must be an integer greater than 0',
-  '登录不重置休眠；只产生告警，不冻结、不加标签。':'Login does not reset dormancy. Alert only, no freeze, no tag.','风险分级配置':'Risk Level Config',
+  '登录不重置休眠；只产生告警，不冻结。命中后的标签在下方「AML用户标签配置」设定。':'Login does not reset dormancy. Alert only, no freeze. The tag added on a hit is set in "AML User Tag Config" below.','风险分级配置':'Risk Level Config',
   '风险等级取以下四项中最高者：收入区间（本卡）、高风险国籍（本卡）、出生日期（未满 21 岁＝高，固定）、NDRP 名单（命中＝高，固定）。保存后，系统于背景重新计算所有已完成 KYC 玩家的风险等级。':'Risk level is the highest of four factors: income range (this card), high-risk nationality (this card), date of birth (under 21 = High, fixed), NDRP list (match = High, fixed). After saving, risk levels of all KYC-completed players are recalculated in the background.',
   '高风险国籍':'High-risk nationalities','选择高风险国籍':'Select high-risk nationalities','菲律宾以外、未列入此名单的国籍为「中」。':'Nationalities other than the Philippines that are not on this list are "Medium".',
   '请至少选择一个国籍':'Please select at least one nationality','国籍选项来源：实名审核「国籍」下拉（原型仅列部分）。':'Options come from the KYC "Nationality" dropdown (partial list in this prototype).',
@@ -1012,7 +1171,7 @@ const I18N_EXACT = {
 };
 const I18N_LABELS = {'会员ID':'Member ID','会员 ID':'Member ID','账号':'Username','真实姓名':'Real Name','昵称':'Nickname','装置':'Device','投注站代码':'Betting Station Code','玩家账号':'Username',
   '缺少项目':'Missing Items','列入日期':'Listed Date','寄件人':'Sender','寄送时间':'Sent At','当前时间':'Current Time','在线人数':'Online','当日注册':'Registered Today','充值':'Deposits','提款':'Withdrawals',
-  '最后更新':'Last updated','后台字段':'Backend field','系统':'System'};
+  '最后更新':'Last updated','实名认证待处理':'KYC pending','当日充值成功':'Successful deposits today','风控审核':'Risk review','AML告警':'AML alerts','待处理修改余额审批':'Pending balance adjustments','VIP派奖审核':'VIP reward review','最近充值':'Last deposit','最近提款':'Last withdrawal','后台字段':'Backend field','系统':'System'};
 const trSalary = v => v.replace(/^([\d,]+)以下\/月$/,'Below $1/month').replace(/^([\d,]+)以上\/月$/,'Above $1/month').replace(/\/月$/,'/month');
 const trList = v => v.split('、').map(x=>tr(x)).join(', ');
 const I18N_RULES = [
@@ -1024,9 +1183,26 @@ const I18N_RULES = [
   [/^(.+) 开启$/, m=>`${tr(m[1])}: on`],
   [/^已勾选 (\d+) 项$/, m=>`${m[1]} selected`],
   [/^(\d+) 岁$/, m=>`${m[1]} years old`],
+  [/^(\d+)分钟前$/, m=>`${m[1]} min ago`],
+  [/^(\d+)天前$/, m=>`${m[1]} day(s) ago`],
   [/^风险详情 · (.+)$/, m=>`Risk Profile · ${m[1]}`],
   [/^告警详情 · (.+)$/, m=>`Alert Details · ${m[1]}`],
   [/^修改状态 · (.+)$/, m=>`Change Status · ${m[1]}`],
+  [/^案件详情 · (.+)$/, m=>`Case Details · ${m[1]}`],
+  [/^升级人：RCPD · (.+)$/, m=>`Escalated by: RCPD · ${m[1]}`],
+  [/^…(\d+) 主要 · 最后使用 (.+)$/, m=>`…${m[1]} Primary · Last used ${m[2]}`],
+  [/^…(\d+) 次要 · 最后使用 (.+)$/, m=>`…${m[1]} Secondary · Last used ${m[2]}`],
+  [/^(₱[\d,.]+) · 每日 (\d+) 次$/, m=>`${m[1]} · ${m[2]}x / day`],
+  [/^(₱[\d,.]+) · (\d+) 笔（(.+)）$/, m=>`${m[1]} · ${m[2]} (${m[3]})`],
+  [/^([↑↓]) 较昨日 (.+)$/, m=>`${m[1]} ${m[2]} vs. yesterday`],
+  [/^显示 (\d+) 笔，共 (\d+) 笔待审核告警$/, m=>`Showing ${m[1]} of ${m[2]} pending alerts`],
+  [/^AMLA 队列已筛选：(.+)$/, m=>`AMLA Queue filtered: ${tr(m[1])}`],
+  [/^确定将 (.+) 的账户状态改为「(.+)」(、将玩家踢下线)?，并将案件 (.+) 结案吗？$/, m=>`Change ${m[1]}'s account status to "${tr(m[2])}"${m[3]?', log the player out,':''} and close case ${m[4]}?`],
+  [/^确定将案件 (.+) 记录为已申报 STR 吗？$/, m=>`Record case ${m[1]} as STR filed?`],
+  [/^AMLA 案件 (AL\d+)：(.+)$/, m=>`AMLA case ${m[1]}: ${tr(m[2])}`],
+  [/^确定将 (.+) 的账户状态改为「(.+)」(、将玩家踢下线)?，并将告警 (.+) 标为「已审核」吗？$/, m=>`Change ${m[1]}'s account status to "${tr(m[2])}"${m[3]?', log the player out,':''} and mark alert ${m[4]} as "Reviewed"?`],
+  [/^账户已改为「(.+)」，告警已标为已审核$/, m=>`Account changed to "${tr(m[1])}"; alert marked as reviewed`],
+  [/^告警 (AL\d+)：(.*)$/, m=>`Alert ${m[1]}: ${m[2]}`],
   [/^加标签（已选 (\d+) 位）$/, m=>`Add Tag (${m[1]} selected)`],
   [/^更新 EDD 状态（已选 (\d+) 位）$/, m=>`Update EDD Status (${m[1]} selected)`],
   [/^已为 (\d+) 位玩家加上标签$/, m=>`Tags added to ${m[1]} player(s)`],
@@ -1037,7 +1213,7 @@ const I18N_RULES = [
   [/^已寄出 (\d+) 封提醒$/, m=>`${m[1]} reminder(s) sent`],
   [/^信件预览（共 (\d+) 封，每位玩家一封）$/, m=>`Email preview (${m[1]} email(s), one per player)`],
   [/^\[AML\] 定期资料更新提醒－(.+?)( 等)?$/, m=>`[AML] Periodic KYC update reminder - ${m[1]}${m[2]?' and others':''}`],
-  [/^前往「(.+)」，查询条件：账号＝(.+)（原型示意）$/, m=>`Go to "${tr(m[1])}" with filter Username = ${m[2]} (prototype only)`],
+  [/^前往「(.+)」，查询条件：账号＝(.+)（原型示意）$/, m=>`Go to "${m[1].split(' › ').map(tr).join(' › ')}" with filter Username = ${m[2]} (prototype only)`],
   [/^薪资范围：(.+)$/, m=>`Salary range: ${trSalary(m[1])}`],
   [/^(.+)\/月$/, m=>trSalary(m[0])],
   [/^(.+)（今日）$/, m=>`${tr(m[1])} (today)`],
