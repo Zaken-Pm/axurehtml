@@ -162,6 +162,16 @@ body{background:#dfe5ee;}
         </div>
       </div>
 
+      <!-- 充值 / 优惠（底部 tab 页面） -->
+      <div class="view" data-view="deposit" hidden>
+        <div class="appbar"><span class="appbar__title">Deposit</span></div>
+        <div class="card"><div class="kv"><span>Payment method</span><b>GCash</b></div><div class="fld"><label>Amount</label><input class="inp" placeholder="Enter amount" disabled></div></div>
+      </div>
+      <div class="view" data-view="promos" hidden>
+        <div class="appbar"><span class="appbar__title">Promotions</span></div>
+        <div class="promo" style="margin-top:12px"><div><b>Weekend Reload Bonus</b><small>Deposit ₱500, get 20% extra</small></div></div>
+      </div>
+
       <!-- 我的 -->
       <div class="view" data-view="account" hidden>
         <div class="appbar"><span class="appbar__title">Account</span><span class="appbar__spacer"></span><span class="appbar__bal" id="accBal"></span></div>
@@ -248,14 +258,18 @@ $('lgBtn').onclick=()=>{
   if(acc.status==='NDRP提款')showW();                                  /* 新增：登录后先弹 NDRP提款 提示弹窗 */
 };
 $('ndrpOk').onclick=()=>{$('ndrp').hidden=true;ndrpAfter=null;};
-function showW(){$('ndrpW').hidden=false;$('nwGo').focus();}
+function showW(){if(state.view==='withdraw'||!$('ndrpW').hidden)return;$('ndrpW').hidden=false;$('nwGo').focus();}
+/* 轮巡：页面定时呼叫 API（示意每 8 秒），NDRP提款 在提款页以外即弹窗 */
+setInterval(()=>{if(state.user&&state.status==='NDRP提款'&&state.view!=='withdraw')showW();},8000);
 $('nwGo').onclick=()=>{$('ndrpW').hidden=true;act('withdraw');};
 $('nwOut').onclick=()=>{$('ndrpW').hidden=true;act('logout');show('home');};   /* Close & Logout：登出并回到首页 */
 
 /* ---- 动作分派 ---- */
 function act(a,el){
   if(!state.user&&a!=='logout'){show('login');return;}   /* 未登录点任何功能 → 登录页 */
-  if(state.status==='NDRP提款'&&!ALLOWED.includes(a)){showW();return;}
+  if(state.status==='NDRP提款'&&!ALLOWED.includes(a)){
+    if(state.view==='withdraw'&&el&&el.closest('#tabbar'))show(a);   /* 提款页点底部 tab（充值／优惠）：先进入该 tab 页面再弹窗 */
+    showW();return;}
   switch(a){
     case 'withdraw':show('withdraw');$('wdAmt').value='';$('wdErr').hidden=true;$('wdAmt').classList.remove('is-err');break;
     case 'game':ptoast('Entering '+el.dataset.name+'…');break;

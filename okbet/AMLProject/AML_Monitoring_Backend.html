@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
 <title>AML Monitoring 后台原型</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -204,6 +204,7 @@ th[aria-sort="ascending"] .th-sort__icon,th[aria-sort="descending"] .th-sort__ic
 .pill--neutral{background:var(--c-neutral-soft);color:var(--c-neutral);}
 .pill--info{background:var(--c-primary-soft);color:var(--c-primary);}
 .chip{display:inline-block;font-size:var(--fs-min);padding:1px 8px;border-radius:999px;background:var(--c-muted);color:var(--c-text-2);margin:1px 2px 1px 0;}
+.tag-list{display:flex;flex-wrap:wrap;gap:4px;max-width:220px;}
 .chip--tag{background:var(--c-ok-soft);color:var(--c-ok);border:1px solid color-mix(in srgb, var(--c-ok) 25%, transparent);border-radius:4px;}
 .chip--warn{background:var(--c-warn-soft);color:var(--c-warn);}
 
@@ -391,7 +392,7 @@ const DUP_FIELDS = ['姓名（姓、名、中间名）','出生日期','国籍',
 const COUNTRIES = ['伊朗','朝鲜','俄罗斯','阿富汗','缅甸','叙利亚','也门','中国','美国','日本','韩国','越南','印度尼西亚','马来西亚','新加坡','泰国'];
 
 const players = [
-  { id:'1059549', acc:'okbet1668cy81z', name:'ANALYN D. MANLINO', nick:'ok***1z', dev:'Android', st:'zdl', level:'默认层', vip:'VIP2', nat:'菲律宾', status:'正常', reg:'2026-07-18 11:51', kyc:'完全验证', tags:['AAmember'], online:true,
+  { id:'1059549', acc:'okbet1668cy81z', name:'ANALYN D. MANLINO', nick:'ok***1z', dev:'Android', st:'zdl', level:'默认层', vip:'VIP2', nat:'菲律宾', status:'正常', reg:'2026-07-18 11:51', kyc:'完全验证', tags:['AAmember','okbetmember'], online:true,
     salary:2, age:34, ndrp:'未命中', risk:'中', edd:'不适用', assessed:'2026-11-27 00:00' },
   { id:'1059548', acc:'ph_lchen21', name:'LI CHEN', nick:'li***21', dev:'iOS', st:'Makati004', level:'默认层', vip:'VIP0', nat:'中国', status:'正常', reg:'2026-05-02 09:14', kyc:'完全验证', tags:[], online:false,
     salary:3, age:29, ndrp:'未命中', risk:'高', edd:'待 EDD', assessed:'2026-11-26 14:22' },
@@ -399,13 +400,13 @@ const players = [
     salary:0, age:45, ndrp:'未命中', risk:'低', edd:'不适用', assessed:'2026-11-27 00:00' },
   { id:'1059546', acc:'michael.uy', name:'MICHAEL UY', nick:'mi***uy', dev:'Android', st:'Cebu009', level:'VIP层', vip:'VIP5', nat:'菲律宾', status:'正常', reg:'2026-06-11 14:02', kyc:'完全验证', tags:['钻石会员'], online:true,
     salary:5, age:41, ndrp:'未命中', risk:'高', edd:'EDD 完成', assessed:'2026-11-27 00:00' },
-  { id:'1059545', acc:'d.fernandez', name:'DIEGO FERNANDEZ', nick:'di***ez', dev:'Android', st:'Taguig007', level:'默认层', vip:'VIP0', nat:'菲律宾', status:'ndrp冻结', reg:'2025-11-03 08:55', kyc:'完全验证', tags:['NDRP标签'], online:false,
+  { id:'1059545', acc:'d.fernandez', name:'DIEGO FERNANDEZ', nick:'di***ez', dev:'Android', st:'Taguig007', level:'默认层', vip:'VIP0', nat:'菲律宾', status:'ndrp冻结', reg:'2025-11-03 08:55', kyc:'完全验证', tags:['NDRP标签','VIP LIVECHAT'], amlTags:['NDRP标签'], online:false,
     salary:1, age:38, ndrp:'确认命中', risk:'高', edd:'待 EDD', assessed:'2026-11-26 09:14' },
   { id:'1059544', acc:'k.torres', name:'KAREN TORRES', nick:'k***rs', dev:'iOS', st:'Pasig002', level:'默认层', vip:'VIP0', nat:'菲律宾', status:'冻结', reg:'2026-04-27 17:38', kyc:'已认证', tags:['未满21岁标签'], online:false,
     salary:0, age:20, ndrp:'未命中', risk:'高', edd:'不适用', assessed:'2026-11-27 00:00' },
   { id:'1059543', acc:'s.delrosario', name:'SOFIA DEL ROSARIO', nick:'s***io', dev:'H5', st:'zdl', level:'默认层', vip:'VIP1', nat:'菲律宾', status:'临时冻结', reg:'2026-09-21 10:05', kyc:'未认证', tags:[], online:false,
     salary:null, age:null, ndrp:'—', risk:'—', edd:'不适用', assessed:'—' },
-  { id:'1059542', acc:'m.villanueva', name:'MARK VILLANUEVA', nick:'m***va', dev:'Android', st:'Makati004', level:'默认层', vip:'VIP1', nat:'菲律宾', status:'ndrp冻结', reg:'2026-11-25 09:20', kyc:'完全验证', tags:['NDRP标签'], online:false,
+  { id:'1059542', acc:'m.villanueva', name:'MARK VILLANUEVA', nick:'m***va', dev:'Android', st:'Makati004', level:'默认层', vip:'VIP1', nat:'菲律宾', status:'ndrp冻结', reg:'2026-11-25 09:20', kyc:'完全验证', tags:['NDRP标签'], amlTags:['NDRP标签'], online:false,
     salary:1, age:36, ndrp:'确认命中', risk:'高', edd:'不适用', assessed:'2026-11-25 09:51' },
 ];
 const findP = id => players.find(p=>p.id===id);
@@ -473,6 +474,9 @@ const LV = {'高':3,'中':2,'低':1};
 const KYC_TONE = {'完全验证':'low','已认证':'low','待审核':'mid','待复审':'mid','补充信息':'mid','待补充信息':'mid','验证失败':'mid','未认证':'high'};
 /* 账户状态颜色（依测试站）：绿＝正常；橘＝待审核；红＝其余受限状态 */
 const STATUS_TONE = {'正常':'low','待审核':'mid','冻结':'high','ndrp冻结':'high','停用':'high','注销':'high','禁止投注':'high','临时冻结':'high'};
+/* 会员标签：后台既有标签（p.tags）与 AML 规则加上的标签（p.amlTags）合并显示；同名只显示一个，复数时全部显示 */
+const allTags = p => [...new Set([...(p.tags||[]), ...(p.amlTags||[])])];
+const tagCell = p => { const t=allTags(p); return t.length ? `<div class="tag-list">${t.map(x=>`<span class="chip chip--tag">${esc(x)}</span>`).join('')}</div>` : '<span class="muted">—</span>'; };
 const statusPill = st => `<span class="pill pill--${STATUS_TONE[st]||'muted'}">${esc(st)}</span>`;
 const kycPill = k => `<span class="pill pill--${KYC_TONE[k]||'muted'}">${esc(k)}</span>`;
 const donut = (title, items) => {
@@ -483,23 +487,23 @@ const donut = (title, items) => {
     <div><p class="chart__title">${esc(title)}</p><ul class="legend">${items.map((it,i)=>`<li><i style="background:var(--c-chart-${i+1})"></i>${esc(it[0])}：<span class="num">${fmt(it[1])}（${Math.round(it[1]/tot*100)}%）</span></li>`).join('')}</ul></div></div>`;
 };
 const bulkBar = (id, actions) => `<div class="bulk" id="${id}" hidden><span class="bulk__count">已选 <b data-count>0</b> 笔</span>${actions.map(a=>`<button class="btn" type="button" data-bulk="${a[0]}" ${can('op')?'':'disabled'}>${a[1]}</button>`).join('')}<button class="btn btn--link" type="button" data-bulk="clear">清除</button></div>`;
-const head = (t, d) => `<div><h1 class="page-title">${esc(t)}</h1>${d?`<p class="page-desc">${d}</p>`:''}</div>`;
+const head = (t) => `<div><h1 class="page-title">${esc(t)}</h1></div>`;
 
 /* ==========================================================================
    页面：Total Number of Players
    ========================================================================== */
 function pagePlayers(){
   return `${crumb('用户管理','AML Monitoring','Total Number of Players')}
-  ${head('Total Number of Players','玩家总览。统计每日 00:00（菲律宾时间）更新；栏位与筛选沿用「用户管理 › 会员」。')}
+  ${head('Total Number of Players','玩家总览。统计每日 00:00（菲律宾时间）更新；栏位与筛选沿用「用户管理 › 会员」。会员标签合并后台既有标签与 AML 规则加上的标签，同一标签只显示一个，多个时全部显示。')}
   <div class="filters">
     ${sel('pS','状态',['全部状态',...STATUS])}${sel('pN','国籍',['全部国籍','本地（菲律宾）','外籍'])}
     ${dateRange('pR','注册起始时间','注册结束时间')}${acctSearch('pA')}${testChk('pT')}${searchBtns()}
   </div>
   <div class="stats">
     <div class="stat"><p class="stat__label">注册总数</p><p class="stat__value">1,052,301</p></div>
-    <div class="stat"><p class="stat__label">本地（菲律宾）</p><p class="stat__value">958,420</p><p class="stat__sub">依实名审核「国籍」</p></div>
+    <div class="stat"><p class="stat__label">本地（菲律宾）</p><p class="stat__value">958,420</p></div>
     <div class="stat"><p class="stat__label">外籍</p><p class="stat__value">93,881</p></div>
-    <div class="stat"><p class="stat__label">活跃（前一天）</p><p class="stat__value">48,207</p><p class="stat__sub">前一天有充值或投注</p></div>
+    <div class="stat"><p class="stat__label">活跃（前一天）</p><p class="stat__value">48,207</p></div>
     <div class="stat"><p class="stat__label">近 3 个月新注册</p><p class="stat__value">61,350</p></div>
   </div>
   <div class="charts">${donut('本地 vs 外籍',[['本地',958420],['外籍',93881]])}${donut('活跃 vs 非活跃（前一天）',[['活跃',48207],['非活跃',1004094]])}</div>
@@ -510,7 +514,7 @@ function pagePlayers(){
     <tbody>${players.map(p=>`<tr><td class="c"><input type="checkbox" data-row="${p.id}" aria-label="选取 ${p.acc}"></td>
       <td>${p.online?'<span class="pill pill--low">在线</span>':'<span class="muted">离线</span>'}</td>${photo()}<td data-v="${p.id}">${memberFull(p)}</td>
       <td>${p.level}<br><span class="muted">${p.vip}</span></td><td>${p.nat}</td><td>${statusPill(p.status)}</td><td class="num">${p.reg}</td><td>${kycPill(p.kyc)}</td>
-      <td>${p.tags.map(t=>`<span class="chip chip--tag">${esc(t)}</span>`).join('')||'<span class="muted">—</span>'}</td>
+      <td>${tagCell(p)}</td>
       <td><div class="ops"><button class="btn btn--link" type="button" data-jump="资金明细" data-acc="${p.acc}">资金明细</button><button class="btn btn--link" type="button" data-jump="投注记录" data-acc="${p.acc}">投注记录</button><button class="btn btn--link" type="button" data-jump="第三方对局查询" data-acc="${p.acc}">第三方对局查询</button></div></td></tr>`).join('')}</tbody></table></div>
   ${pager(1052301)}`;
 }
@@ -544,7 +548,7 @@ function pageRisk(){
     <tbody>${players.map(p=>{ const f=factorLv(p); const lv=v=>f?pillRisk(v):'<span class="muted">—</span>';
       return `<tr><td class="c"><input type="checkbox" data-row="${p.id}" aria-label="选取 ${p.acc}"></td>${photo()}<td data-v="${p.id}">${member(p)}</td><td data-v="${LV[p.risk]||0}">${pillRisk(p.risk)}</td>
       <td>${lv(f&&f.inc)}</td><td>${lv(f&&f.age)}</td><td>${lv(f&&f.ndrp)}</td><td>${lv(f&&f.nat)}</td><td>${kycPill(p.kyc)}</td>
-      <td>${p.tags.map(t=>`<span class="chip chip--tag">${esc(t)}</span>`).join('')||'<span class="muted">—</span>'}</td>
+      <td>${tagCell(p)}</td>
       <td>${p.edd==='待 EDD'?'<span class="pill pill--mid">待 EDD</span>':p.edd==='EDD 完成'?'<span class="pill pill--low">EDD 完成</span>':'<span class="muted">不适用</span>'}</td>
       <td class="num">${p.assessed}</td><td><button class="btn btn--link" type="button" data-risk="${p.id}">风险详情</button></td></tr>`;}).join('')}</tbody></table></div>
   ${pager(1052301)}`;
@@ -555,8 +559,7 @@ function openRisk(id){
   const rows=[['收入区间', p.salary==null?'（无资料）':SALARY[p.salary], f.inc],['出生日期（年龄）', p.age==null?'（无资料）':p.age+' 岁', f.age],['本地观察名单／NDRP', p.ndrp, f.ndrp],['国籍', p.nat, f.nat]];
   openModal(`${mHead('风险详情 · '+p.acc)}<div class="modal__body">
     <dl class="kv"><dt>整体风险等级</dt><dd>${pillRisk(p.risk)} <span class="muted">（四项中最高者）</span></dd><dt>最后评估</dt><dd class="num">${p.assessed}</dd></dl>
-    <table class="mini-table"><thead><tr><th>风险因子</th><th>玩家资料</th><th>等级</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${pillRisk(r[2])}</td></tr>`).join('')}</tbody></table>
-    <p class="note">资料来源：会员 › 实名审核（收入区间、生日、国籍）、NDRP名单配置。KYC 已通过但缺资料者，该因子视为高风险。</p></div>
+    <table class="mini-table"><thead><tr><th>风险因子</th><th>玩家资料</th><th>等级</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${pillRisk(r[2])}</td></tr>`).join('')}</tbody></table></div>
     <footer class="modal__foot"><button class="btn" data-close>关闭</button></footer>`);
 }
 
@@ -565,7 +568,7 @@ function openRisk(id){
    ========================================================================== */
 const acctLog = [
   ['1059547','正常','停用','EDD 资料不符','admin01','2026-11-26 16:20'],
-  ['1059545','正常','ndrp冻结','系统：NDRP 名单命中（AL20261127002）','系统','2026-11-27 08:15'],
+  ['1059545','正常','ndrp冻结','系统：NDRP API 命中（AL20261127002）','系统','2026-11-27 08:15'],
   ['1059544','正常','冻结','系统：未满21岁自动冻结','系统','2026-11-25 11:02'],
   ['1059543','正常','临时冻结','批量临时冻结未KYC会员','ops01','2026-11-24 09:30'],
   ['1059542','正常','ndrp冻结','系统：NDRP 名单命中（AL20261125003）','系统','2026-11-25 09:51'],
@@ -700,11 +703,10 @@ function pageAlerts(){
   return `${crumb('用户管理','AML Monitoring','Red Flag Alerts')}
   ${head('Red Flag Alerts','只接收 RCPD 在 General Alert Queue 升级的告警，由 AMLA 团队进一步评估与处理。')}
   <h2 class="list-head__title">告警类型</h2>
-  <div class="trig-grid">${TYPES.map((t,i)=>`<button class="trig-card trig-card--${i+1}" type="button" data-trig="${t}"><span class="trig-card__head"><span class="trig-card__ico" aria-hidden="true">${TYPE_ICON[t]}</span><span class="trig-card__name">${t}</span></span><span class="trig-card__desc">${TYPE_DESC[t]}</span><span class="trig-card__foot"><span>今日升级</span><b>${today(t)}</b></span></button>`).join('')}</div>
+  <div class="trig-grid">${TYPES.map((t,i)=>`<button class="trig-card trig-card--${i+1}" type="button" data-trig="${t}"><span class="trig-card__head"><span class="trig-card__ico" aria-hidden="true">${TYPE_ICON[t]}</span><span class="trig-card__name">${t}</span></span><span class="trig-card__foot"><span>今日升级</span><b>${today(t)}</b></span></button>`).join('')}</div>
   <h2 class="list-head__title">统计总览</h2>
   <div class="charts">${donut('严重度分布（已升级案件）',[['高',cases.filter(a=>a.sev==='高').length],['中',cases.filter(a=>a.sev==='中').length]])}${donut('规则类型分布（已升级案件）',TYPES.map(t=>[t,cases.filter(a=>a.type===t).length]))}</div>
   <h2 class="list-head__title" id="amlaHead">AMLA 队列</h2>
-  <p class="page-desc">高级合规队列：处理 RCPD 升级的案件、高风险案件与申报。</p>
   <div class="qstats">${qstat('⚠','red','待审核 AMLA 案件',cases.filter(a=>a.caseState==='待审核').length,'↑ 较昨日 +1',true)}${qstat('◔','blue','平均处理时间','6h 24m','↓ 较昨日 42%',false)}${qstat('⇄','violet','今日升级数',cases.filter(a=>a.escAt.startsWith('2026-11-27')).length,'↑ 较昨日 +1',true)}${qstat('▤','blue','今日申报 STR',cases.filter(a=>a.decision==='申报 STR'&&a.decidedAt.startsWith('2026-11-27')).length,'— 与昨日持平',false)}</div>
   <div class="tabs" role="tablist">${AMLA_TABS.map(t=>`<button role="tab" type="button" aria-selected="${t===amlaTab}" data-atab="${t}">${t}</button>`).join('')}</div>
   <div class="filters">
@@ -718,11 +720,11 @@ function pageAlerts(){
   ${pager(list.length)}`;
 }
 function evidence(a){
-  if(a.dup) return `<p class="sec-title">比对结果</p><p class="note">比对字段（AML配置勾选）：${a.dup.fields.join('、')}；勾选字段全部相同才命中。</p>
+  if(a.dup) return `<p class="sec-title">比对结果</p><p class="note">比对字段：${a.dup.fields.join('、')}</p>
     <table class="mini-table"><thead><tr><th>相符账户</th><th>账号</th><th>账户状态</th><th>相符字段</th><th>值</th></tr></thead><tbody>${a.dup.matches.map(m=>`<tr><td class="num">${m.id}</td><td>${m.acc}</td><td>${statusPill(m.status)}</td><td class="hit">${m.field}</td><td>${m.val}</td></tr>`).join('')}</tbody></table>
     <p class="note">系统动作：加上标签（AML用户标签配置「重复账户命中用户标签」）。</p>`;
   if(a.ndrp) return `<p class="sec-title">NDRP 筛查</p><dl class="kv"><dt>筛查时机</dt><dd>${a.ndrp.timing}</dd><dt>比对来源</dt><dd>${a.ndrp.src}</dd><dt>比对结果</dt><dd><span class="pill pill--high">命中</span></dd>${a.ndrp.ref?`<dt>API 回传编号</dt><dd class="num">${a.ndrp.ref}</dd>`:''}</dl>
-    ${a.ndrp.src==='NDRP API'?`<p class="note">玩家不在 NDRP名单配置中，调用 NDRP API 回传「命中」（API 只回传命中／未命中，不回传名单资料）。玩家资料：${a.ndrp.pName}，生日 ${a.ndrp.pBirth}。</p>`
+    ${a.ndrp.src==='NDRP API'?`<p class="note">玩家资料：${a.ndrp.pName}，生日 ${a.ndrp.pBirth}</p>`
     :`<table class="mini-table"><thead><tr><th></th><th>全名</th><th>生日</th></tr></thead><tbody><tr><td>NDRP 名单</td><td>${a.ndrp.listName}</td><td class="${a.ndrp.listBirth===a.ndrp.pBirth?'hit':''}">${a.ndrp.listBirth}</td></tr><tr><td>玩家</td><td>${a.ndrp.pName}</td><td class="${a.ndrp.listBirth===a.ndrp.pBirth?'hit':''}">${a.ndrp.pBirth}</td></tr></tbody></table>`}
     <p class="note">系统动作：${a.ndrp.action}</p>`;
   if(a.dorm) return `<p class="sec-title">休眠与激活</p><dl class="kv"><dt>最后存款</dt><dd class="num">${a.dorm.lastDep}</dd><dt>最后提款</dt><dd class="num">${a.dorm.lastWd}</dd><dt>最后投注</dt><dd class="num">${a.dorm.lastBet}</dd>
@@ -777,7 +779,6 @@ function pageGaq(){
   const list = base.filter(a=>(gaqF.sev==='全部'||a.sev===gaqF.sev) && (gaqF.type==='全部'||a.type===gaqF.type) && (!q || (a.aid+findP(a.pid).id+findP(a.pid).acc).toLowerCase().includes(q)));
   return `${crumb('用户管理','General Alert Queue')}
   <div class="qtitle"><h1 class="page-title">General Alert Queue</h1><span class="qtitle__pill">一线调查（RCPD）</span></div>
-  <p class="page-desc">所有规则产生的告警都会进入此队列，由 RCPD 认领后进行初步审核；只有升级至 AMLA 的告警会转到 Red Flag Alerts。</p>
   <div class="qstats">${qstat('⚠','red','待审核告警',cnt('待审核'),'↑ 较昨日 12%',true)}${qstat('◔','blue','平均处理时间','1h 36m','↓ 较昨日 34%',false)}${qstat('⇄','violet','今日升级数',alerts.filter(a=>a.escAt&&a.escAt.startsWith('2026-11-27')).length,'↑ 较昨日 75%',true)}</div>
   <div class="tabs" role="tablist">${GAQ_TABS.map(t=>`<button role="tab" type="button" aria-selected="${t===gaqTab}" data-gtab="${t}">${t}（${cnt(t)}）</button>`).join('')}</div>
   <div class="filters">
@@ -807,16 +808,13 @@ function openGaq(aid){
   openModal(`${mHead('告警详情 · '+a.aid)}<div class="modal__body">
     <p class="qid"><b>${p.id}</b> ${esc(p.acc)} ${flagBadge(a.flag)} ${pillRisk(a.sev)} ${gaqStatePill(a)}${a.reReview?'<span class="pill pill--info">EDD 完成・重审</span>':''}</p>
     ${actionable?claimBar(a,'assignee','告警'):''}
-    ${a.gaq==='待 EDD'?'<p class="qnote">待玩家补交资料（由 CSD 人工联络）。Risk Profiling 将 EDD 状态更新为「EDD 完成」后，告警会退回「待审核」重新审核；逾期未补件则继续挂在「待 EDD」。</p>':''}
-    ${a.gaq==='持续监控'?'<p class="qnote">持续监控中：账户状态不变。之后可再选择排除、待 EDD 或升级至 AMLA。</p>':''}
     <p class="sec-title">玩家资料</p><dl class="kv"><dt>会员ID</dt><dd class="num">${p.id}</dd><dt>账号</dt><dd>${esc(p.acc)}</dd><dt>KYC状态</dt><dd>${kycPill(p.kyc)}</dd><dt>账户状态</dt><dd>${statusPill(p.status)}</dd><dt>EDD 状态</dt><dd>${esc(p.edd)}</dd><dt>注册时间</dt><dd class="num">${p.reg}</dd><dt>告警类型</dt><dd>${a.type}</dd><dt>触发详情</dt><dd>${esc(a.detail)}</dd><dt>指派人员</dt><dd>${who(a.assignee)}</dd></dl>
     ${evidence(a)}
     ${payBlock()}
     ${logBlock(a)}
     ${canAct?`<div class="field"><label class="field__label" for="gN"><span class="req">*</span>调查说明（必填）</label><textarea class="textarea" id="gN" rows="3" maxlength="250" placeholder="至少 20 个字">${esc(a.note)}</textarea>
       <div style="display:flex;justify-content:space-between"><span class="field__error" id="gNErr"></span><span class="note" id="gNCnt">${a.note.length}/250</span></div></div>
-      <div class="qact qact--${acts.length}">${acts.map(([k,v])=>`<button class="btn ${v.cls} qact__btn" type="button" data-gact="${k}">${v.label}<small>${v.sub}</small></button>`).join('')}</div>
-      ${ndrpHit?'<p class="note">NDRP 确认命中的告警不可排除，请选择持续监控、待 EDD 或升级至 AMLA。</p>':''}`:''}
+      <div class="qact qact--${acts.length}">${acts.map(([k,v])=>`<button class="btn ${v.cls} qact__btn" type="button" data-gact="${k}">${v.label}<small>${v.sub}</small></button>`).join('')}</div>`:''}
     </div><footer class="modal__foot"><button class="btn" data-close>关闭</button></footer>`, 'modal--drawer');
   const cl=$('[data-claim]'); if(cl) cl.onclick=()=>{ a.assignee=ME; addLog(a,'认领'); render(); toast('已认领'); openGaq(aid); };
   const ra=$('[data-reassign]'); if(ra) ra.onclick=()=>openReassign(a,'assignee',RCPD_STAFF,()=>openGaq(aid));
@@ -924,8 +922,7 @@ function openRemind(ids){
     <div class="field"><label class="field__label" for="rmTo"><span class="req">*</span>收件 Email</label><input class="input" id="rmTo" placeholder="多个以逗号分隔，例：rcpd@company.com, rcpd2@company.com"><span class="field__error" id="rmToErr"></span></div>
     <p class="sec-title">信件预览（共 ${ps.length} 封，每位玩家一封）</p>
     <dl class="kv"><dt>主旨</dt><dd>[AML] 定期资料更新提醒－${ps[0].acc}${ps.length>1?' 等':''}</dd>
-    <dt>内容</dt><dd>玩家账号：${ps[0].acc}<br>会员 ID：${ps[0].id}<br>缺少项目：${miss(ps[0].id)}<br>列入日期：${(periodic.find(r=>r[0]===ps[0].id)||['','',''])[2]}<br>寄件人：admin01<br>寄送时间：（寄出当下）</dd></dl>
-    <p class="note">寄送记录写入「日志管理 › 操作日志」。</p></div>
+    <dt>内容</dt><dd>玩家账号：${ps[0].acc}<br>会员 ID：${ps[0].id}<br>缺少项目：${miss(ps[0].id)}<br>列入日期：${(periodic.find(r=>r[0]===ps[0].id)||['','',''])[2]}<br>寄件人：admin01<br>寄送时间：（寄出当下）</dd></dl></div>
     <footer class="modal__foot"><button class="btn" data-close>取消</button><button class="btn btn--primary" id="rmSend">寄出</button></footer>`);
   const to=$('#rmTo');
   const check=()=>{ const v=to.value.split(',').map(s=>s.trim()).filter(Boolean);
@@ -953,25 +950,23 @@ function pageConfig(){
         <fieldset style="border:0;padding:0;margin:0"><legend class="field__label">比对字段（勾选的字段全部相同才命中）</legend>
           <div class="check-grid" id="dupFields">${DUP_FIELDS.map(f=>`<label class="check"><input type="checkbox" value="${f}" ${cfg.dupFields.includes(f)?'checked':''} ${dis}> ${f}</label>`).join('')}</div></fieldset>
         <span class="field__error" id="dupFieldsErr"></span>
-        <span class="note">比对时机：新玩家 KYC 验证通过时；旧玩家于上线后第一次登录时比对一次。比对对象含已冻结、停用、注销账户。命中后的标签在下方「AML用户标签配置」设定。</span>
       </div>
       <span><button class="btn btn--primary" type="button" data-save="dup" ${dis}>保存</button></span>
       <span class="cfg-row__switch">${sw('dupOn',cfg.dupOn,'重复账户侦测')}</span></div>
 
-    <div class="cfg-row cfg-row--switch"><span class="cfg-row__label">登录时比对 NDRP 名单<br><span class="note">eKYC 提交时及每次登录时，先比对「NDRP名单配置」：全名、生日都相同为命中（冻结＋上标签，沿用 KYC配置「NDRP名单自动冻结用户标签」，另加下方「AML用户标签配置」所选标签）。名单中没有再调用 NDRP API：回传命中同样冻结、上标签并告警，不加入 NDRP名单配置；API 调用失败或超时照常登录，下次登录重新比对。关闭后 eKYC 提交时与登录时都不比对</span></span>
+    <div class="cfg-row cfg-row--switch"><span class="cfg-row__label">登录时比对 NDRP 名单</span>
       <span class="cfg-row__switch">${sw('ndrpOn',cfg.ndrpOn,'登录时比对 NDRP 名单')}</span></div>
 
     <div class="cfg-row"><span class="cfg-row__label">休眠账户重新激活</span>
       <div class="cfg-row__fields"><div class="cfg-row__inline">
         <span>无存款、提款、投注: &gt;</span><label class="sr-only" for="dDays">休眠天数</label><input class="input num" id="dDays" inputmode="numeric" value="${cfg.dormDays}" ${dis}><span>天</span>
         <span>激活当日累计存款: &gt;=</span><label class="sr-only" for="dAmt">激活当日累计存款</label><input class="input num" id="dAmt" inputmode="numeric" value="${cfg.dormAmt}" ${dis}></div>
-        <span class="field__error" id="dormErr"></span><span class="note">登录不重置休眠；只产生告警，不冻结。命中后的标签在下方「AML用户标签配置」设定。</span></div>
+        <span class="field__error" id="dormErr"></span></div>
       <span><button class="btn btn--primary" type="button" data-save="dorm" ${dis}>保存</button></span>
       <span class="cfg-row__switch">${sw('dormOn',cfg.dormOn,'休眠账户重新激活')}</span></div>
   </section>
 
   <section class="cfg-card" aria-labelledby="c3"><h3 class="cfg-card__head" id="c3">AML用户标签配置</h3>
-    <p class="cfg-card__note">AML 专用设定，与「系统参数管理 › KYC配置」的用户标签配置各自独立、互不影响。AML 规则命中时，另外加上此处所选的标签；KYC配置的标签照常由原系统加上。标签来源：会员代理标签配置（类型：会员）。</p>
     ${cfg.utag.map(([k,label,tag,on])=>`<div class="cfg-row"><span class="cfg-row__label">${label}</span>
       <div class="cfg-row__fields"><div class="cfg-row__inline"><label class="sr-only" for="ut_${k}">${label}</label><select class="select" id="ut_${k}" ${dis}><option value="">请选择</option>${TAGS.filter(t=>t!=='无标签').map(t=>`<option ${t===tag?'selected':''}>${esc(t)}</option>`).join('')}</select></div><span class="field__error" id="ut_${k}Err"></span></div>
       <span><button class="btn btn--primary" type="button" data-save="ut_${k}" ${dis}>保存</button></span>
@@ -979,13 +974,12 @@ function pageConfig(){
   </section>
 
   <section class="cfg-card" aria-labelledby="c2"><h3 class="cfg-card__head" id="c2">风险分级配置</h3>
-    <p class="cfg-card__note">风险等级取以下四项中最高者：收入区间（本卡）、高风险国籍（本卡）、出生日期（未满 21 岁＝高，固定）、NDRP 名单（命中＝高，固定）。保存后，系统于背景重新计算所有已完成 KYC 玩家的风险等级。</p>
     ${SALARY.map((s,i)=>`<div class="cfg-row cfg-row--noswitch"><span class="cfg-row__label">收入区间：${s}</span>
       <div class="cfg-row__inline"><label for="sl${i}">风险等级</label><select class="select" id="sl${i}" ${dis}>${['低','中','高'].map(l=>`<option ${cfg.salary[i]===l?'selected':''}>${l}</option>`).join('')}</select></div>
       <span><button class="btn btn--primary" type="button" data-save="sl${i}" ${dis}>保存</button></span></div>`).join('')}
     <div class="cfg-row cfg-row--noswitch"><span class="cfg-row__label">高风险国籍</span>
       <div class="cfg-row__fields"><div class="tag-select" id="natBox" role="button" tabindex="0" aria-label="选择高风险国籍">${cfg.highNat.map(n=>`<span class="chip">${n}</span>`).join('')||'<span class="muted">请选择</span>'}</div>
-      <span class="field__error" id="natErr"></span><span class="note">菲律宾以外、未列入此名单的国籍为「中」。</span></div>
+      <span class="field__error" id="natErr"></span></div>
       <span><button class="btn btn--primary" type="button" data-save="nat" ${dis}>保存</button></span></div>
   </section>`;
 }
@@ -1009,8 +1003,7 @@ function saveCfg(k){
 function openNat(){
   if(!can('op')) return;
   const tmp=new Set(cfg.highNat);
-  openModal(`${mHead('选择高风险国籍')}<div class="modal__body"><div class="check-grid" id="natList">${COUNTRIES.filter(c=>c!=='菲律宾').map(c=>`<label class="check"><input type="checkbox" value="${c}" ${tmp.has(c)?'checked':''}> ${c}</label>`).join('')}</div>
-    <p class="note">国籍选项来源：实名审核「国籍」下拉（原型仅列部分）。</p></div><footer class="modal__foot"><button class="btn" data-close>取消</button><button class="btn btn--primary" id="natOk">确定</button></footer>`);
+  openModal(`${mHead('选择高风险国籍')}<div class="modal__body"><div class="check-grid" id="natList">${COUNTRIES.filter(c=>c!=='菲律宾').map(c=>`<label class="check"><input type="checkbox" value="${c}" ${tmp.has(c)?'checked':''}> ${c}</label>`).join('')}</div></div><footer class="modal__foot"><button class="btn" data-close>取消</button><button class="btn btn--primary" id="natOk">确定</button></footer>`);
   $('#natOk').onclick=()=>{ cfg.highNat=$$('#natList input:checked').map(i=>i.value); closeModal(); render(); };
 }
 
@@ -1074,8 +1067,7 @@ function openModal(html, size=''){ lastFocus=document.activeElement; $('#modalRo
   const f=$('#modalRoot').querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,button.modal__close'); f&&f.focus(); }
 function closeModal(){ $('#modalRoot').innerHTML=''; lastFocus&&lastFocus.focus&&lastFocus.focus(); }
 function openTagPicker(n){
-  openModal(`${mHead(`加标签（已选 ${n} 位）`)}<div class="modal__body"><div class="check-grid" id="tagList">${TAGS.filter(t=>t!=='无标签').map(t=>`<label class="check"><input type="checkbox" value="${t}"> ${t}</label>`).join('')}</div><span class="field__error" id="tagErr"></span>
-    <p class="note">标签来源：用户管理 › 会员代理标签配置（类型：会员）。</p></div><footer class="modal__foot"><button class="btn" data-close>取消</button><button class="btn btn--primary" id="tagOk">确定</button></footer>`);
+  openModal(`${mHead(`加标签（已选 ${n} 位）`)}<div class="modal__body"><div class="check-grid" id="tagList">${TAGS.filter(t=>t!=='无标签').map(t=>`<label class="check"><input type="checkbox" value="${t}"> ${t}</label>`).join('')}</div><span class="field__error" id="tagErr"></span></div><footer class="modal__foot"><button class="btn" data-close>取消</button><button class="btn btn--primary" id="tagOk">确定</button></footer>`);
   $('#tagOk').onclick=()=>{ const v=$$('#tagList input:checked'); if(!v.length){$('#tagErr').textContent='请至少选择一个标签'; return;} closeModal(); toast(`已为 ${n} 位玩家加上标签`); };
 }
 /* Account Status › 单笔修改状态（选项与「会员」页修改状态相同） */
@@ -1094,7 +1086,7 @@ function openChangeStatus(id, onDone){
     <dl class="kv"><dt>会员ID</dt><dd class="num">${p.id}</dd><dt>真实姓名</dt><dd>${esc(p.name)}</dd><dt>目前状态</dt><dd>${statusPill(cur)}</dd></dl>
     <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="field__label"><span class="req">*</span>状态</legend>
       <div class="check-grid">${EDIT_STATUS.map(st=>`<label class="check"><input type="radio" name="chst" value="${st}" ${st===cur?'checked':''}> ${st}</label>`).join('')}</div>
-      <span class="field__error" id="chstErr"></span><span class="note">改为 ndrp冻结 时，自动加上 KYC配置「NDRP名单自动冻结用户标签」所设的标签。</span></fieldset>
+      <span class="field__error" id="chstErr"></span></fieldset>
     <div class="field"><label class="field__label" for="chstR">备注</label><textarea class="textarea" id="chstR" rows="2" maxlength="200" placeholder="选填，写入会员状态变更记录"></textarea></div></div>
     <footer class="modal__foot"><button class="btn" type="button" id="chstCancel">取消</button><button class="btn btn--primary" id="chstOk">确定</button></footer>`);
   $('#chstCancel').onclick=()=>{ if(onDone) onDone(); else closeModal(); };
@@ -1232,7 +1224,7 @@ const I18N_EXACT = {
   '缅甸':'Myanmar','叙利亚':'Syria','也门':'Yemen','美国':'United States','日本':'Japan','韩国':'South Korea','越南':'Vietnam','印度尼西亚':'Indonesia','马来西亚':'Malaysia','新加坡':'Singapore','泰国':'Thailand',
   '菲律宾 (默认)':'Philippines (default)','默认层':'Default','VIP层':'VIP',
   // Total Number of Players
-  '玩家总览。统计每日 00:00（菲律宾时间）更新；栏位与筛选沿用「用户管理 › 会员」。':'Player overview. Statistics update daily at 00:00 (Philippine time). Columns and filters follow "User Management › Member".',
+  '玩家总览。统计每日 00:00（菲律宾时间）更新；栏位与筛选沿用「用户管理 › 会员」。会员标签合并后台既有标签与 AML 规则加上的标签，同一标签只显示一个，多个时全部显示。':'Player overview. Statistics update daily at 00:00 (Philippine time). Columns and filters follow "User Management › Member". User tags combine existing backend tags and tags added by AML rules; each tag is shown once, and all tags are shown when there are several.',
   '注册起始时间':'Register Start Time','注册结束时间':'Register End Time','注册总数':'Total Registered Players','本地':'Local','依实名审核「国籍」':'Based on KYC "Nationality"',
   '活跃（前一天）':'Active (previous day)','前一天有充值或投注':'Deposited or bet on the previous day','近 3 个月新注册':'Newly Registered (3 mo)',
   '本地 vs 外籍':'Local vs Foreign','活跃 vs 非活跃（前一天）':'Active vs Inactive (previous day)','活跃':'Active','非活跃':'Inactive',
@@ -1252,7 +1244,7 @@ const I18N_EXACT = {
   // Account Status
   '账户状态与限制原因。筛选、栏位与资料沿用「会员状态变更记录」；时间预设近 7 天。':'Account status and restriction reason. Filters, columns and data follow the Member Status Change Log; the time range defaults to the last 7 days.',
   '状态变更起始时间':'Status Change Start','状态变更结束时间':'Status Change End','受限账户类型':'Restricted Accounts by Type','账户状态列表':'Account Status List',
-  '原因（备注）':'Reason (remarks)','操作人':'Operator','变更时间':'Status Since','恢复正常':'Restore to Normal',"全部":"All","会员名":"Username","变更前":"Before","变更后":"After","操作日期":"Operation Date","操作起始时间":"Operation start","操作结束时间":"Operation end","昵称":"Nickname","暂无数据":"No Data","银行卡号":"Bank card no.","姓氏":"Last name","名字":"First name","中间名":"Middle name","谷歌邮箱":"Google email","安全问题回答":"Security answer","账号/名/邮箱/手机号/身分证字号":"Username/name/email/phone/ID number","改为 ndrp冻结 时，自动加上 KYC配置「NDRP名单自动冻结用户标签」所设的标签。":"When changed to NDRP Freeze, the tag set in KYC Config \"NDRP auto-freeze user tag\" is added automatically.","与 1 个账户银行／金融账户号码相同":"Same bank / financial account number as 1 account","银行账户与另一账户相同，已请 CSD 联络玩家补交资金来源证明。":"Bank account matches another account; CSD asked to contact the player for source-of-funds documents.","eKYC 提交时及每次登录时筛查：先比对 NDRP 名单（全名与生日都相同才算命中），名单中没有再调用 NDRP API；命中即冻结并告警。":"Screened at eKYC submission and at every login: the NDRP list is checked first (a match requires both full name and birthday); if not on the list, the NDRP API is called. A match freezes the account and raises an alert.","eKYC 提交时":"At eKYC submission","NDRP 名单全名、生日皆相同（eKYC 提交时筛查）":"NDRP list: full name and birthday both match (screened at eKYC submission)","系统：NDRP 名单命中（AL20261125003）":"System: NDRP list match (AL20261125003)","NDRP API 回传命中（登录筛查）":"NDRP API returned a match (login screening)","NDRP 筛查":"NDRP screening","API 回传编号":"API response ref.","查询失败":"Query failed","今日查询失败":"Failed today","照常登录，下次登录重新比对":"Login allowed; re-checked at next login","逾时（无回传）":"Timed out (no response)","eKYC 提交时及每次登录时的 NDRP 筛查记录与每日统计，作为 PAGCOR 稽核证据；资料保存 5 年。筛查时先比对 NDRP名单配置，名单中没有再调用 NDRP API；API 调用失败或超时照常登录，下次登录重新比对。":"NDRP screening records at eKYC submission and at every login and daily statistics, kept as evidence for PAGCOR audits; retained for 5 years. NDRP List Config is checked first; the NDRP API is called only if the player is not on the list. If the API call fails or times out, login proceeds and the player is checked again at the next login.","比对来源":"Match source","NDRP API 回传":"NDRP API response","NDRP名单":"NDRP list","NDRP名单、NDRP API":"NDRP list, NDRP API","账户状态不变":"Account status unchanged","已标记待 EDD":"Marked Pending EDD","持续监控":"Monitoring","已处理":"Processed","账户不变，持续观察":"Account unchanged; keep watching","告警已改为持续监控":"Alert moved to Monitoring","处理结果":"Outcome","已排除":"Cleared","已升级至 AMLA":"Escalated to AMLA","没有持续监控的告警":"No alerts under monitoring","没有已处理的告警":"No processed alerts","持续监控中：账户状态不变。之后可再选择排除、待 EDD 或升级至 AMLA。":"Under monitoring: account status unchanged. You can later clear, set Pending EDD or escalate to AMLA.","NDRP 确认命中的告警不可排除，请选择持续监控、待 EDD 或升级至 AMLA。":"Confirmed NDRP hits cannot be cleared; choose Monitoring, Pending EDD or Escalate to AMLA.","EDD 完成，解除临时冻结":"EDD completed; temporary freeze lifted","每次 NDRP 筛查（eKYC 与每次登录）的记录与每日统计，作为 PAGCOR 稽核证据；资料保存 5 年。筛查时先比对 NDRP名单配置，名单中没有再调用 NDRP API。":"Records and daily statistics for every NDRP screening (eKYC and every login), kept as evidence for PAGCOR audits; retained for 5 years. Screening checks NDRP List Config first and calls the NDRP API only if the player is not on the list.","今日筛查次数":"Screenings today","今日命中":"Matches today","今日仅全名相同":"Full-name-only today","今日未命中":"No match today","筛查记录":"Screening Log","统计报表":"Statistics Report","筛查起始时间":"Screening start","筛查结束时间":"Screening end","筛查时机（全部）":"Screening point (all)","比对结果（全部）":"Match result (all)","筛查时间":"Screening Time","处理（系统动作、告警）":"Action (system action, alert)","没有符合条件的记录":"No matching records","比对结果（本次查询）":"Match result (this search)","筛查次数":"Screenings","查看筛查记录、统计报表":"View screening log and statistics","账户改为 ndrp冻结；加上 NDRP标签；告警 AL20261127002":"Account set to NDRP Freeze; NDRP tag added; alert AL20261127002","账户改为 ndrp冻结；加上 NDRP标签；告警 AL20261125003":"Account set to NDRP Freeze; NDRP tag added; alert AL20261125003","告警 AL20261126004（不冻结）":"Alert AL20261126004 (no freeze)","AML 全部权限（主管）":"All AML permissions (supervisor)","一般人员（无改派权限）":"Staff (no reassign permission)","处理记录":"Review History","时间":"Time","处理人":"Handled By","动作":"Action","说明":"Note","尚无处理记录":"No history yet","认领":"Take Ownership","改派":"Reassign","由你处理中":"You are handling this","目前处理人":"Current handler","改派给":"Reassign to","请选择人员":"Please select a person","此告警尚未认领。认领后才能处理。":"This alert has not been claimed. Take ownership to handle it.","此案件尚未认领。认领后才能处理。":"This case has not been claimed. Take ownership to handle it.","已认领":"Ownership taken","已认领，案件改为调查中":"Ownership taken; case moved to Investigation","只接收 RCPD 在 General Alert Queue 升级的告警，由 AMLA 团队进一步评估与处理。":"Receives only alerts escalated by RCPD from the General Alert Queue, for AMLA assessment and action.","今日升级":"Escalated today","严重度分布（已升级案件）":"By Severity (escalated cases)","规则类型分布（已升级案件）":"By Rule Type (escalated cases)","AMLA 处理人":"AMLA Handler","STR 编号":"STR No.","填写 STR 编号":"Enter STR No.","AMLC Portal 回传的编号":"Number returned by AMLC Portal","请输入 STR 编号":"Please enter the STR No.","已记录 STR 申报":"STR filing recorded","所有规则产生的告警都会进入此队列，由 RCPD 认领后进行初步审核；只有升级至 AMLA 的告警会转到 Red Flag Alerts。":"All rule-generated alerts enter this queue for RCPD to claim and review; only alerts escalated to AMLA move to Red Flag Alerts.","待 EDD 告警":"Pending EDD alerts","没有待 EDD 的告警":"No alerts pending EDD","EDD 完成・重审":"EDD done · re-review","账户改为临时冻结":"Account set to temporarily frozen","已标记待 EDD，账户已改为临时冻结":"Marked Pending EDD; account temporarily frozen","待玩家补交资料（由 CSD 人工联络）。Risk Profiling 将 EDD 状态更新为「EDD 完成」后，告警会退回「待审核」重新审核；逾期未补件则继续挂在「待 EDD」。":"Waiting for the player to submit documents (CSD contacts the player manually). When Risk Profiling updates the EDD status to \"EDD Completed\", the alert returns to \"Under Review\" for re-review; if overdue, it stays in \"Pending EDD\".","EDD 完成，退回重新审核":"EDD completed; returned for re-review","AMLA 认领":"AMLA took ownership","AMLA 改派":"AMLA reassigned","升级至 AMLA":"Escalate to AMLA","改派案件（主管）":"Reassign cases (supervisor)","改派告警（主管）":"Reassign alerts (supervisor)","AMLA 案件处理（认领、确认并停权、降级为排除、申报 STR）":"Handle AMLA cases (take ownership, Confirm & Terminate, De-escalate, File STR)","审核告警（认领、排除、持续监控、待 EDD、升级至 AMLA）":"Review alerts (take ownership, Cleared, Monitoring, Pending EDD, Escalate to AMLA)","仅全名相同，已请 CSD 联络玩家补交证件以确认身份。":"Full name only; CSD asked to contact the player for ID documents to confirm identity.","告警 AL20261126004：待 EDD":"Alert AL20261126004: Pending EDD","一线调查（RCPD）":"Frontline Investigators (RCPD)","即时监控所有自动告警，由 RCPD 进行初步审核。":"Real-time monitoring of all automated alerts, with initial review by RCPD.","待审核告警":"Pending Alerts","平均处理时间":"Avg. Resolution Time","今日升级数":"Total Escalations Today","指派人员":"Assigned To","待审核告警，点击前往 General Alert Queue":"Alerts pending review; click to open General Alert Queue","会员ID／账号／告警ID":"Member ID / Username / Alert ID","玩家行为符合预设规则时，系统自动产生告警，无需人工筛查。":"Automated alerts generated whenever a player's activity trips a predefined rule; no manual scanning required.","新玩家 KYC 验证通过、旧玩家上线后第一次登录时，比对 AML配置勾选的字段，与其他账户全部相同即告警。":"When a new player passes KYC, or an existing player first logs in after launch, the fields selected in AML Config are compared; a full match with another account raises an alert.","今日触发":"Triggered today","eKYC 提交时及每次登录时筛查：先比对 NDRP 名单（全名与生日都相同才算命中），名单中没有再调用 NDRP API；命中即冻结并告警。":"Screened at eKYC submission and at every login: the NDRP list is checked first (a match requires both full name and birthday); if not on the list, the NDRP API is called. A match freezes the account and raises an alert.","超过 180 天无存款、提款、投注的账户重新激活，且激活当日累计存款 ≥ ₱200,000。":"An account with no deposit, withdrawal or bet for over 180 days is reactivated and deposits ≥ ₱200,000 on the reactivation day.","统计总览":"Overview — Alert Statistics","严重度分布（全部告警）":"By Severity (all alerts)","规则类型分布（全部告警）":"By Rule Type (all alerts)","AMLA 队列":"AMLA Queue","高级合规队列：处理 RCPD 升级的案件、高风险案件与申报。":"Senior compliance queue: manage escalations from RCPD, high-risk cases and regulatory reports.","待审核 AMLA 案件":"Pending AMLA Cases","今日申报 STR":"STR Filed Today","— 与昨日持平":"— same as yesterday","全部升级案件":"All Escalated Cases","高风险":"High Risk","调查中":"Investigation","已结案":"Closed","⟳ 重置":"⟳ Reset","升级人":"Escalated By","升级时间":"Escalation Date","NDRP 名单全名、生日皆相同（登录筛查）":"NDRP list: full name and birthday both match (login screening)","付款方式":"Payment Methods","银行转账":"Bank Transfer","存款速度（近 7 日）":"Deposit Velocity (last 7 days)","近 30 日平均存款":"30-day avg deposit","近 24 小时":"Current 24h","近 7 日存款合计":"Total deposits (7d)","总赢额":"Total wins","调查说明（必填）":"Investigator Justification Note (mandatory)","排除":"Cleared","排除，解除待 EDD":"Cleared; Pending EDD lifted","告警已排除，账户已恢复正常":"Alert cleared; account restored to normal","误报":"False positive","要求资金来源":"Request SOF","＋ 升级至 AMLA":"+ Escalate to AMLA","移交案件":"Hand over case","近 7 日存款":"Deposits, last 7 days","至少 20 个字":"At least 20 characters","调查说明至少需 20 个字":"Justification note requires at least 20 characters","已升级至 AMLA 队列":"Escalated to AMLA queue","告警已排除（误报）":"Alert cleared (false positive)","已标记待 EDD，并要求资金来源":"Marked Pending EDD; SOF requested","没有待审核的告警":"No alerts pending review","没有符合条件的案件":"No matching cases","风险摘要":"Risk Summary","调查说明（RCPD）":"Investigator Notes (RCPD)","调查说明":"Investigator Notes","确认并停权":"Confirm & Terminate","冻结账号并踢下线":"Freeze account and log out","降级为排除":"De-escalate to Cleared","解除冻结":"Unblock account","申报 STR":"File STR","🔒 AMLA 确认后，该玩家所有提款将立即锁定。":"🔒 All withdrawals will be locked immediately once this case is confirmed by AMLA.","AMLA 决定":"AMLA Decision","决定":"Decision","案件已确认：账号已冻结并踢下线":"Case confirmed: account frozen and player logged out","案件已降级排除：账户已恢复正常":"De-escalated to cleared: account restored to normal","已记录申报 STR":"STR filing recorded","查看（告警类型、统计、AMLA 队列）":"View (trigger types, statistics, AMLA queue)","AMLA 案件处理（确认并停权、降级为排除、申报 STR）":"Handle AMLA cases (Confirm & Terminate, De-escalate, File STR)","审核告警（排除、待 EDD、升级至 AMLA）":"Review alerts (Cleared, Pending EDD, Escalate to AMLA)","与停用账户 ana_m 手机号码相同，近 24 小时充值 ₱160,000，疑似同一人多开账户。":"Same phone number as deactivated account ana_m; ₱160,000 deposited in the last 24 hours; likely multiple accounts by one person.","eKYC 提交时命中 NDRP 名单，账户已 ndrp冻结，需 AMLA 确认是否申报。":"Matched the NDRP list at eKYC submission; account is NDRP-frozen. AMLA to decide whether to file.","休眠 8 个月后单日存款 ₱320,000，无对应投注，资金来源不明。":"Deposited ₱320,000 in one day after 8 months dormant, with no matching bets; source of funds unclear.","与账户 kt_2024 邮箱相同，需确认是否为家人共用。":"Same email as account kt_2024; need to confirm whether it is shared by family.","名单全名与生日皆相同，需 AMLA 确认后续处理与申报。":"Full name and birthday both match the list; AMLA to confirm next steps and filing.",'账户操作':'Account action','确认并冻结账号':'Confirm & Freeze Account','排除并恢复正常':'Clear & Restore to Normal','修改账户状态':'Change Account Status','点击任一按钮即完成审核（告警改为「已审核」），需先填写结论备注；「确认并冻结账号」会同时将玩家踢下线。账户状态变更写入会员状态变更记录。':'Either button completes the review (the alert becomes "Reviewed"); conclusion notes are required first. "Confirm & Freeze Account" also logs the player out. The status change is written to the Member Status Change Log.','修改状态':'Change Status','目前状态':'Current status','请选择与目前不同的状态':'Please select a status different from the current one',
+  '原因（备注）':'Reason (remarks)','操作人':'Operator','变更时间':'Status Since','恢复正常':'Restore to Normal',"系统：NDRP API 命中（AL20261127002）":"System: NDRP API match (AL20261127002)","全部":"All","会员名":"Username","变更前":"Before","变更后":"After","操作日期":"Operation Date","操作起始时间":"Operation start","操作结束时间":"Operation end","昵称":"Nickname","暂无数据":"No Data","银行卡号":"Bank card no.","姓氏":"Last name","名字":"First name","中间名":"Middle name","谷歌邮箱":"Google email","安全问题回答":"Security answer","账号/名/邮箱/手机号/身分证字号":"Username/name/email/phone/ID number","改为 ndrp冻结 时，自动加上 KYC配置「NDRP名单自动冻结用户标签」所设的标签。":"When changed to NDRP Freeze, the tag set in KYC Config \"NDRP auto-freeze user tag\" is added automatically.","与 1 个账户银行／金融账户号码相同":"Same bank / financial account number as 1 account","银行账户与另一账户相同，已请 CSD 联络玩家补交资金来源证明。":"Bank account matches another account; CSD asked to contact the player for source-of-funds documents.","eKYC 提交时及每次登录时筛查：先比对 NDRP 名单（全名与生日都相同才算命中），名单中没有再调用 NDRP API；命中即冻结并告警。":"Screened at eKYC submission and at every login: the NDRP list is checked first (a match requires both full name and birthday); if not on the list, the NDRP API is called. A match freezes the account and raises an alert.","eKYC 提交时":"At eKYC submission","NDRP 名单全名、生日皆相同（eKYC 提交时筛查）":"NDRP list: full name and birthday both match (screened at eKYC submission)","系统：NDRP 名单命中（AL20261125003）":"System: NDRP list match (AL20261125003)","NDRP API 回传命中（登录筛查）":"NDRP API returned a match (login screening)","NDRP 筛查":"NDRP screening","API 回传编号":"API response ref.","查询失败":"Query failed","今日查询失败":"Failed today","照常登录，下次登录重新比对":"Login allowed; re-checked at next login","逾时（无回传）":"Timed out (no response)","eKYC 提交时及每次登录时的 NDRP 筛查记录与每日统计，作为 PAGCOR 稽核证据；资料保存 5 年。筛查时先比对 NDRP名单配置，名单中没有再调用 NDRP API；API 调用失败或超时照常登录，下次登录重新比对。":"NDRP screening records at eKYC submission and at every login and daily statistics, kept as evidence for PAGCOR audits; retained for 5 years. NDRP List Config is checked first; the NDRP API is called only if the player is not on the list. If the API call fails or times out, login proceeds and the player is checked again at the next login.","比对来源":"Match source","NDRP API 回传":"NDRP API response","NDRP名单":"NDRP list","NDRP名单、NDRP API":"NDRP list, NDRP API","账户状态不变":"Account status unchanged","已标记待 EDD":"Marked Pending EDD","持续监控":"Monitoring","已处理":"Processed","账户不变，持续观察":"Account unchanged; keep watching","告警已改为持续监控":"Alert moved to Monitoring","处理结果":"Outcome","已排除":"Cleared","已升级至 AMLA":"Escalated to AMLA","没有持续监控的告警":"No alerts under monitoring","没有已处理的告警":"No processed alerts","持续监控中：账户状态不变。之后可再选择排除、待 EDD 或升级至 AMLA。":"Under monitoring: account status unchanged. You can later clear, set Pending EDD or escalate to AMLA.","NDRP 确认命中的告警不可排除，请选择持续监控、待 EDD 或升级至 AMLA。":"Confirmed NDRP hits cannot be cleared; choose Monitoring, Pending EDD or Escalate to AMLA.","EDD 完成，解除临时冻结":"EDD completed; temporary freeze lifted","每次 NDRP 筛查（eKYC 与每次登录）的记录与每日统计，作为 PAGCOR 稽核证据；资料保存 5 年。筛查时先比对 NDRP名单配置，名单中没有再调用 NDRP API。":"Records and daily statistics for every NDRP screening (eKYC and every login), kept as evidence for PAGCOR audits; retained for 5 years. Screening checks NDRP List Config first and calls the NDRP API only if the player is not on the list.","今日筛查次数":"Screenings today","今日命中":"Matches today","今日仅全名相同":"Full-name-only today","今日未命中":"No match today","筛查记录":"Screening Log","统计报表":"Statistics Report","筛查起始时间":"Screening start","筛查结束时间":"Screening end","筛查时机（全部）":"Screening point (all)","比对结果（全部）":"Match result (all)","筛查时间":"Screening Time","处理（系统动作、告警）":"Action (system action, alert)","没有符合条件的记录":"No matching records","比对结果（本次查询）":"Match result (this search)","筛查次数":"Screenings","查看筛查记录、统计报表":"View screening log and statistics","账户改为 ndrp冻结；加上 NDRP标签；告警 AL20261127002":"Account set to NDRP Freeze; NDRP tag added; alert AL20261127002","账户改为 ndrp冻结；加上 NDRP标签；告警 AL20261125003":"Account set to NDRP Freeze; NDRP tag added; alert AL20261125003","告警 AL20261126004（不冻结）":"Alert AL20261126004 (no freeze)","AML 全部权限（主管）":"All AML permissions (supervisor)","一般人员（无改派权限）":"Staff (no reassign permission)","处理记录":"Review History","时间":"Time","处理人":"Handled By","动作":"Action","说明":"Note","尚无处理记录":"No history yet","认领":"Take Ownership","改派":"Reassign","由你处理中":"You are handling this","目前处理人":"Current handler","改派给":"Reassign to","请选择人员":"Please select a person","此告警尚未认领。认领后才能处理。":"This alert has not been claimed. Take ownership to handle it.","此案件尚未认领。认领后才能处理。":"This case has not been claimed. Take ownership to handle it.","已认领":"Ownership taken","已认领，案件改为调查中":"Ownership taken; case moved to Investigation","只接收 RCPD 在 General Alert Queue 升级的告警，由 AMLA 团队进一步评估与处理。":"Receives only alerts escalated by RCPD from the General Alert Queue, for AMLA assessment and action.","今日升级":"Escalated today","严重度分布（已升级案件）":"By Severity (escalated cases)","规则类型分布（已升级案件）":"By Rule Type (escalated cases)","AMLA 处理人":"AMLA Handler","STR 编号":"STR No.","填写 STR 编号":"Enter STR No.","AMLC Portal 回传的编号":"Number returned by AMLC Portal","请输入 STR 编号":"Please enter the STR No.","已记录 STR 申报":"STR filing recorded","所有规则产生的告警都会进入此队列，由 RCPD 认领后进行初步审核；只有升级至 AMLA 的告警会转到 Red Flag Alerts。":"All rule-generated alerts enter this queue for RCPD to claim and review; only alerts escalated to AMLA move to Red Flag Alerts.","待 EDD 告警":"Pending EDD alerts","没有待 EDD 的告警":"No alerts pending EDD","EDD 完成・重审":"EDD done · re-review","账户改为临时冻结":"Account set to temporarily frozen","已标记待 EDD，账户已改为临时冻结":"Marked Pending EDD; account temporarily frozen","待玩家补交资料（由 CSD 人工联络）。Risk Profiling 将 EDD 状态更新为「EDD 完成」后，告警会退回「待审核」重新审核；逾期未补件则继续挂在「待 EDD」。":"Waiting for the player to submit documents (CSD contacts the player manually). When Risk Profiling updates the EDD status to \"EDD Completed\", the alert returns to \"Under Review\" for re-review; if overdue, it stays in \"Pending EDD\".","EDD 完成，退回重新审核":"EDD completed; returned for re-review","AMLA 认领":"AMLA took ownership","AMLA 改派":"AMLA reassigned","升级至 AMLA":"Escalate to AMLA","改派案件（主管）":"Reassign cases (supervisor)","改派告警（主管）":"Reassign alerts (supervisor)","AMLA 案件处理（认领、确认并停权、降级为排除、申报 STR）":"Handle AMLA cases (take ownership, Confirm & Terminate, De-escalate, File STR)","审核告警（认领、排除、持续监控、待 EDD、升级至 AMLA）":"Review alerts (take ownership, Cleared, Monitoring, Pending EDD, Escalate to AMLA)","仅全名相同，已请 CSD 联络玩家补交证件以确认身份。":"Full name only; CSD asked to contact the player for ID documents to confirm identity.","告警 AL20261126004：待 EDD":"Alert AL20261126004: Pending EDD","一线调查（RCPD）":"Frontline Investigators (RCPD)","即时监控所有自动告警，由 RCPD 进行初步审核。":"Real-time monitoring of all automated alerts, with initial review by RCPD.","待审核告警":"Pending Alerts","平均处理时间":"Avg. Resolution Time","今日升级数":"Total Escalations Today","指派人员":"Assigned To","待审核告警，点击前往 General Alert Queue":"Alerts pending review; click to open General Alert Queue","会员ID／账号／告警ID":"Member ID / Username / Alert ID","玩家行为符合预设规则时，系统自动产生告警，无需人工筛查。":"Automated alerts generated whenever a player's activity trips a predefined rule; no manual scanning required.","新玩家 KYC 验证通过、旧玩家上线后第一次登录时，比对 AML配置勾选的字段，与其他账户全部相同即告警。":"When a new player passes KYC, or an existing player first logs in after launch, the fields selected in AML Config are compared; a full match with another account raises an alert.","今日触发":"Triggered today","eKYC 提交时及每次登录时筛查：先比对 NDRP 名单（全名与生日都相同才算命中），名单中没有再调用 NDRP API；命中即冻结并告警。":"Screened at eKYC submission and at every login: the NDRP list is checked first (a match requires both full name and birthday); if not on the list, the NDRP API is called. A match freezes the account and raises an alert.","超过 180 天无存款、提款、投注的账户重新激活，且激活当日累计存款 ≥ ₱200,000。":"An account with no deposit, withdrawal or bet for over 180 days is reactivated and deposits ≥ ₱200,000 on the reactivation day.","统计总览":"Overview — Alert Statistics","严重度分布（全部告警）":"By Severity (all alerts)","规则类型分布（全部告警）":"By Rule Type (all alerts)","AMLA 队列":"AMLA Queue","高级合规队列：处理 RCPD 升级的案件、高风险案件与申报。":"Senior compliance queue: manage escalations from RCPD, high-risk cases and regulatory reports.","待审核 AMLA 案件":"Pending AMLA Cases","今日申报 STR":"STR Filed Today","— 与昨日持平":"— same as yesterday","全部升级案件":"All Escalated Cases","高风险":"High Risk","调查中":"Investigation","已结案":"Closed","⟳ 重置":"⟳ Reset","升级人":"Escalated By","升级时间":"Escalation Date","NDRP 名单全名、生日皆相同（登录筛查）":"NDRP list: full name and birthday both match (login screening)","付款方式":"Payment Methods","银行转账":"Bank Transfer","存款速度（近 7 日）":"Deposit Velocity (last 7 days)","近 30 日平均存款":"30-day avg deposit","近 24 小时":"Current 24h","近 7 日存款合计":"Total deposits (7d)","总赢额":"Total wins","调查说明（必填）":"Investigator Justification Note (mandatory)","排除":"Cleared","排除，解除待 EDD":"Cleared; Pending EDD lifted","告警已排除，账户已恢复正常":"Alert cleared; account restored to normal","误报":"False positive","要求资金来源":"Request SOF","＋ 升级至 AMLA":"+ Escalate to AMLA","移交案件":"Hand over case","近 7 日存款":"Deposits, last 7 days","至少 20 个字":"At least 20 characters","调查说明至少需 20 个字":"Justification note requires at least 20 characters","已升级至 AMLA 队列":"Escalated to AMLA queue","告警已排除（误报）":"Alert cleared (false positive)","已标记待 EDD，并要求资金来源":"Marked Pending EDD; SOF requested","没有待审核的告警":"No alerts pending review","没有符合条件的案件":"No matching cases","风险摘要":"Risk Summary","调查说明（RCPD）":"Investigator Notes (RCPD)","调查说明":"Investigator Notes","确认并停权":"Confirm & Terminate","冻结账号并踢下线":"Freeze account and log out","降级为排除":"De-escalate to Cleared","解除冻结":"Unblock account","申报 STR":"File STR","🔒 AMLA 确认后，该玩家所有提款将立即锁定。":"🔒 All withdrawals will be locked immediately once this case is confirmed by AMLA.","AMLA 决定":"AMLA Decision","决定":"Decision","案件已确认：账号已冻结并踢下线":"Case confirmed: account frozen and player logged out","案件已降级排除：账户已恢复正常":"De-escalated to cleared: account restored to normal","已记录申报 STR":"STR filing recorded","查看（告警类型、统计、AMLA 队列）":"View (trigger types, statistics, AMLA queue)","AMLA 案件处理（确认并停权、降级为排除、申报 STR）":"Handle AMLA cases (Confirm & Terminate, De-escalate, File STR)","审核告警（排除、待 EDD、升级至 AMLA）":"Review alerts (Cleared, Pending EDD, Escalate to AMLA)","与停用账户 ana_m 手机号码相同，近 24 小时充值 ₱160,000，疑似同一人多开账户。":"Same phone number as deactivated account ana_m; ₱160,000 deposited in the last 24 hours; likely multiple accounts by one person.","eKYC 提交时命中 NDRP 名单，账户已 ndrp冻结，需 AMLA 确认是否申报。":"Matched the NDRP list at eKYC submission; account is NDRP-frozen. AMLA to decide whether to file.","休眠 8 个月后单日存款 ₱320,000，无对应投注，资金来源不明。":"Deposited ₱320,000 in one day after 8 months dormant, with no matching bets; source of funds unclear.","与账户 kt_2024 邮箱相同，需确认是否为家人共用。":"Same email as account kt_2024; need to confirm whether it is shared by family.","名单全名与生日皆相同，需 AMLA 确认后续处理与申报。":"Full name and birthday both match the list; AMLA to confirm next steps and filing.",'账户操作':'Account action','确认并冻结账号':'Confirm & Freeze Account','排除并恢复正常':'Clear & Restore to Normal','修改账户状态':'Change Account Status','点击任一按钮即完成审核（告警改为「已审核」），需先填写结论备注；「确认并冻结账号」会同时将玩家踢下线。账户状态变更写入会员状态变更记录。':'Either button completes the review (the alert becomes "Reviewed"); conclusion notes are required first. "Confirm & Freeze Account" also logs the player out. The status change is written to the Member Status Change Log.','修改状态':'Change Status','目前状态':'Current status','请选择与目前不同的状态':'Please select a status different from the current one',
   'EDD 资料不符':'EDD documents mismatch','系统：未满21岁自动冻结':'System: auto-frozen (under 21)','批量临时冻结未KYC会员':'Batch temporary freeze of non-KYC members',
   // Daily Transaction Monitoring
   '每人每日存提款统计。只计入充值「成功」与提款「出款成功」订单，按菲律宾时间逐日计算。':'Daily deposit and withdrawal totals per player. Only successful deposits and paid-out withdrawals are counted, per day in Philippine time.',
@@ -1307,7 +1299,7 @@ const I18N_EXACT = {
   '数据统计':'Statistics','财务管理':'Finance','搜索条件':'Search Conditions','查看列表':'View List','批量加标签':'Batch Add Tag','批量冻结':'Batch Freeze','查看列表、风险详情':'View List, Risk Profile',
   '恢复正常、冻结':'Restore to Normal, Freeze','查看告警':'View Alerts','处理告警（处理状态、结论备注）':'Handle Alerts (status, conclusion notes)','查看':'View','修改':'Edit',
 };
-const I18N_LABELS = {'会员名':'Username','设备类型':'Device','会员ID':'Member ID','会员 ID':'Member ID','账号':'Username','真实姓名':'Real Name','昵称':'Nickname','装置':'Device','投注站代码':'Betting Station Code','玩家账号':'Username',
+const I18N_LABELS = {'比对字段':'Fields compared','会员名':'Username','设备类型':'Device','会员ID':'Member ID','会员 ID':'Member ID','账号':'Username','真实姓名':'Real Name','昵称':'Nickname','装置':'Device','投注站代码':'Betting Station Code','玩家账号':'Username',
   '缺少项目':'Missing Items','列入日期':'Listed Date','寄件人':'Sender','寄送时间':'Sent At','当前时间':'Current Time','在线人数':'Online','当日注册':'Registered Today','充值':'Deposits','提款':'Withdrawals',
   '最后更新':'Last updated','实名认证待处理':'KYC pending','当日充值成功':'Successful deposits today','风控审核':'Risk review','AML告警':'AML alerts','待处理修改余额审批':'Pending balance adjustments','VIP派奖审核':'VIP reward review','最近充值':'Last deposit','最近提款':'Last withdrawal','后台字段':'Backend field','系统':'System'};
 const trSalary = v => v.replace(/^([\d,]+)以下\/月$/,'Below $1/month').replace(/^([\d,]+)以上\/月$/,'Above $1/month').replace(/\/月$/,'/month');
@@ -1336,6 +1328,7 @@ const I18N_RULES = [
   [/^(.+)（RCPD）$/, m=>`${m[1]} (RCPD)`],
   [/^(待审核|待 EDD)（(\d+)）$/, m=>`${tr(m[1])} (${m[2]})`],
   [/^玩家不在 NDRP名单配置中，调用 NDRP API 回传「命中」（API 只回传命中／未命中，不回传名单资料）。玩家资料：(.+)，生日 (.+)。$/, m=>`The player is not in NDRP List Config; the NDRP API returned "Match" (the API returns only Match / No match, without list data). Player: ${m[1]}, birthday ${m[2]}.`],
+  [/^玩家资料：(.+)，生日 (.+)$/, m=>`Player: ${m[1]}, birthday ${m[2]}`],
   [/^显示 (\d+) 笔，共 (\d+) 笔$/, m=>`Showing ${m[1]} of ${m[2]}`],
   [/^(持续监控|已处理)（(\d+)）$/, m=>`${tr(m[1])} (${m[2]})`],
   [/^EDD 状态改为「(.+)」$/, m=>`EDD status changed to "${tr(m[1])}"`],
@@ -1414,9 +1407,9 @@ new MutationObserver(ms=>{ if(lang!=='en') return; ms.forEach(m=>m.addedNodes.fo
 $('#langSel').addEventListener('change',e=>setLang(e.target.value));
 
 render();
-/* 预设英文；使用者切回中文后记住选择 */
+/* 预设中文；使用者切换后记住选择 */
 let savedLang=null; try{ savedLang=localStorage.getItem('amlProtoLang'); }catch(e){}
-setLang(savedLang==='zh'?'zh':'en');
+setLang(savedLang==='en'?'en':'zh');
 </script>
 
 </body></html>
