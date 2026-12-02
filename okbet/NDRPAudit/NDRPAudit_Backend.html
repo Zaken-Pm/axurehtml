@@ -246,6 +246,7 @@ td.time{white-space:nowrap;}
 
 /* === Toast === */
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--c-success-l);color:#14603a;border:1px solid var(--c-success);border-radius:var(--r-s);padding:10px 18px;font-size:var(--fs-sm);z-index:90;box-shadow:0 6px 18px var(--c-shadow);max-width:calc(100% - 32px);}
+.toast--warn{background:#fdf6ec;color:#8a5a00;border-color:#e6a23c;}
 .toast--err{background:var(--c-danger-l);color:#8e2124;border-color:var(--c-danger);}
 
 /* === Responsive === */
@@ -535,7 +536,7 @@ td.time{white-space:nowrap;}
         <div class="table-wrap">
           <table class="data" style="min-width:820px"><thead><tr><th>序号</th><th>全名</th><th>生日</th><th>更新时间</th><th>操作人</th><th>操作</th></tr></thead><tbody id="bBody"></tbody></table>
         </div>
-        <div class="pager"><span id="bTotal">Total 0</span><span class="pg pg--on">1</span></div>
+        <div class="pager"><span id="bTotal">共 0 条</span><span class="pg pg--on">1</span></div>
       </div>
     </section>
 
@@ -548,7 +549,7 @@ td.time{white-space:nowrap;}
         <div class="table-wrap">
           <table class="data" style="min-width:980px"><thead><tr><th>序号</th><th>会员名</th><th>全名</th><th>生日</th><th>备注</th><th>更新时间</th><th>操作人</th><th>操作</th></tr></thead><tbody id="wBody"></tbody></table>
         </div>
-        <div class="pager"><span id="wTotal">Total 0</span><span class="pg pg--on">1</span></div>
+        <div class="pager"><span id="wTotal">共 0 条</span><span class="pg pg--on">1</span></div>
       </div>
     </section>
   </main>
@@ -728,11 +729,11 @@ const peso=n=>'₱'+money(n);
 const mem=uid=>members.find(m=>m.id===uid);
 const empty=(cols)=>`<tr><td colspan="${cols}" class="empty">No Data</td></tr>`;
 let toastT;
-function toast(msg,err){const t=$('toast');t.textContent=(err?'✕ ':'✓ ')+msg;t.classList.toggle('toast--err',!!err);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600);}
+function toast(msg,err){const t=$('toast');t.textContent=(err==='warn'?'! ':err?'✕ ':'✓ ')+msg;t.classList.toggle('toast--err',!!err&&err!=='warn');t.classList.toggle('toast--warn',err==='warn');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600);}
 function openM(id){$(id).hidden=false;const f=$(id).querySelector('input:not([disabled]):not([type=radio]):not([type=checkbox]),select,textarea');if(f)f.focus();}
 function closeM(id){$(id).hidden=true;}
 let confirmCb=null;
-function ask(msg,cb){$('confirmMsg').textContent=msg;confirmCb=cb;openM('mConfirm');}
+function ask(msg,cb,ok){$('confirmMsg').textContent=msg;$('confirmOk').textContent=ok||'确定';confirmCb=cb;openM('mConfirm');}
 function statusTag(s){
   const cls={'正常':'tag--on','ndrp冻结':'tag--danger','NDRP提款':'tag--warn','冻结':'tag--danger','临时冻结':'tag--danger','停用':'tag--off','禁止投注':'tag--warn','待审核':'tag--info'}[s]||'tag--off';
   return `<span class="tag ${cls}">${esc(s)}</span>`;
@@ -867,8 +868,8 @@ $('aBody').addEventListener('click',e=>{
   const a=audits.find(x=>x.aid===id);if(!a)return;
   if(b.dataset.lock!==undefined){
     if(a.lock&&a.lock!==ME){toast(`此笔已被 ${a.lock} 锁定`,true);renderAudit();return;}
-    a.lock=ME;oplog('锁定',mem(a.uid).user,'Audit task has been locked');renderAudit();toast('锁定成功');
-  }else if(b.dataset.unlock!==undefined){a.lock=null;oplog('解锁',mem(a.uid).user,'Audit task has been unlocked');renderAudit();toast('已解锁');}
+    a.lock=ME;oplog('锁定',mem(a.uid).user,'Audit task has been locked');renderAudit();toast('操作已成功');
+  }else if(b.dataset.unlock!==undefined){a.lock=null;oplog('解锁',mem(a.uid).user,'Audit task has been unlocked');renderAudit();toast('操作已成功');}
   else if(b.dataset.pass!==undefined)openAudit(a,'通过');
   else if(b.dataset.reject!==undefined)openAudit(a,'拒绝');
 });
@@ -892,7 +893,7 @@ function openAudit(a,result){
 $('adCat').addEventListener('change',function(){if(this.value){this.classList.remove('is-err');$('adCatErr').hidden=true;}});
 $('adOk').onclick=()=>{
   const cat=$('adCat').value;
-  if(!cat){$('adCat').classList.add('is-err');$('adCatErr').hidden=false;return;}
+  if(!cat){toast('请选择 NDRP 类别','warn');return;}   /* 依测试站：warning toast */
   const a=curAudit,m=mem(a.uid),t=now(),note=$('adNote').value.trim();
   const before=m.status,after=afterStatus(m,curResult);
   Object.assign(a,{result:curResult,after,cat,note,opTime:t,op:ME,lock:null});
@@ -901,14 +902,14 @@ $('adOk').onclick=()=>{
     const ex=white.find(x=>x.user===m.user);
     if(ex)Object.assign(ex,{full:m.name,bday:m.bday,remark,time:t,op:ME});
     else white.push({sn:whiteSeq++,user:m.user,full:m.name,bday:m.bday,remark,time:t,op:ME});
-    oplog('通过',m.user,`${cat} – ${note} → NDRP Whitelist`);closeM('mAudit');renderAll();toast(`审核通过，${m.user} 已加入 NDRP白名单`);
+    oplog('通过',m.user,`${cat} – ${note} → NDRP Whitelist`);closeM('mAudit');renderAll();toast('操作已成功');
   }else{
     const ex=black.find(x=>x.full===m.name.toUpperCase()&&x.bday===m.bday);
     if(ex)Object.assign(ex,{time:t,op:ME});
     else black.push({sn:blackSeq++,full:m.name.toUpperCase(),bday:m.bday,time:t,op:ME});
     m.status=after;if(after==='ndrp冻结'&&!m.tags.includes('NDRP标签'))m.tags.push('NDRP标签');   /* 仅 ndrp冻结 自动加 NDRP标签 */
     logs.unshift({time:t,user:m.user,from:before,to:after,op:ME,note:'NDRP审核拒绝'});
-    oplog('拒绝',m.user,`${cat} – ${note} → NDRP Blacklist Config`);closeM('mAudit');renderAll();toast(`审核拒绝，${m.user} 已加入 NDRP名单配置，状态改为「${after}」`);
+    oplog('拒绝',m.user,`${cat} – ${note} → NDRP Blacklist Config`);closeM('mAudit');renderAll();toast('操作已成功');
   }
 };
 
@@ -952,7 +953,7 @@ $('cBody').addEventListener('click',e=>{
   if(ed)openCat(cats.find(c=>c.id===+ed.dataset.cedit));
   if(tg){const c=cats.find(x=>x.id===+tg.dataset.ctog);
     if(c.on&&cats.filter(x=>x.on).length===1){toast('至少需保留一个启用的类别',true);return;}
-    ask(c.on?`确定停用「${c.name}」吗？停用后审核时不可选择此类别。`:`确定启用「${c.name}」吗？`,()=>{c.on=!c.on;c.time=now();c.op=ME;renderCats();toast(c.on?'已启用':'已停用');});}
+    ask(c.on?'停用?':'启用?',()=>{c.on=!c.on;c.time=now();c.op=ME;renderCats();toast('操作已成功');},'确认');   /* 依测试站：提示框「停用?／启用?」，成功 toast「操作已成功」 */}
 });
 $('catOk').onclick=()=>{
   const n=$('catName').value.trim();
@@ -960,7 +961,7 @@ $('catOk').onclick=()=>{
   if(err){$('catName').classList.add('is-err');$('catErr').textContent=err;$('catErr').hidden=false;return;}
   const so=Math.max(0,parseInt($('catSort').value,10)||0);
   if(editCat)Object.assign(editCat,{name:n,sort:so,time:now(),op:ME});else cats.push({id:catSeq++,name:n,sort:so,on:true,time:now(),op:ME});
-  const was=!!editCat;closeM('mCat');renderCats();toast(was?'修改成功':'新增成功');
+  closeM('mCat');renderCats();toast('保存成功');   /* 依测试站 */
 };
 $('catName').addEventListener('input',function(){this.classList.remove('is-err');$('catErr').hidden=true;});
 
@@ -1115,13 +1116,13 @@ function renderBlack(){
   const kw=$('bKw').value.trim().toLowerCase();const rows=black.filter(x=>!kw||x.full.toLowerCase().includes(kw));
   $('bBody').innerHTML=rows.length?rows.map(x=>`<tr><td>${x.sn}</td><td>${esc(x.full)}</td><td class="num">${esc(x.bday)}</td><td class="time num">${x.time}</td><td>${esc(x.op)}</td>
     <td><div class="ops__row"><button class="btn btn--primary btn--sm" data-bedit="${x.sn}">修改</button><button class="btn btn--danger btn--sm" data-bdel="${x.sn}">删除</button></div></td></tr>`).join(''):empty(6);
-  $('bTotal').textContent='Total '+rows.length;
+  $('bTotal').textContent='共 '+rows.length+' 条';
 }
 function renderWhite(){
   const kw=$('wKw').value.trim().toLowerCase();const rows=white.filter(x=>!kw||x.user.toLowerCase().includes(kw)).slice().sort((a,b)=>b.sn-a.sn);
   $('wBody').innerHTML=rows.length?rows.map(x=>`<tr><td>${x.sn}</td><td>${esc(x.user)}</td><td>${esc(x.full)}</td><td class="num">${esc(x.bday)}</td><td><div class="remark">${esc(x.remark)}</div></td><td class="time num">${x.time}</td><td>${esc(x.op)}</td>
     <td><div class="ops__row"><button class="btn btn--primary btn--sm" data-wedit="${x.sn}">修改</button><button class="btn btn--danger btn--sm" data-wdel="${x.sn}">删除</button></div></td></tr>`).join(''):empty(8);
-  $('wTotal').textContent='Total '+rows.length;
+  $('wTotal').textContent='共 '+rows.length+' 条';
 }
 $('bQuery').onclick=renderBlack;$('wQuery').onclick=renderWhite;
 $('wExport').onclick=()=>toast('已导出 NDRP白名单');
@@ -1141,9 +1142,9 @@ $('listOk').onclick=()=>{
   if(kind==='black'){const i=$('lFull'),v=i.value.trim().toUpperCase();if(!v){i.classList.add('is-err');i.nextElementSibling.hidden=false;return;}
     const d={full:v,bday:$('lBday').value,time:t,op:ME};item?Object.assign(item,d):black.push({sn:blackSeq++,...d});oplog(item?'编辑黑名单':'新增黑名单',v,d.bday?'出生日期 '+d.bday:'');}
   else{const i=$('lUser'),v=i.value.trim(),er=i.nextElementSibling;if(!v){i.classList.add('is-err');er.textContent='请输入会员名';er.hidden=false;return;}
-    const m=members.find(x=>x.user===v);if(!m){i.classList.add('is-err');er.textContent='查无此会员';er.hidden=false;return;}
+    const m=members.find(x=>x.user===v);if(!m){toast('指定用户名不存在，请确认用户名正确',true);return;}   /* 依测试站：错误 toast */
     const d={user:v,full:m.name,bday:m.bday,remark:$('lRemark').value.trim(),time:t,op:ME};item?Object.assign(item,d):white.push({sn:whiteSeq++,...d});oplog(item?'编辑白名单':'新增白名单',v,m.name);}
-  closeM('mList');renderAll();toast(item?'修改成功':'新增成功');
+  closeM('mList');renderAll();toast('ok');   /* 依测试站：新增／修改皆显示 ok */
 };
 $('bBody').addEventListener('click',e=>{const ed=e.target.closest('[data-bedit]'),dl=e.target.closest('[data-bdel]');
   if(ed)openList('black',black.find(x=>x.sn===+ed.dataset.bedit));

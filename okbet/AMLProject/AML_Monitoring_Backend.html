@@ -430,7 +430,6 @@ const AML_PAGES = [
   { id:'large', name:'Large Amount Report' },
   { id:'periodic', name:'Periodic Updating of Users' },
   { id:'ndrp', name:'NDRP Screening Log' },
-  { id:'gaq', name:'General Alert Queue' },
   { id:'config', name:'AML配置' },
 ];
 const USER_ITEMS = ['总代','投注站','大代理','代理','会员','会员状态变更记录','子账号','会员代理标签配置','VIP特权','KYC审核','会员资料修改审核','一级标签数据变更记录','二级标签数据变更记录'];
@@ -438,7 +437,8 @@ let current = 'players';
 function renderNav(){
   const aml = role==='none' ? '' : `
     <li><button class="nav__link nav__link--parent" type="button" aria-expanded="true" data-toggle="amlSub">AML Monitoring <span class="badge-new">新增</span></button>
-      <ul class="nav__sub" id="amlSub">${AML_PAGES.map(p=>`<li><button class="nav__link${current===p.id?' nav__link--active':''}" type="button" data-page="${p.id}" ${current===p.id?'aria-current="page"':''}>${esc(p.name)}</button></li>`).join('')}</ul></li>`;
+      <ul class="nav__sub" id="amlSub">${AML_PAGES.map(p=>`<li><button class="nav__link${current===p.id?' nav__link--active':''}" type="button" data-page="${p.id}" ${current===p.id?'aria-current="page"':''}>${esc(p.name)}</button></li>`).join('')}</ul></li>
+    <li><button class="nav__link${current==='gaq'?' nav__link--active':''}" type="button" data-page="gaq" ${current==='gaq'?'aria-current="page"':''}>General Alert Queue <span class="badge-new">新增</span></button></li>`;
   $('#nav').innerHTML = `
     <li><button class="nav__group" type="button" data-demo>菜单</button></li>
     <li><button class="nav__group" type="button" data-demo>个人中心</button></li>
@@ -775,7 +775,7 @@ function pageGaq(){
   const cnt = t => alerts.filter(gaqIn(t)).length, done = gaqTab==='已处理';
   const base = alerts.filter(gaqIn(gaqTab)), q = gaqF.q.trim().toLowerCase();
   const list = base.filter(a=>(gaqF.sev==='全部'||a.sev===gaqF.sev) && (gaqF.type==='全部'||a.type===gaqF.type) && (!q || (a.aid+findP(a.pid).id+findP(a.pid).acc).toLowerCase().includes(q)));
-  return `${crumb('用户管理','AML Monitoring','General Alert Queue')}
+  return `${crumb('用户管理','General Alert Queue')}
   <div class="qtitle"><h1 class="page-title">General Alert Queue</h1><span class="qtitle__pill">一线调查（RCPD）</span></div>
   <p class="page-desc">所有规则产生的告警都会进入此队列，由 RCPD 认领后进行初步审核；只有升级至 AMLA 的告警会转到 Red Flag Alerts。</p>
   <div class="qstats">${qstat('⚠','red','待审核告警',cnt('待审核'),'↑ 较昨日 12%',true)}${qstat('◔','blue','平均处理时间','1h 36m','↓ 较昨日 34%',false)}${qstat('⇄','violet','今日升级数',alerts.filter(a=>a.escAt&&a.escAt.startsWith('2026-11-27')).length,'↑ 较昨日 75%',true)}</div>
@@ -1029,9 +1029,9 @@ const PTREE = { id:'root', name:'顶层菜单', open:true, children:[
       { id:'a6', name:'Large Amount Report', children:[{id:'a6v',name:'查看'},{id:'a6e',name:'导出'}]},
       { id:'a7', name:'Periodic Updating of Users', children:[{id:'a7v',name:'查看列表'},{id:'a7r',name:'发送提醒'},{id:'a7e',name:'导出'}]},
       { id:'a10', name:'NDRP Screening Log', children:[{id:'a10v',name:'查看筛查记录、统计报表'},{id:'a10e',name:'导出'}]},
-      { id:'a9', name:'General Alert Queue', children:[{id:'a9v',name:'查看告警'},{id:'a9h',name:'审核告警（认领、排除、持续监控、待 EDD、升级至 AMLA）'},{id:'a9r',name:'改派告警（主管）'}]},
       { id:'a8', name:'AML配置', children:[{id:'a8v',name:'查看'},{id:'a8m',name:'修改'}]},
     ]},
+    { id:'a9', name:'General Alert Queue', isNew:true, children:[{id:'a9v',name:'查看告警'},{id:'a9h',name:'审核告警（认领、排除、持续监控、待 EDD、升级至 AMLA）'},{id:'a9r',name:'改派告警（主管）'}]},
   ]},
   ...['查看会员在线统计','财务管理','平台概况','数据统计','系统管理'].map((n,i)=>({id:'r'+i,name:n})),
 ]};
@@ -1040,7 +1040,7 @@ const findN = (id,n=PTREE) => n.id===id ? n : (n.children||[]).map(c=>findN(id,c
 let draft = new Set();
 const roles = [ ['超级管理员', new Set(leaves(PTREE))], ['RCPD', new Set(['a1s','a1v','a2v','a9v','a9h','a7v','a7r','u2'])], ['客服权限', new Set(['u2','u3'])] ];
 function pagePerm(){
-  return `${crumb('系统管理','权限管理')}${head('权限管理','既有页面。本次异动：权限树「用户管理」最后新增「AML Monitoring」，含各页的查询与控制权限。')}
+  return `${crumb('系统管理','权限管理')}${head('权限管理','既有页面。本次异动：权限树「用户管理」最后新增「AML Monitoring」与「General Alert Queue」，含各页的查询与控制权限。')}
   <div class="filters"><button class="btn btn--primary" type="button" data-role="new">＋ 新增角色权限</button><label class="sr-only" for="roleK">筛选名称</label><input class="input input--w" id="roleK" placeholder="筛选名称"><button class="btn btn--primary" type="button" data-demo>搜索</button></div>
   <div class="table-wrap"><table class="table" style="min-width:640px"><thead><tr><th>#</th><th>权限名称</th><th>AML Monitoring 权限（原型示意栏）</th><th>操作</th></tr></thead>
   <tbody>${roles.map((r,i)=>{const n=leaves(findN('aml')).filter(x=>r[1].has(x)).length;return `<tr><td>${i+1}</td><td>${r[0]}</td><td>${n?`已勾选 ${n} 项`:'<span class="muted">—</span>'}</td><td><button class="btn btn--link" type="button" data-role="${i}">编辑</button></td></tr>`;}).join('')}</tbody></table></div>`;
@@ -1300,7 +1300,7 @@ const I18N_EXACT = {
   '高风险国籍':'High-risk nationalities','选择高风险国籍':'Select high-risk nationalities','菲律宾以外、未列入此名单的国籍为「中」。':'Nationalities other than the Philippines that are not on this list are "Medium".',
   '请至少选择一个国籍':'Please select at least one nationality','国籍选项来源：实名审核「国籍」下拉（原型仅列部分）。':'Options come from the KYC "Nationality" dropdown (partial list in this prototype).',
   // 权限管理
-  '既有页面。本次异动：权限树「用户管理」最后新增「AML Monitoring」，含各页的查询与控制权限。':'Existing page. Change: "AML Monitoring" is added at the end of "User Management" in the permission tree, with view and control permissions for each page.',
+  '既有页面。本次异动：权限树「用户管理」最后新增「AML Monitoring」与「General Alert Queue」，含各页的查询与控制权限。':'Existing page. Change: "AML Monitoring" and "General Alert Queue" are added at the end of "User Management" in the permission tree, with view and control permissions for each page.',
   '＋ 新增角色权限':'+ Add Role Permission','筛选名称':'Filter by name','权限名称':'Permission Name','AML Monitoring 权限（原型示意栏）':'AML Monitoring permissions (prototype column)',
   '超级管理员':'Super Admin','客服权限':'Customer Service','请输入权限名称':'Please enter a permission name','顶层菜单':'Top Menu','总代理':'General Agent','在线用户':'Online Users','会员等级管理':'Member Level Management',
   '成长值配置':'Growth Points Config','下级代理':'Sub-agents','用户一级标签变更记录':'User Level-1 Tag Change Log','用户二级标签变更记录':'User Level-2 Tag Change Log','查看会员在线统计':'View Online Member Stats',
