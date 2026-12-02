@@ -442,7 +442,7 @@ td.time{white-space:nowrap;}
           <div class="table-wrap"><div class="statpanel"><h2 class="block__title">每日汇总</h2>
             <table><thead><tr><th>日期</th><th>新增命中提交人数</th><th>通过</th><th>拒绝</th><th>尚未完成审核</th></tr></thead><tbody id="sDay"></tbody></table></div></div>
           <div class="table-wrap"><div class="statpanel"><h2 class="block__title">操作日志</h2>
-            <div class="toolbar" style="padding:0 0 var(--sp-3)"><div class="field"><label class="field__label" for="sAct">操作类型</label><select id="sAct" class="select w-sm"></select></div><span class="muted">记录本次会话中的锁定、解锁、审核、踢下线及 NDRP 黑白名单变更。</span></div>
+            <div class="toolbar" style="padding:0 0 var(--sp-3)"><div class="field"><label class="field__label" for="sAct">操作类型</label><select id="sAct" class="select w-sm"></select></div><span class="muted">记录本次会话中的锁定、解锁及审核。</span></div>
             <table><thead><tr><th>时间</th><th>操作人员</th><th>操作类型</th><th>操作对象</th><th>详情</th></tr></thead><tbody id="sLog"></tbody></table>
             <div class="pager" style="padding:var(--sp-2) 0 0"><span id="sLogTotal">合计 0</span></div></div></div>
         </div>
@@ -693,7 +693,8 @@ let logs=[
 let ops=[];
 audits.filter(a=>a.result).sort((x,y)=>x.opTime.localeCompare(y.opTime)).forEach(a=>{const m=members.find(x=>x.id===a.uid);
   ops.unshift({time:a.opTime,op:a.op,action:a.result,target:m.user,detail:`${a.cat}${a.note?' - '+a.note:''} → ${a.result==='通过'?'NDRP 白名单':'NDRP 黑名单配置'}`});});
-function oplog(action,target,detail){ops.unshift({time:now(),op:ME,action,target,detail});}
+function oplog(action,target,detail){if(!['锁定','解锁','通过','拒绝'].includes(action))return;   /* 审核统计操作日志只记这四种 */
+  ops.unshift({time:now(),op:ME,action,target,detail});}
 /* 权限树：会员节点下最后新增 NDRP审核（查看、操作） */
 const MEMBER_PERMS=['会员搜索条件','查看会员列表','新增会员','修改会员','删除会员','返点设定','资金明细','注单明细','提款信息','修改余额','交易设定','变更代理','批量更新用户余额','资金明细(新)','导出用户数据','批量更新用户联系方式','导出不隐藏用户数据','第三方游戏','实名认证','实名审核','导出用户电话','换绑邮箱','解绑邮箱','导出用户邮箱','清除稽核记录','解锁金额','发送OTP','发送短信','积分调整','批量临时冻结未KYC会员','批量恢复临时冻结会员','重算任务','批量修改积分','查看会员详情','查看会员解密详情','用户三方RTP配置','实名认证审核(旧接口)','批量设置默认线路'];
 const TREE={id:'top',n:'顶层菜单',c:[
@@ -986,7 +987,7 @@ function renderStats(){
   const days={};sub.forEach(a=>{const d=a.time.slice(0,10);(days[d]??={s:0,n:0,r:0,p:0}).s++;if(!a.result)days[d].p++;});
   done.forEach(a=>{const d=a.opTime.slice(0,10);days[d]??={s:0,n:0,r:0,p:0};a.result==='通过'?days[d].n++:days[d].r++;});
   $('sDay').innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,g])=>`<tr><td class="num">${d}</td><td>${g.s}</td><td class="res--ok">${g.n}</td><td class="res--no">${g.r}</td><td style="color:var(--c-warn)">${g.p}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">暂无数据</td></tr>';
-  const acts=['全部',...new Set(ops.filter(l=>dIn(l.time,f,t)).map(l=>l.action))];if(!acts.includes(sAct))sAct='全部';
+  const acts=['全部','通过','拒绝'];   /* 依需求原型固定选项（「正常」改为「通过」） */if(!acts.includes(sAct))sAct='全部';
   $('sAct').innerHTML=acts.map(a=>`<option ${a===sAct?'selected':''}>${esc(a)}</option>`).join('');
   const lg=ops.filter(l=>dIn(l.time,f,t)&&(sAct==='全部'||l.action===sAct));
   const actCls=a=>a==='通过'?'act act--ok':(a==='拒绝'?'act act--no':'act');
