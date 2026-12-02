@@ -182,8 +182,8 @@ td.time{white-space:nowrap;}
 .pg--on{background:var(--c-primary);border-color:var(--c-primary);color:#fff;}
 
 /* === Stats === */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--sp-3);padding:0 var(--sp-5) var(--sp-4);}
-.card{border:1px solid var(--c-border);border-radius:var(--r-s);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:2px;}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3);padding:0 var(--sp-5) var(--sp-4);}
+.card{border:1px solid var(--c-border);border-radius:var(--r-s);padding:var(--sp-5) var(--sp-4);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;}
 .card__k{font-size:var(--fs-xs);color:var(--c-text-2);}
 .card__v{font-size:var(--fs-xl);font-weight:700;font-variant-numeric:tabular-nums;}
 .card--ok .card__v{color:var(--c-success);} .card--no .card__v{color:var(--c-danger);} .card--warn .card__v{color:var(--c-warn);}
@@ -196,7 +196,7 @@ td.time{white-space:nowrap;}
 .bar--dist{flex:1;height:12px;border-radius:6px;}
 .dist__txt{white-space:nowrap;font-size:var(--fs-xs);font-variant-numeric:tabular-nums;}
 .statpanel{border:1px solid var(--c-border);border-radius:var(--r-s);padding:var(--sp-3) var(--sp-4);}
-.card--x .card__v{color:var(--c-primary);}
+.card--x .card__v{color:var(--c-text);}
 .act{display:inline-block;font-size:var(--fs-xs);padding:1px 8px;border-radius:4px;background:var(--c-head);border:1px solid var(--c-border);}
 .act--ok{color:var(--c-success);background:var(--c-success-l);border-color:#b7e2cb;}
 .act--no{color:var(--c-danger);background:var(--c-danger-l);border-color:#f3c1c2;}
@@ -267,6 +267,9 @@ td.time{white-space:nowrap;}
   .main{padding:var(--sp-2);}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+.stepper{display:flex;align-items:stretch;border:1px solid var(--c-border);border-radius:var(--r-s);overflow:hidden;width:180px;}
+.stepper .input{border:none;border-radius:0;text-align:center;min-width:0;}
+.stepper__b{width:36px;border:none;background:var(--c-head);color:var(--c-text-2);font-size:1rem;}
 </style>
 </head>
 <body>
@@ -377,51 +380,47 @@ td.time{white-space:nowrap;}
         <!-- ---- Tab 1：NDRP审核 ---- -->
         <div data-tab="audit">
           <div class="toolbar">
-            <div class="field"><span class="field__label">搜索条件</span>
-              <div class="combo">
-                <select id="aKey" class="select w-md" aria-label="搜索字段"><option value="all">用户名 / 会员ID / 姓名</option></select>
-                <input id="aKw" class="input w-md" aria-label="关键字">
-              </div></div>
-            <div class="field"><label class="field__label" for="aSt">审核状态</label>
-              <select id="aSt" class="select w-sm"><option value="">全部</option><option value="no">待审核</option><option value="yes">处理中</option></select></div>
-            <div class="toolbar__btns"><button class="btn btn--primary" id="aQuery">搜索</button><button class="btn" id="aReset">重置</button></div>
+            <div class="field"><input id="aKw" class="input w-md" placeholder="会员名" aria-label="会员名"></div>
+            <div class="field">
+              <select id="aSt" class="select w-sm" aria-label="审核状态"><option value="">全部</option><option value="no">待审核</option><option value="yes">处理中</option></select></div>
+            <div class="toolbar__btns"><button class="btn btn--primary" id="aQuery">查询</button><button class="btn" id="aReset">重置</button></div>
           </div>
           <div class="table-wrap">
             <table class="data">
-              <thead><tr><th>在线</th><th>账号</th><th>会员信息</th><th>命中信息</th><th>余额／存提款</th><th>提交时间</th><th>账号状态</th><th>锁定状态</th><th>操作人</th><th>操作</th></tr></thead>
+              <thead><tr><th>在线状态</th><th>账号</th><th>会员信息</th><th>命中信息</th><th>提交时间</th><th>账号状态</th><th>余额/存提款</th><th>锁定状态</th><th>操作人</th><th>操作</th></tr></thead>
               <tbody id="aBody"></tbody>
             </table>
           </div>
-          <div class="pager"><span id="aTotal">Total 0</span><span class="pg pg--on">1</span></div>
+          <div class="pager"><span id="aTotal">共 0 条</span><span class="pg pg--on">1</span></div>
         </div>
 
         <!-- ---- Tab 2：NDRP审核历史 ---- -->
         <div data-tab="history">
           <div class="toolbar">
-            <div class="field"><span class="field__label">搜索条件</span>
-              <div class="combo">
-                <select id="hKey" class="select w-md" aria-label="搜索字段"><option value="all">用户名 / 会员ID / 姓名</option></select>
-                <input id="hKw" class="input w-md" aria-label="关键字">
-              </div></div>
-            <div class="field"><label class="field__label" for="hRes">审核状态</label>
-              <select id="hRes" class="select w-sm"><option value="">全部</option><option>通过</option><option>拒绝</option></select></div>
-            <div class="toolbar__btns"><button class="btn btn--primary" id="hQuery">搜索</button><button class="btn" id="hReset">重置</button><button class="btn btn--primary" id="hExport">导出</button></div>
+            <div class="field"><input id="hKw" class="input w-md" placeholder="会员名" aria-label="会员名"></div>
+            <div class="field">
+              <select id="hRes" class="select w-sm" aria-label="审核状态"><option value="">全部</option><option>通过</option><option>拒绝</option></select></div>
+            <div class="field"><div class="drp" id="hRange" data-type="date" data-start="开始时间" data-end="结束时间" aria-label="操作日期"></div></div>
+            <div class="toolbar__btns"><button class="btn btn--primary" id="hQuery">查询</button><button class="btn" id="hReset">重置</button><button class="btn btn--success" id="hExport">⤓ 导出</button></div>
           </div>
           <div class="table-wrap">
             <table class="data" style="min-width:1240px">
-              <thead><tr><th>账号</th><th>会员信息</th><th>命中信息</th><th>提交时间</th><th>审核结果</th><th>审核后账号状态</th><th>NDRP类别</th><th>备注</th><th>操作时间</th><th>操作人</th></tr></thead>
+              <thead><tr><th>账号</th><th>会员信息</th><th>命中信息</th><th>提交时间</th><th>审核结果</th><th>结果账号状态</th><th>NDRP 类别</th><th>备注</th><th>操作日期</th><th>操作人</th></tr></thead>
               <tbody id="hBody"></tbody>
             </table>
           </div>
-          <div class="pager"><span id="hTotal">Total 0</span><span class="pg pg--on">1</span></div>
+          <div class="pager"><span id="hTotal">共 0 条</span><span class="pg pg--on">1</span></div>
         </div>
 
         <!-- ---- Tab 3：NDRP类别配置 ---- -->
         <div data-tab="category">
-          <div class="toolbar"><div class="toolbar__btns"><button class="btn btn--primary" id="cAdd">＋ 新增类别</button></div></div>
+          <div class="toolbar"><button class="btn btn--primary" id="cAdd">＋ 新增</button>
+            <div class="field"><input id="cKw" class="input w-md" placeholder="类别名称" aria-label="类别名称"></div>
+            <div class="field"><select id="cSt" class="select w-sm" aria-label="状态"><option value="">全部</option><option value="1">启用</option><option value="0">停用</option></select></div>
+            <div class="toolbar__btns"><button class="btn btn--primary" id="cQuery">查询</button></div></div>
           <div class="table-wrap">
             <table class="data" style="min-width:720px">
-              <thead><tr><th>序号</th><th>NDRP类别</th><th>状态</th><th>更新时间</th><th>操作人</th><th>操作</th></tr></thead>
+              <thead><tr><th>序号</th><th>类别名称</th><th>状态</th><th>排序</th><th>更新时间</th><th>操作人</th><th>操作</th></tr></thead>
               <tbody id="cBody"></tbody>
             </table>
           </div>
@@ -430,21 +429,22 @@ td.time{white-space:nowrap;}
         <!-- ---- Tab 4：NDRP审核统计 ---- -->
         <div data-tab="stats">
           <div class="toolbar">
-            <div class="field"><span class="field__label">操作日期</span>
-              <div class="drp" id="sRange" data-type="date" data-default="today" aria-label="操作日期"></div></div>
-            <div class="toolbar__btns"><button class="btn btn--primary" id="sQuery">查询</button><button class="btn" id="sReset">重置</button><button class="btn btn--primary" id="sExport">导出</button></div>
+            <div class="field">
+              <div class="drp" id="sRange" data-type="date" data-default="2days" data-start="开始时间" data-end="结束时间" aria-label="操作日期"></div></div>
+            <div class="toolbar__btns"><button class="btn btn--primary" id="sQuery">查询</button><button class="btn" id="sReset">重置</button><button class="btn btn--success" id="sExport">⤓ 导出</button></div>
           </div>
           <div class="cards" id="sCards"></div>
           <div class="grid2">
-            <div class="statpanel"><h2 class="block__title">按 NDRP 类别统计</h2><table><thead><tr><th>NDRP 类别</th><th>通过</th><th>拒绝</th><th>合计</th><th>分布</th></tr></thead><tbody id="sCat"></tbody></table></div>
+            <div class="statpanel"><h2 class="block__title">按 NDRP 类别统计</h2><table><thead><tr><th>类别名称</th><th>通过</th><th>拒绝</th><th>总计</th><th>分布</th></tr></thead><tbody id="sCat"></tbody></table></div>
             <div class="statpanel"><h2 class="block__title">按操作人员统计</h2><table><thead><tr><th>操作人员</th><th>通过</th><th>拒绝</th><th>已审核人数</th><th>通过比例</th></tr></thead><tbody id="sOp"></tbody></table></div>
           </div>
           <div class="table-wrap"><div class="statpanel"><h2 class="block__title">每日汇总</h2>
             <table><thead><tr><th>日期</th><th>新增命中提交人数</th><th>通过</th><th>拒绝</th><th>尚未完成审核</th></tr></thead><tbody id="sDay"></tbody></table></div></div>
           <div class="table-wrap"><div class="statpanel"><h2 class="block__title">操作日志</h2>
-            <div class="toolbar" style="padding:0 0 var(--sp-3)"><div class="field"><label class="field__label" for="sAct">操作类型</label><select id="sAct" class="select w-sm"></select></div><span class="muted">记录本次会话中的锁定、解锁及审核。</span></div>
+            <p class="muted" style="margin:0 0 var(--sp-2)">记录本次会话中的锁定、解锁及审核操作。</p>
+            <div class="toolbar" style="padding:0 0 var(--sp-3)"><select id="sAct" class="select w-sm" aria-label="操作类型"></select></div>
             <table><thead><tr><th>时间</th><th>操作人员</th><th>操作类型</th><th>操作对象</th><th>详情</th></tr></thead><tbody id="sLog"></tbody></table>
-            <div class="pager" style="padding:var(--sp-2) 0 0"><span id="sLogTotal">合计 0</span></div></div></div>
+            <div class="pager" style="padding:var(--sp-2) 0 0"><span id="sLogTotal">总计 0</span></div></div></div>
         </div>
       </div>
     </section>
@@ -578,12 +578,14 @@ td.time{white-space:nowrap;}
 <!-- ================= 弹窗：新增／编辑类别 ================= -->
 <div class="mask" id="mCat" hidden role="dialog" aria-modal="true" aria-labelledby="mCatTitle">
   <div class="modal modal--sm">
-    <div class="modal__head"><h2 class="modal__title" id="mCatTitle">新增类别</h2><button class="modal__close" data-close="mCat" aria-label="关闭">✕</button></div>
+    <div class="modal__head"><h2 class="modal__title" id="mCatTitle">新增</h2><button class="modal__close" data-close="mCat" aria-label="关闭">✕</button></div>
     <div class="modal__body">
-      <div class="frow"><label class="frow__label" for="catName"><span class="req">*</span>类别名称：</label>
-        <div class="frow__ctl"><input id="catName" class="input"><span class="err" id="catErr" hidden></span></div></div>
+      <div class="frow"><label class="frow__label" for="catName"><span class="req">*</span>类别名称</label>
+        <div class="frow__ctl"><input id="catName" class="input" placeholder="类别名称"><span class="err" id="catErr" hidden></span></div></div>
+      <div class="frow"><label class="frow__label" for="catSort">排序</label>
+        <div class="frow__ctl"><div class="stepper"><button type="button" class="stepper__b" data-step="-1" aria-label="减少">−</button><input id="catSort" class="input" inputmode="numeric" value="0"><button type="button" class="stepper__b" data-step="1" aria-label="增加">+</button></div></div></div>
     </div>
-    <div class="modal__foot"><button class="btn" data-close="mCat">取消</button><button class="btn btn--primary" id="catOk">保存</button></div>
+    <div class="modal__foot"><button class="btn" data-close="mCat">取消</button><button class="btn btn--primary" id="catOk">确认</button></div>
   </div>
 </div>
 
@@ -644,12 +646,12 @@ const ME='admin001';
 const STATUSES=['待审核','正常','冻结','停用','禁止投注','临时冻结','ndrp冻结','NDRP提款'];
 const MEMBER_TAGS=['会员标签A','会员标签B','会员标签C','自我约束标签','未满21岁标签','NDRP标签'];
 let cats=[
-  {id:1,name:'GEL Holder',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
-  {id:2,name:'Self Exclusion',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
-  {id:3,name:'Family Exclusion',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
-  {id:4,name:'AFP',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
-  {id:5,name:'PNP',on:true,time:'2026-11-20 10:00:00',op:'admin001'},
-  {id:6,name:'Government Official',on:true,time:'2026-11-20 10:00:00',op:'admin001'}
+  {id:1,sort:1,name:'GEL Holder',on:true,time:'',op:''},
+  {id:2,sort:2,name:'Self Exclusion',on:true,time:'',op:''},
+  {id:3,sort:3,name:'Family Exclusion',on:true,time:'',op:''},
+  {id:4,sort:4,name:'AFP',on:true,time:'',op:''},
+  {id:5,sort:5,name:'PNP',on:true,time:'',op:''},
+  {id:6,sort:6,name:'Government Official',on:true,time:'',op:''}
 ];
 let catSeq=7;
 const mk=(o)=>Object.assign({nick:'ok***'+String(o.id).slice(-2),level:'默认层',growth:0,vip:'VIP0',acct:'普通账号',mtype:'平台会员',country:'菲律宾',cur:'PHP',device:'H5',depN:3,wdN:1,reg:'2026-10-02 14:20',last:'2026-11-30 08:55',kyc:'已认证',ulabel:'',remark:''},o);
@@ -667,7 +669,7 @@ let audits=[
   {aid:2,uid:80000102,src:'NDRP API',hit:null,api:{fam:'B',first:'DEMO',mid:'PLAYER',bday:'1988-07-02'},time:'2026-11-30 09:31:48',lock:null},
   {aid:3,uid:80000103,src:'名单比对',hit:{name:'DEMO PLAYER C',bday:'1995-11-21'},time:'2026-11-29 16:02:02',lock:null},
   {aid:4,uid:80000104,src:'NDRP API',hit:null,api:{fam:'D',first:'DEMO',mid:'PLAYER',bday:'1999-01-09'},time:'2026-11-29 18:33:02',lock:'admin001'},
-  {aid:5,uid:80000091,src:'NDRP API',hit:null,api:{fam:'E',first:'DEMO',mid:'PLAYER',bday:'1987-09-30'},time:'2026-11-26 14:30:11',lock:null,result:'通过',after:'正常',cat:'GEL Holder',note:'APPROVED BY COMPLIANCE',opTime:'2026-11-26 14:48:37',op:'admin001'},
+  {aid:5,uid:80000091,src:'NDRP API',hit:null,api:{fam:'E',first:'DEMO',mid:'PLAYER',bday:'1987-09-30',type:'GEL'},time:'2026-11-26 14:30:11',lock:null,result:'通过',after:'正常',cat:'GEL Holder',note:'APPROVED BY COMPLIANCE',opTime:'2026-11-26 14:48:37',op:'admin001'},
   {aid:6,uid:80000092,src:'名单比对',hit:{name:'DEMO PLAYER F',bday:'1984-02-11'},time:'2026-11-24 12:58:03',lock:null,result:'拒绝',after:'NDRP提款',cat:'Government Official',note:'',opTime:'2026-11-24 13:19:24',op:'admin002'},
   {aid:7,uid:80000093,src:'NDRP API',hit:null,api:{fam:'G',first:'DEMO',mid:'PLAYER',bday:'1979-06-05'},time:'2026-11-25 10:02:47',lock:null,result:'拒绝',after:'ndrp冻结',cat:'Self Exclusion',note:'',opTime:'2026-11-25 10:21:59',op:'admin001'}
 ];
@@ -739,15 +741,15 @@ function memberCell(m){return `<div class="cell-lines"><span>会员ID：${m.id}<
 const apiName=x=>[x.first,x.mid,x.fam].filter(Boolean).join(' ');
 function hitCell(a){
   return a.src==='名单比对'
-    ? `<div class="cell-lines"><span>名单全名：<b>${esc(a.hit.name)}</b></span><span>名单生日：<b>${esc(a.hit.bday||'')}</b></span></div>`
-    : `<div class="cell-lines"><span>NDRP 全名：<b>${esc(apiName(a.api))}</b></span><span>生日：<b>${esc(a.api.bday||'')}</b></span></div>`;
+    ? `<div class="cell-lines"><span>名单全名：<b>${esc(a.hit.name)}</b></span><span>名单生日：<b>${esc(a.hit.bday||'')}</b></span><span>命中来源：名单比对</span></div>`
+    : `<div class="cell-lines"><span>NDRP全名：<b>${esc(apiName(a.api))}</b></span><span>生日：<b>${esc(a.api.bday||'')}</b></span><span>命中来源：NDRP API(${esc(a.api.type||'Licensee')})</span></div>`;
 }
 function fillCatSelect(sel,withAll){
-  const list=withAll?cats:cats.filter(c=>c.on);
+  const list=(withAll?cats:cats.filter(c=>c.on)).slice().sort((a,b)=>a.sort-b.sort||a.id-b.id);   /* 依排序值 */
   sel.innerHTML=(withAll?'<option value="">全部</option>':'<option value="">请选择</option>')+list.map(c=>`<option>${esc(c.name)}</option>`).join('');
 }
 function inRange(t,f,to){const d=String(t||'');return (!f||d>=f)&&(!to||d<=to);}
-function matchKw(m,key,kw){if(!kw)return true;const k=kw.toLowerCase();return String(m.id)===kw||m.user.toLowerCase().includes(k)||m.name.toLowerCase().includes(k);}  /* 用户名／姓名模糊、会员ID完全比对 */
+function matchKw(m,key,kw){if(!kw)return true;return m.user.toLowerCase().includes(kw.toLowerCase());}  /* 用户名／姓名模糊、会员ID完全比对 */
 (function tick(){const d=new Date();$('clock').textContent=`当前时间：${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} +08:00`;setTimeout(tick,1000);})();
 
 /* =========================================================
@@ -763,12 +765,13 @@ let openDrp=null;
 function makeDrp(el){
   const dt=el.dataset.type!=='date', ph=[el.dataset.start||'开始日期',el.dataset.end||'结束日期'];
   const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
-  const def=()=>el.dataset.default==='today'?[today()+(dt?' 00:00:00':''),today()+(dt?' 23:59:59':'')]:['',''];
+  const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+  const def=()=>el.dataset.default==='today'?[today()+(dt?' 00:00:00':''),today()+(dt?' 23:59:59':'')]:el.dataset.default==='2days'?[yday(),today()]:['',''];
   const api={from:'',to:'',reset(){[api.from,api.to]=def();paint();},clear(){api.from=api.to='';paint();}};
   [api.from,api.to]=def();
   let a=null,b=null,hover=null,ta='00:00:00',tb='23:59:59',view=new Date();view.setDate(1);
   el.tabIndex=0;el.setAttribute('role','button');
-  el.innerHTML=`${dt?ICON_CLOCK:ICON_CAL}<span class="drp__val"></span><span class="drp__sep">至</span><span class="drp__val"></span><button type="button" class="drp__clear" aria-label="清除">✕</button><div class="drp__panel${dt?'':' drp__panel--date'}" hidden></div>`;
+  el.innerHTML=`${dt?ICON_CLOCK:ICON_CAL}<span class="drp__val"></span><span class="drp__sep">${dt?'至':'–'}</span><span class="drp__val"></span><button type="button" class="drp__clear" aria-label="清除">✕</button><div class="drp__panel${dt?'':' drp__panel--date'}" hidden></div>`;
   const [v1,v2]=el.querySelectorAll('.drp__val'),clr=el.querySelector('.drp__clear'),panel=el.querySelector('.drp__panel');
   function paint(){v1.textContent=api.from||ph[0];v2.textContent=api.to||ph[1];v1.classList.toggle('is-ph',!api.from);v2.classList.toggle('is-ph',!api.to);clr.classList.toggle('has',!!api.from);}
   function monthHtml(y,m,side){
@@ -836,7 +839,7 @@ function renderAll(){renderAudit();renderHistory();renderCats();renderStats();re
    ========================================================= */
 const pendingList=()=>audits.filter(a=>!a.result);
 function renderAudit(){
-  const key=$('aKey').value,kw=$('aKw').value.trim(),lk=$('aSt').value;
+  const key='',kw=$('aKw').value.trim(),lk=$('aSt').value;
   const rows=pendingList().filter(a=>{const m=mem(a.uid);return matchKw(m,key,kw)&&(!lk||(lk==='yes')===!!a.lock);})
     .sort((x,y)=>x.time.localeCompare(y.time));
   const pend=pendingList().length, fmt=pend>99?'99+':String(pend);
@@ -850,12 +853,12 @@ function renderAudit(){
     else ops=`<span class="muted">${esc(a.lock)} 处理中</span>`;
     return `<tr><td>${m.online?'<span class="tag tag--on">在线</span><br><button class="link" data-kick="'+m.id+'">踢下线</button>':'<span class="tag tag--off">离线</span>'}</td>
       <td>${esc(m.user)}</td><td>${memberCell(m)}</td><td>${hitCell(a)}</td>
-      <td><div class="cell-lines"><span>余额：<b class="num">${peso(m.bal)}</b></span><span>存款总额：${peso(m.dep)}</span><span>提款总额：${peso(m.wd)}</span></div></td>
       <td class="time num">${a.time}</td><td>${statusTag(m.status)}</td>
+      <td><div class="cell-lines"><span>余额：<b class="num">${peso(m.bal)}</b></span><span>存款总额：${peso(m.dep)}</span><span>提款总额：${peso(m.wd)}</span></div></td>
       <td>${a.lock?'<span class="tag tag--warn">已锁定</span>':'<span class="tag tag--off">未锁定</span>'}</td>
       <td>${a.lock?esc(a.lock):''}</td><td>${ops}</td></tr>`;
   }).join(''):empty(10);
-  $('aTotal').textContent='Total '+rows.length;
+  $('aTotal').textContent='共 '+rows.length+' 条';
 }
 $('aBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -864,8 +867,8 @@ $('aBody').addEventListener('click',e=>{
   const a=audits.find(x=>x.aid===id);if(!a)return;
   if(b.dataset.lock!==undefined){
     if(a.lock&&a.lock!==ME){toast(`此笔已被 ${a.lock} 锁定`,true);renderAudit();return;}
-    a.lock=ME;oplog('锁定',mem(a.uid).user,'审核任务已锁定');renderAudit();toast('锁定成功');
-  }else if(b.dataset.unlock!==undefined){a.lock=null;oplog('解锁',mem(a.uid).user,'审核任务已解锁');renderAudit();toast('已解锁');}
+    a.lock=ME;oplog('锁定',mem(a.uid).user,'Audit task has been locked');renderAudit();toast('锁定成功');
+  }else if(b.dataset.unlock!==undefined){a.lock=null;oplog('解锁',mem(a.uid).user,'Audit task has been unlocked');renderAudit();toast('已解锁');}
   else if(b.dataset.pass!==undefined)openAudit(a,'通过');
   else if(b.dataset.reject!==undefined)openAudit(a,'拒绝');
 });
@@ -898,14 +901,14 @@ $('adOk').onclick=()=>{
     const ex=white.find(x=>x.user===m.user);
     if(ex)Object.assign(ex,{full:m.name,bday:m.bday,remark,time:t,op:ME});
     else white.push({sn:whiteSeq++,user:m.user,full:m.name,bday:m.bday,remark,time:t,op:ME});
-    oplog('通过',m.user,`${cat}${note?' - '+note:''} → NDRP 白名单`);closeM('mAudit');renderAll();toast(`审核通过，${m.user} 已加入 NDRP白名单`);
+    oplog('通过',m.user,`${cat} – ${note} → NDRP Whitelist`);closeM('mAudit');renderAll();toast(`审核通过，${m.user} 已加入 NDRP白名单`);
   }else{
     const ex=black.find(x=>x.full===m.name.toUpperCase()&&x.bday===m.bday);
     if(ex)Object.assign(ex,{time:t,op:ME});
     else black.push({sn:blackSeq++,full:m.name.toUpperCase(),bday:m.bday,time:t,op:ME});
     m.status=after;if(after==='ndrp冻结'&&!m.tags.includes('NDRP标签'))m.tags.push('NDRP标签');   /* 仅 ndrp冻结 自动加 NDRP标签 */
     logs.unshift({time:t,user:m.user,from:before,to:after,op:ME,note:'NDRP审核拒绝'});
-    oplog('拒绝',m.user,`${cat}${note?' - '+note:''} → NDRP 黑名单配置`);closeM('mAudit');renderAll();toast(`审核拒绝，${m.user} 已加入 NDRP名单配置，状态改为「${after}」`);
+    oplog('拒绝',m.user,`${cat} – ${note} → NDRP Blacklist Config`);closeM('mAudit');renderAll();toast(`审核拒绝，${m.user} 已加入 NDRP名单配置，状态改为「${after}」`);
   }
 };
 
@@ -913,33 +916,37 @@ $('adOk').onclick=()=>{
    Tab 2：NDRP审核历史
    ========================================================= */
 function histRows(){
-  const key=$('hKey').value,kw=$('hKw').value.trim(),r=$('hRes').value;
-  return audits.filter(a=>a.result&&matchKw(mem(a.uid),key,kw)&&(!r||a.result===r)).sort((x,y)=>y.opTime.localeCompare(x.opTime));
+  const key='',kw=$('hKw').value.trim(),r=$('hRes').value,f=$('hRange')._drp.from,t=$('hRange')._drp.to;
+  return audits.filter(a=>a.result&&matchKw(mem(a.uid),key,kw)&&(!r||a.result===r)&&dIn(a.opTime,f,t)).sort((x,y)=>y.opTime.localeCompare(x.opTime));
 }
 function renderHistory(){
   const rows=histRows();
   $('hBody').innerHTML=rows.length?rows.map(a=>{const m=mem(a.uid);const ok=a.result==='通过';
     return `<tr><td>${esc(m.user)}</td><td>${memberCell(m)}</td><td>${hitCell(a)}</td><td class="time num">${a.time}</td>
-      <td><span class="${ok?'res--ok':'res--no'}">${a.result}</span><br><button class="link" data-go="${ok?'white':'black'}">${ok?'查看 NDRP白名单':'查看 NDRP名单配置'}</button></td>
-      <td>${statusTag(a.after)}</td><td>${esc(a.cat)}</td><td><div class="remark" title="${esc(a.note)}">${esc(a.note)}</div></td>
+      <td><span class="tag ${ok?'tag--on':'tag--danger'}">${a.result}</span><br><button class="link" data-go="${ok?'white':'black'}">${ok?'查看 NDRP 白名单':'查看 NDRP 名单配置'}</button></td>
+      <td>${esc(a.after)}</td><td>${esc(a.cat)}</td><td><div class="remark" title="${esc(a.note)}">${esc(a.note)}</div></td>
       <td class="time num">${a.opTime}</td><td>${esc(a.op)}</td></tr>`;}).join(''):empty(10);
-  $('hTotal').textContent='Total '+rows.length;
+  $('hTotal').textContent='共 '+rows.length+' 条';
 }
 $('hQuery').onclick=renderHistory;
-$('hReset').onclick=()=>{$('hKw').value='';$('hRes').selectedIndex=0;renderHistory();};
+$('hReset').onclick=()=>{$('hKw').value='';$('hRes').selectedIndex=0;$('hRange')._drp.clear();renderHistory();};
 $('hExport').onclick=()=>toast(`已导出 ${histRows().length} 笔审核历史`);
 
 /* =========================================================
    Tab 3：NDRP类别配置
    ========================================================= */
 function renderCats(){
-  $('cBody').innerHTML=cats.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.name)}</td><td>${c.on?'<span class="tag tag--on">启用</span>':'<span class="tag tag--off">停用</span>'}</td>
-    <td class="time num">${c.time}</td><td>${esc(c.op)}</td>
-    <td><div class="ops__row"><button class="btn btn--primary btn--sm" data-cedit="${c.id}">编辑</button><button class="btn ${c.on?'btn--danger':'btn--success'} btn--sm" data-ctog="${c.id}">${c.on?'停用':'启用'}</button></div></td></tr>`).join('');
+  const kw=$('cKw').value.trim().toLowerCase(),st=$('cSt').value;
+  const rows=cats.filter(c=>(!kw||c.name.toLowerCase().includes(kw))&&(!st||String(+c.on)===st));
+  $('cBody').innerHTML=rows.length?rows.map(c=>`<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${c.on?'<span class="tag tag--on">启用</span>':'<span class="tag tag--off">停用</span>'}</td>
+    <td class="num">${c.sort}</td><td class="time num">${c.time||''}</td><td>${esc(c.op||'')}</td>
+    <td><div class="ops__row"><button class="btn btn--primary btn--sm" data-cedit="${c.id}">修改</button><button class="btn ${c.on?'btn--warn':'btn--success'} btn--sm" data-ctog="${c.id}">${c.on?'停用':'启用'}</button></div></td></tr>`).join(''):empty(7);
 }
 let editCat=null;
-function openCat(c){editCat=c;$('mCatTitle').textContent=c?'编辑类别':'新增类别';$('catName').value=c?c.name:'';$('catName').classList.remove('is-err');$('catErr').hidden=true;openM('mCat');}
+function openCat(c){editCat=c;$('mCatTitle').textContent=c?'修改':'新增';$('catName').value=c?c.name:'';$('catSort').value=c?c.sort:0;$('catName').classList.remove('is-err');$('catErr').hidden=true;openM('mCat');}
 $('cAdd').onclick=()=>openCat(null);
+$('cQuery').onclick=renderCats;
+document.querySelector('#mCat').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b)return;const i=$('catSort');i.value=Math.max(0,(parseInt(i.value,10)||0)+ +b.dataset.step);});
 $('cBody').addEventListener('click',e=>{
   const ed=e.target.closest('[data-cedit]'),tg=e.target.closest('[data-ctog]');
   if(ed)openCat(cats.find(c=>c.id===+ed.dataset.cedit));
@@ -951,7 +958,8 @@ $('catOk').onclick=()=>{
   const n=$('catName').value.trim();
   const err=!n?'请输入类别名称':cats.some(c=>c!==editCat&&c.name.toLowerCase()===n.toLowerCase())?'类别名称已存在':'';
   if(err){$('catName').classList.add('is-err');$('catErr').textContent=err;$('catErr').hidden=false;return;}
-  if(editCat)Object.assign(editCat,{name:n,time:now(),op:ME});else cats.push({id:catSeq++,name:n,on:true,time:now(),op:ME});
+  const so=Math.max(0,parseInt($('catSort').value,10)||0);
+  if(editCat)Object.assign(editCat,{name:n,sort:so,time:now(),op:ME});else cats.push({id:catSeq++,name:n,sort:so,on:true,time:now(),op:ME});
   const was=!!editCat;closeM('mCat');renderCats();toast(was?'修改成功':'新增成功');
 };
 $('catName').addEventListener('input',function(){this.classList.remove('is-err');$('catErr').hidden=true;});
@@ -984,12 +992,12 @@ function renderStats(){
   const days={};sub.forEach(a=>{const d=a.time.slice(0,10);(days[d]??={s:0,n:0,r:0,p:0}).s++;if(!a.result)days[d].p++;});
   done.forEach(a=>{const d=a.opTime.slice(0,10);days[d]??={s:0,n:0,r:0,p:0};a.result==='通过'?days[d].n++:days[d].r++;});
   $('sDay').innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,g])=>`<tr><td class="num">${d}</td><td>${g.s}</td><td class="res--ok">${g.n}</td><td class="res--no">${g.r}</td><td style="color:var(--c-warn)">${g.p}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">暂无数据</td></tr>';
-  const acts=['全部','通过','拒绝'];   /* 依需求原型固定选项（「正常」改为「通过」） */if(!acts.includes(sAct))sAct='全部';
+  const acts=['全部',...new Set(ops.filter(l=>dIn(l.time,f,t)).map(l=>l.action))];   /* 依测试站：全部＋区间内已出现的操作类型 */if(!acts.includes(sAct))sAct='全部';
   $('sAct').innerHTML=acts.map(a=>`<option ${a===sAct?'selected':''}>${esc(a)}</option>`).join('');
   const lg=ops.filter(l=>dIn(l.time,f,t)&&(sAct==='全部'||l.action===sAct));
   const actCls=a=>a==='通过'?'act act--ok':(a==='拒绝'?'act act--no':'act');
   $('sLog').innerHTML=lg.map(l=>`<tr><td class="time num">${l.time}</td><td>${esc(l.op)}</td><td><span class="${actCls(l.action)}">${esc(l.action)}</span></td><td>${esc(l.target)}</td><td class="left">${esc(l.detail)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">暂无操作记录</td></tr>';
-  $('sLogTotal').textContent='合计 '+lg.length;
+  $('sLogTotal').textContent='总计 '+lg.length;
 }
 $('sQuery').onclick=renderStats;
 $('sReset').onclick=()=>{$('sRange')._drp.clear();sAct='全部';renderStats();};   /* 同需求原型：重置清空日期与操作类型 */
