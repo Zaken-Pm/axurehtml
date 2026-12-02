@@ -679,7 +679,7 @@ let black=[
   {sn:5,full:'DEMO PLAYER G',bday:'1979-06-05',time:'2026-11-25 10:21:59',op:'admin001'}
 ];
 let blackSeq=6;
-let white=[{sn:1,user:'demo_player91',full:'DEMO PLAYER E',bday:'1987-09-30',remark:'GEL HOLDER - APPROVED BY COMPLIANCE',time:'2026-11-26 14:48:37',op:'admin001'}];
+let white=[{sn:1,user:'demo_player91',full:'DEMO PLAYER E',bday:'1987-09-30',remark:'APPROVED BY COMPLIANCE',time:'2026-11-26 14:48:37',op:'admin001'}];
 let whiteSeq=2;
 let logs=[
   {time:'2026-11-25 10:21:59',user:'demo_player93',from:'正常',to:'ndrp冻结',op:'admin001',note:'NDRP审核拒绝'},
@@ -894,7 +894,7 @@ $('adOk').onclick=()=>{
   const before=m.status,after=afterStatus(m,curResult);
   Object.assign(a,{result:curResult,after,cat,note,opTime:t,op:ME,lock:null});
   if(curResult==='通过'){
-    const remark=(cat+(note?' - '+note:'')).toUpperCase();
+    const remark=note;   /* 白名单备注＝审核弹窗备注原样写入 */
     const ex=white.find(x=>x.user===m.user);
     if(ex)Object.assign(ex,{full:m.name,bday:m.bday,remark,time:t,op:ME});
     else white.push({sn:whiteSeq++,user:m.user,full:m.name,bday:m.bday,remark,time:t,op:ME});
