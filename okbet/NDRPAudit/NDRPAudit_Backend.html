@@ -1066,8 +1066,8 @@ $('edBody').addEventListener('click',e=>{const s=e.target.closest('.switch');if(
 $('edOk').onclick=()=>{
   const to=document.querySelector('input[name="edSt"]:checked').value,from=editMem.status;
   editMem.tags=[...document.querySelectorAll('.edTag:checked')].map(c=>c.value);
+  if(to==='ndrp冻结'&&!editMem.tags.includes('NDRP标签'))editMem.tags.push('NDRP标签');   /* 保存时状态为 ndrp冻结（不论是否变更）：自动加 NDRP标签；NDRP提款 不加 */
   if(to!==from){editMem.status=to;
-    if(to==='ndrp冻结'&&!editMem.tags.includes('NDRP标签'))editMem.tags.push('NDRP标签');   /* 手动改为 ndrp冻结：自动加 NDRP标签；NDRP提款 不加 */
     logs.unshift({time:now(),user:editMem.user,from,to,op:ME,note:$('edNote').value.trim()});}
   closeM('mEdit');renderAll();toast('修改成功');
 };
