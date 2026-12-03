@@ -717,7 +717,7 @@ function pageAlerts(){
     <button class="btn btn--primary" type="button" id="aSearch">搜索</button><button class="btn" type="button" id="aReset">⟳ 重置</button>
   </div>
   <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>告警ID</th><th>会员ID</th><th>账号</th><th>风险等级</th><th>告警类型</th><th>触发详情</th><th>升级人</th><th>升级时间</th><th>AMLA 处理人</th><th>状态</th><th>操作</th></tr></thead>
-  <tbody>${list.length?list.map((a,i)=>{const p=findP(a.pid);return `<tr><td class="num">${i+1}</td><td class="num">${a.aid}</td><td class="num">${p.id}</td><td>${esc(p.acc)} ${flagBadge(a.flag)}</td><td>${pillRisk(a.sev)}</td><td>${a.type}</td><td>${esc(a.detail)}</td><td>${esc(a.assignee)}（RCPD）</td><td class="num">${a.escAt}</td><td>${who(a.owner)}</td><td>${casePill(a.caseState)}</td><td><button class="btn btn--link" type="button" data-case="${a.aid}">查看</button></td></tr>`;}).join(''):'<tr><td colspan="12" class="empty">暂无数据</td></tr>'}</tbody></table></div>
+  <tbody>${list.length?list.map((a,i)=>{const p=findP(a.pid);return `<tr><td class="num">${i+1}</td><td class="num">${a.aid}</td><td class="num">${p.id}</td><td>${esc(p.acc)}</td><td>${pillRisk(a.sev)}</td><td>${a.type}</td><td>${esc(a.detail)}</td><td>${esc(a.assignee)}（RCPD）</td><td class="num">${a.escAt}</td><td>${who(a.owner)}</td><td>${casePill(a.caseState)}</td><td><button class="btn btn--link" type="button" data-case="${a.aid}">查看</button></td></tr>`;}).join(''):'<tr><td colspan="12" class="empty">暂无数据</td></tr>'}</tbody></table></div>
   ${pager(list.length)}`;
 }
 function evidence(a){
@@ -741,7 +741,7 @@ function openCase(aid){
     <p class="note">升级人：${esc(a.assignee)}（RCPD）· ${a.escAt}</p>
     ${a.caseState!=='已结案'?claimBar(a,'owner','案件'):''}
     <p class="sec-title">风险摘要</p><dl class="kv"><dt>风险等级</dt><dd>${pillRisk(a.sev)}</dd><dt>告警类型</dt><dd>${a.type}</dd><dt>触发详情</dt><dd>${esc(a.detail)}</dd><dt>目前状态</dt><dd>${casePill(a.caseState)}</dd><dt>AMLA 处理人</dt><dd>${who(a.owner)}</dd>${a.strNo?`<dt>STR 编号</dt><dd class="num">${esc(a.strNo)}</dd>`:''}</dl>
-    <p class="sec-title">玩家资料</p><dl class="kv"><dt>会员ID</dt><dd class="num">${p.id}</dd><dt>账号</dt><dd>${esc(p.acc)} ${flagBadge(a.flag)}</dd><dt>KYC状态</dt><dd>${kycPill(p.kyc)}</dd><dt>账户状态</dt><dd>${statusPill(p.status)}</dd><dt>注册时间</dt><dd class="num">${p.reg}</dd><dt>国籍</dt><dd>${p.nat}</dd></dl>
+    <p class="sec-title">玩家资料</p><dl class="kv"><dt>会员ID</dt><dd class="num">${p.id}</dd><dt>账号</dt><dd>${esc(p.acc)}</dd><dt>KYC状态</dt><dd>${kycPill(p.kyc)}</dd><dt>账户状态</dt><dd>${statusPill(p.status)}</dd><dt>注册时间</dt><dd class="num">${p.reg}</dd><dt>国籍</dt><dd>${p.nat}</dd></dl>
     ${evidence(a)}
     ${payBlock()}
     <p class="sec-title">调查说明（RCPD）</p><p class="qnote">${esc(a.note)}</p>
@@ -785,7 +785,7 @@ function pageGaq(){
     <button class="btn btn--primary" type="button" id="gSearch">搜索</button>
   </div>
   <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>告警ID</th><th>会员ID</th><th>账号</th><th>风险等级</th><th>告警类型</th><th>触发详情</th><th>KYC状态</th><th>触发时间</th><th>指派人员</th>${done?'<th>处理结果</th><th>处理时间</th>':''}<th>操作</th></tr></thead>
-  <tbody>${list.length?list.map((a,i)=>{const p=findP(a.pid), last=a.log[a.log.length-1];return `<tr><td class="num">${i+1}</td><td class="num">${a.aid}</td><td class="num">${p.id}</td><td>${esc(p.acc)} ${flagBadge(a.flag)}</td><td>${pillRisk(a.sev)}</td><td>${a.type}</td><td>${esc(a.detail)}${a.reReview?' <span class="pill pill--info">EDD 完成・重审</span>':''}</td><td>${kycPill(p.kyc)}</td><td class="num">${a.time}</td><td>${who(a.assignee)}</td>${done?`<td>${gaqStatePill(a)}</td><td class="num">${last?last.time:'—'}</td>`:''}<td><button class="btn btn--link" type="button" data-gaq="${a.aid}">查看</button></td></tr>`;}).join(''):`<tr><td colspan="${done?13:11}" class="empty">${GAQ_EMPTY[gaqTab]}</td></tr>`}</tbody></table></div>
+  <tbody>${list.length?list.map((a,i)=>{const p=findP(a.pid), last=a.log[a.log.length-1];return `<tr><td class="num">${i+1}</td><td class="num">${a.aid}</td><td class="num">${p.id}</td><td>${esc(p.acc)}</td><td>${pillRisk(a.sev)}</td><td>${a.type}</td><td>${esc(a.detail)}${a.reReview?' <span class="pill pill--info">EDD 完成・重审</span>':''}</td><td>${kycPill(p.kyc)}</td><td class="num">${a.time}</td><td>${who(a.assignee)}</td>${done?`<td>${gaqStatePill(a)}</td><td class="num">${last?last.time:'—'}</td>`:''}<td><button class="btn btn--link" type="button" data-gaq="${a.aid}">查看</button></td></tr>`;}).join(''):`<tr><td colspan="${done?13:11}" class="empty">${GAQ_EMPTY[gaqTab]}</td></tr>`}</tbody></table></div>
   <p class="note">显示 ${list.length} 条，共 ${base.length} 条</p>`;
 }
 const GAQ_ACT = {
@@ -803,7 +803,7 @@ function openGaq(aid){
   const ndrpHit = !!(a.ndrp && a.ndrp.result==='命中');
   const acts = Object.entries(GAQ_ACT).filter(([k])=>!(k==='clear'&&ndrpHit) && !(k==='monitor'&&a.gaq==='持续监控'));
   openModal(`${mHead('告警详情 · '+a.aid)}<div class="modal__body">
-    <p class="qid"><b>${p.id}</b> ${esc(p.acc)} ${flagBadge(a.flag)} ${pillRisk(a.sev)} ${gaqStatePill(a)}${a.reReview?'<span class="pill pill--info">EDD 完成・重审</span>':''}</p>
+    <p class="qid"><b>${p.id}</b> ${esc(p.acc)} ${pillRisk(a.sev)} ${gaqStatePill(a)}${a.reReview?'<span class="pill pill--info">EDD 完成・重审</span>':''}</p>
     ${actionable?claimBar(a,'assignee','告警'):''}
     <p class="sec-title">玩家资料</p><dl class="kv"><dt>会员ID</dt><dd class="num">${p.id}</dd><dt>账号</dt><dd>${esc(p.acc)}</dd><dt>KYC状态</dt><dd>${kycPill(p.kyc)}</dd><dt>账户状态</dt><dd>${statusPill(p.status)}</dd><dt>EDD 状态</dt><dd>${esc(p.edd)}</dd><dt>注册时间</dt><dd class="num">${p.reg}</dd><dt>告警类型</dt><dd>${a.type}</dd><dt>触发详情</dt><dd>${esc(a.detail)}</dd><dt>指派人员</dt><dd>${who(a.assignee)}</dd></dl>
     ${evidence(a)}
