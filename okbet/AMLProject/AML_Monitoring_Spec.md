@@ -1,4 +1,4 @@
-# AML Monitoring（反洗钱监控）需求规格 · Markdown 版
+# AML Monitoring（AML 反洗钱监控）需求规格 · Markdown 版
 
 > **文件资讯**
 > - 版本：v1（与 `AML_Monitoring_Spec.html` 内容同步，产出日 2026-12-04）
@@ -38,17 +38,17 @@
 ---
 
 ## 文件概要
-**AML Monitoring (反洗钱监控) · 反洗钱告警与风险监控**
+**AML Monitoring (AML 反洗钱监控) · 反洗钱告警与风险监控**
 
 依菲律宾反洗钱（AML）监管与 PAGCOR 稽核要求，在后台集中监控玩家风险与可疑行为：
 · 监控：玩家总览、风险等级与 EDD、账户限制、每日存提款、大额交易、KYC 资料缺漏
 · 告警：三项红旗规则（重复账户、NDRP／受限玩家、休眠账户重新激活并伴随大额存款）自动产生告警
-· 两级审核：RCPD 在 General Alert Queue (一般告警伫列) 初审，升级案件由 AMLA 在 Red Flag Alerts (红旗告警) 处理与申报 STR
+· 两级审核：RCPD 在 General Alert Queue (AML 一般告警伫列) 初审，升级案件由 AMLA 在 Red Flag Alerts (红旗告警) 处理与申报 STR
 · 稽核证据：每次 NDRP 筛查、每个处理动作都留下记录，保存 5 年
 
 - 版本 v1
 
-- 后台位置 用户管理 › AML Monitoring (反洗钱监控)／General Alert Queue (一般告警伫列)
+- 后台位置 用户管理 › AML Monitoring (AML 反洗钱监控)／General Alert Queue (AML 一般告警伫列)
 
 - 关联原型 后台
 
@@ -58,11 +58,11 @@
 
 ### 需求目的 【新增】
 
-1. **集中监控：** 玩家总览、风险等级与 EDD 状态、账户限制状态、每日存提款、大额交易、KYC 资料缺漏集中在「用户管理 › AML Monitoring (反洗钱监控)」查询。
+1. **集中监控：** 玩家总览、风险等级与 EDD 状态、账户限制状态、每日存提款、大额交易、KYC 资料缺漏集中在「用户管理 › AML Monitoring (AML 反洗钱监控)」查询。
 
 2. **自动告警：** 依 Red Flag Triggers (红旗警报触发条件) 三项规则自动产生告警，不需人工筛查；顶部讯息列提示待审核笔数。
 
-3. **两级审核：** 所有告警先由 RCPD 在 General Alert Queue (一般告警伫列) 认领、初审（排除／持续监控／待 EDD／升级）；升级的案件由 AMLA 在 Red Flag Alerts (红旗告警) 处理（确认并停权／降级为排除／申报 STR）。
+3. **两级审核：** 所有告警先由 RCPD 在 General Alert Queue (AML 一般告警伫列) 认领、初审（排除／持续监控／待 EDD／升级）；升级的案件由 AMLA 在 Red Flag Alerts (红旗告警) 处理（确认并停权／降级为排除／申报 STR）。
 
 4. **稽核留痕：** 每次 NDRP 筛查、每个认领与处理动作皆记录处理人、动作、时间与说明，保存 5 年，作为 PAGCOR 稽核证据。
 
@@ -70,7 +70,7 @@
 
 | 项目 | 说明 |
 |---|---|
-| RCPD | 一线调查人员，于 **General Alert Queue (一般告警伫列)** 认领、初审告警。 |
+| RCPD | 一线调查人员，于 **General Alert Queue (AML 一般告警伫列)** 认领、初审告警。 |
 | AMLA | 高级合规人员，于 **Red Flag Alerts (红旗告警) › AMLA 队列**处理 RCPD 升级的案件。 |
 | CSD | 客服；需要玩家补件时由 CSD 人工联络玩家，系统不通知玩家。 |
 | 告警 | 三项红旗规则命中时系统产生的一笔记录，ID 格式 `AL＋YYYYMMDD＋3 码流水号`（例 `AL20261127003`）。显示于两个队列列表的「告警ID」栏、告警／案件详情标题、搜索关键字。 |
@@ -88,11 +88,11 @@
 
 | 位置 | 类别 | 内容 | 对应 |
 |---|---|---|---|
-| 用户管理 › AML Monitoring (反洗钱监控) | 【新增】 | 二级标签数据变更记录之后新增，下含 9 页 | B1 |
-| 用户管理 › General Alert Queue (一般告警伫列) | 【新增】 | 与 AML Monitoring (反洗钱监控) **同一层**，用户管理最后一项 | B1、B7 |
+| 用户管理 › AML Monitoring (AML 反洗钱监控) | 【新增】 | 二级标签数据变更记录之后新增，下含 9 页 | B1 |
+| 用户管理 › General Alert Queue (AML 一般告警伫列) | 【新增】 | 与 AML Monitoring (AML 反洗钱监控) **同一层**，用户管理最后一项 | B1、B7 |
 | 后台顶部讯息列 | 【异动】 | 新增「AML告警：N」 | B1 |
-| 系统管理 › 权限管理 | 【异动】 | 权限树新增「AML Monitoring (反洗钱监控)」「General Alert Queue (一般告警伫列)」节点 | B2 |
-| AML Monitoring (反洗钱监控) 9 页 | 【新增】 | Total Number of Players (玩家总览)、Risk Profiling (风险分级)、Account Status (账户状态)、Daily Transaction Monitoring (每日交易监控)、Red Flag Alerts (红旗告警)、Large Amount Report (大额交易报告)、Periodic Updating of Users (定期资料更新)、NDRP Screening Log (NDRP 筛查记录)、AML配置 | B3～B6、B9～B14 |
+| 系统管理 › 权限管理 | 【异动】 | 权限树新增「AML Monitoring (AML 反洗钱监控)」「General Alert Queue (AML 一般告警伫列)」节点 | B2 |
+| AML Monitoring (AML 反洗钱监控) 9 页 | 【新增】 | Total Number of Players (玩家总览)、Risk Profiling (风险分级)、Account Status (账户状态)、Daily Transaction Monitoring (每日交易监控)、Red Flag Alerts (红旗告警)、Large Amount Report (大额交易报告)、Periodic Updating of Users (定期资料更新)、NDRP Screening Log (NDRP 筛查记录)、AML配置 | B3～B6、B9～B14 |
 | 前台（玩家端） | 【不异动】 | 无前台异动 | 前台规则 |
 
 ### 显示与操作通用规则（适用 B3～B14）
@@ -109,7 +109,7 @@
 | 导出 | 导出目前条件下全部结果（非只当页），栏位同列表；「导出所选」只导出勾选列；格式沿用既有导出。 |
 | 勾选与批量 | 勾选任一列后出现批量列「已选 N 笔」＋按钮；「清除」取消全部勾选并隐藏批量列；换页或重新搜索清空勾选。 |
 | 状态颜色 【异动】 | · 账户状态：正常＝绿；待审核＝橘；冻结、ndrp冻结、停用、注销、禁止投注、临时冻结＝红<br>· KYC：完全验证、已认证＝绿；待审核、待复审、补充信息、待补充信息、验证失败＝橘；未认证＝红<br>· 风险等级：低＝绿、中＝橘、高＝红、未计算＝灰<br>（依测试站） |
-| 权限 | · 无某页「查看」：选单不显示该页，输入网址提示无权限（沿用既有）<br>· 无任何 AML 权限：不显示 AML Monitoring (反洗钱监控)、General Alert Queue (一般告警伫列) 与顶部「AML告警」<br>· 无操作权限：按钮不可用（原型以置灰示意） |
+| 权限 | · 无某页「查看」：选单不显示该页，输入网址提示无权限（沿用既有）<br>· 无任何 AML 权限：不显示 AML Monitoring (AML 反洗钱监控)、General Alert Queue (AML 一般告警伫列) 与顶部「AML告警」<br>· 无操作权限：按钮不可用（原型以置灰示意） |
 | 操作提示 | 成功提示沿用既有顶部 toast（约 3 秒消失）；送出失败（网络、服务异常）toast `操作失败，请稍后再试`，弹窗不关、已填内容保留、资料不变。 |
 
 ### 会员标签显示规则 【新增】
@@ -130,7 +130,7 @@
 |---|---|---|
 | NDRP 命中（名单或 API） | 改为 **ndrp冻结**（系统） | 是，操作人「系统」 |
 | 重复账户、休眠告警 | 不变 | 否 |
-| General Alert Queue (一般告警伫列)：排除／持续监控／待 EDD／升级 | **不变**（不自动冻结、不自动恢复） | 否 |
+| General Alert Queue (AML 一般告警伫列)：排除／持续监控／待 EDD／升级 | **不变**（不自动冻结、不自动恢复） | 否 |
 | Risk Profiling (风险分级)：更新 EDD 状态（含自动待 EDD、EDD 完成） | **不变** | 否 |
 | AMLA：确认并停权 | 冻结＋踢下线（提款等限制沿用既有冻结规则） | 是 |
 | AMLA：降级为排除 | 正常 | 是 |
@@ -185,20 +185,20 @@
 
 | 项目 | 说明 |
 |---|---|
-| ① AML Monitoring (反洗钱监控) | 「用户管理」中二级标签数据变更记录之后新增，可展开／收合，预设展开。子页依序：Total Number of Players (玩家总览)、Risk Profiling (风险分级)、Account Status (账户状态)、Daily Transaction Monitoring (每日交易监控)、Red Flag Alerts (红旗告警)、Large Amount Report (大额交易报告)、Periodic Updating of Users (定期资料更新)、NDRP Screening Log (NDRP 筛查记录)、AML配置。 |
-| ② General Alert Queue (一般告警伫列) | 与 AML Monitoring (反洗钱监控) **同一层**，排在 AML Monitoring (反洗钱监控) 之后（用户管理最后一项）。 |
-| 选单名称 | 随后台语系显示，**中文语系只显示中文、英文语系只显示英文**（选单、面包屑、页面标题、权限树一致）：<br>反洗钱监控／AML Monitoring｜玩家总览／Total Number of Players｜风险分级／Risk Profiling｜账户状态／Account Status｜每日交易监控／Daily Transaction Monitoring｜红旗告警／Red Flag Alerts｜大额交易报告／Large Amount Report｜定期资料更新／Periodic Updating of Users｜NDRP 筛查记录／NDRP Screening Log｜AML配置／AML Config｜一般告警伫列／General Alert Queue。名称过长依栏宽换行。 |
+| ① AML Monitoring (AML 反洗钱监控) | 「用户管理」中二级标签数据变更记录之后新增，可展开／收合，预设展开。子页依序：Total Number of Players (玩家总览)、Risk Profiling (风险分级)、Account Status (账户状态)、Daily Transaction Monitoring (每日交易监控)、Red Flag Alerts (红旗告警)、Large Amount Report (大额交易报告)、Periodic Updating of Users (定期资料更新)、NDRP Screening Log (NDRP 筛查记录)、AML配置。 |
+| ② General Alert Queue (AML 一般告警伫列) | 与 AML Monitoring (AML 反洗钱监控) **同一层**，排在 AML Monitoring (AML 反洗钱监控) 之后（用户管理最后一项）。 |
+| 选单名称 | 随后台语系显示，**中文语系只显示中文、英文语系只显示英文**（选单、面包屑、页面标题、权限树一致）：<br>AML 反洗钱监控／AML Monitoring｜玩家总览／Total Number of Players｜风险分级／Risk Profiling｜账户状态／Account Status｜每日交易监控／Daily Transaction Monitoring｜红旗告警／Red Flag Alerts｜大额交易报告／Large Amount Report｜定期资料更新／Periodic Updating of Users｜NDRP 筛查记录／NDRP Screening Log｜AML配置／AML Config｜AML 一般告警伫列／General Alert Queue。名称过长依栏宽换行。 |
 | ③ 权限管理 | 页面不变，权限树异动（B2）。 |
-| 显示 | 依账号权限显示；点击后为选中状态。面包屑：子页 `用户管理 › 反洗钱监控 › 页面名称`；一般告警伫列 `用户管理 › 一般告警伫列`（英文语系为对应英文）。截图中「新增」「异动」为规格标示，上线不显示。 |
+| 显示 | 依账号权限显示；点击后为选中状态。面包屑：子页 `用户管理 › AML 反洗钱监控 › 页面名称`；AML 一般告警伫列 `用户管理 › AML 一般告警伫列`（英文语系为对应英文）。截图中「新增」「异动」为规格标示，上线不显示。 |
 
 #### 顶部讯息列「AML告警」 【异动】
 
 | 项目 | 说明 |
 |---|---|
 | 位置 | 「风控审核」之后新增 `AML告警：N`，样式同既有项目（数字蓝字）。 |
-| N | General Alert Queue (一般告警伫列)「待审核」页签笔数（含未认领、已认领、EDD 完成退回重审），不含待 EDD、持续监控、已处理；0 显示「0」；随既有讯息列机制更新。 |
-| 点击 | 进入 General Alert Queue (一般告警伫列)「待审核」页签，筛选为预设值。 |
-| 显示条件 | 有 General Alert Queue (一般告警伫列)「查看告警」权限才显示，无权限不占位；提示音沿用既有设定。 |
+| N | General Alert Queue (AML 一般告警伫列)「待审核」页签笔数（含未认领、已认领、EDD 完成退回重审），不含待 EDD、持续监控、已处理；0 显示「0」；随既有讯息列机制更新。 |
+| 点击 | 进入 General Alert Queue (AML 一般告警伫列)「待审核」页签，筛选为预设值。 |
+| 显示条件 | 有 General Alert Queue (AML 一般告警伫列)「查看告警」权限才显示，无权限不占位；提示音沿用既有设定。 |
 
 ### B2 系统管理 › 权限管理 · 权限树 【异动】
 
@@ -208,35 +208,35 @@
 
 | 节点 | 权限项目 | 控制内容 |
 |---|---|---|
-| AML Monitoring (反洗钱监控) › Total Number of Players (玩家总览) | 搜索条件 | 使用筛选条件 |
-| AML Monitoring (反洗钱监控) › Total Number of Players (玩家总览) | 查看列表 | 进入页面（无此项选单不显示） |
-| AML Monitoring (反洗钱监控) › Total Number of Players (玩家总览) | 导出 | 「导出」「导出所选」 |
-| AML Monitoring (反洗钱监控) › Total Number of Players (玩家总览) | 批量加标签 | 「加标签」 |
-| AML Monitoring (反洗钱监控) › Total Number of Players (玩家总览) | 批量冻结 | 「冻结」 |
-| AML Monitoring (反洗钱监控) › Risk Profiling (风险分级) | 查看列表、风险详情 | 进入页面、「风险详情」 |
-| AML Monitoring (反洗钱监控) › Risk Profiling (风险分级) | 更新 EDD 状态 | 「更新 EDD 状态」 |
-| AML Monitoring (反洗钱监控) › Risk Profiling (风险分级) | 批量加标签 | 「加标签」 |
-| AML Monitoring (反洗钱监控) › Risk Profiling (风险分级) | 导出 | 「导出」「导出所选」 |
-| AML Monitoring (反洗钱监控) › Account Status (账户状态) | 查看列表 | 进入页面 |
-| AML Monitoring (反洗钱监控) › Account Status (账户状态) | 恢复正常、冻结 | 「修改状态」「恢复正常」「冻结」 |
-| AML Monitoring (反洗钱监控) › Account Status (账户状态) | 导出 | 「导出」「导出所选」 |
-| AML Monitoring (反洗钱监控) › Daily Transaction Monitoring (每日交易监控) | 查看列表 | 进入页面 |
-| AML Monitoring (反洗钱监控) › Daily Transaction Monitoring (每日交易监控) | 导出 | 「导出」 |
-| AML Monitoring (反洗钱监控) › Red Flag Alerts (红旗告警) | 查看（告警类型、统计、AMLA 队列） | 进入页面、案件详情 |
-| AML Monitoring (反洗钱监控) › Red Flag Alerts (红旗告警) | AMLA 案件处理（认领、确认并停权、降级为排除、申报 STR） | 案件认领与处理按钮 |
-| AML Monitoring (反洗钱监控) › Red Flag Alerts (红旗告警) | 改派案件（主管） | 案件「改派」 |
-| AML Monitoring (反洗钱监控) › Large Amount Report (大额交易报告) | 查看 | 进入页面 |
-| AML Monitoring (反洗钱监控) › Large Amount Report (大额交易报告) | 导出 | 「导出」 |
-| AML Monitoring (反洗钱监控) › Periodic Updating of Users (定期资料更新) | 查看列表 | 进入页面 |
-| AML Monitoring (反洗钱监控) › Periodic Updating of Users (定期资料更新) | 发送提醒 | 「发送提醒」（单笔、批量） |
-| AML Monitoring (反洗钱监控) › Periodic Updating of Users (定期资料更新) | 导出 | 「导出」「导出所选」 |
-| AML Monitoring (反洗钱监控) › NDRP Screening Log (NDRP 筛查记录) | 查看筛查记录、统计报表 | 进入页面、两个页签 |
-| AML Monitoring (反洗钱监控) › NDRP Screening Log (NDRP 筛查记录) | 导出 | 「导出」 |
-| AML Monitoring (反洗钱监控) › AML配置 | 查看 | 进入页面（只读，上方提示无修改权限） |
-| AML Monitoring (反洗钱监控) › AML配置 | 修改 | 改字段、「保存」、开关 |
-| General Alert Queue (一般告警伫列)（用户管理层） | 查看告警 | 进入页面、告警详情；顶部「AML告警」 |
-| General Alert Queue (一般告警伫列)（用户管理层） | 审核告警（认领、排除、持续监控、待 EDD、升级至 AMLA） | 认领、调查说明、处理按钮 |
-| General Alert Queue (一般告警伫列)（用户管理层） | 改派告警（主管） | 告警「改派」 |
+| AML Monitoring (AML 反洗钱监控) › Total Number of Players (玩家总览) | 搜索条件 | 使用筛选条件 |
+| AML Monitoring (AML 反洗钱监控) › Total Number of Players (玩家总览) | 查看列表 | 进入页面（无此项选单不显示） |
+| AML Monitoring (AML 反洗钱监控) › Total Number of Players (玩家总览) | 导出 | 「导出」「导出所选」 |
+| AML Monitoring (AML 反洗钱监控) › Total Number of Players (玩家总览) | 批量加标签 | 「加标签」 |
+| AML Monitoring (AML 反洗钱监控) › Total Number of Players (玩家总览) | 批量冻结 | 「冻结」 |
+| AML Monitoring (AML 反洗钱监控) › Risk Profiling (风险分级) | 查看列表、风险详情 | 进入页面、「风险详情」 |
+| AML Monitoring (AML 反洗钱监控) › Risk Profiling (风险分级) | 更新 EDD 状态 | 「更新 EDD 状态」 |
+| AML Monitoring (AML 反洗钱监控) › Risk Profiling (风险分级) | 批量加标签 | 「加标签」 |
+| AML Monitoring (AML 反洗钱监控) › Risk Profiling (风险分级) | 导出 | 「导出」「导出所选」 |
+| AML Monitoring (AML 反洗钱监控) › Account Status (账户状态) | 查看列表 | 进入页面 |
+| AML Monitoring (AML 反洗钱监控) › Account Status (账户状态) | 恢复正常、冻结 | 「修改状态」「恢复正常」「冻结」 |
+| AML Monitoring (AML 反洗钱监控) › Account Status (账户状态) | 导出 | 「导出」「导出所选」 |
+| AML Monitoring (AML 反洗钱监控) › Daily Transaction Monitoring (每日交易监控) | 查看列表 | 进入页面 |
+| AML Monitoring (AML 反洗钱监控) › Daily Transaction Monitoring (每日交易监控) | 导出 | 「导出」 |
+| AML Monitoring (AML 反洗钱监控) › Red Flag Alerts (红旗告警) | 查看（告警类型、统计、AMLA 队列） | 进入页面、案件详情 |
+| AML Monitoring (AML 反洗钱监控) › Red Flag Alerts (红旗告警) | AMLA 案件处理（认领、确认并停权、降级为排除、申报 STR） | 案件认领与处理按钮 |
+| AML Monitoring (AML 反洗钱监控) › Red Flag Alerts (红旗告警) | 改派案件（主管） | 案件「改派」 |
+| AML Monitoring (AML 反洗钱监控) › Large Amount Report (大额交易报告) | 查看 | 进入页面 |
+| AML Monitoring (AML 反洗钱监控) › Large Amount Report (大额交易报告) | 导出 | 「导出」 |
+| AML Monitoring (AML 反洗钱监控) › Periodic Updating of Users (定期资料更新) | 查看列表 | 进入页面 |
+| AML Monitoring (AML 反洗钱监控) › Periodic Updating of Users (定期资料更新) | 发送提醒 | 「发送提醒」（单笔、批量） |
+| AML Monitoring (AML 反洗钱监控) › Periodic Updating of Users (定期资料更新) | 导出 | 「导出」「导出所选」 |
+| AML Monitoring (AML 反洗钱监控) › NDRP Screening Log (NDRP 筛查记录) | 查看筛查记录、统计报表 | 进入页面、两个页签 |
+| AML Monitoring (AML 反洗钱监控) › NDRP Screening Log (NDRP 筛查记录) | 导出 | 「导出」 |
+| AML Monitoring (AML 反洗钱监控) › AML配置 | 查看 | 进入页面（只读，上方提示无修改权限） |
+| AML Monitoring (AML 反洗钱监控) › AML配置 | 修改 | 改字段、「保存」、开关 |
+| General Alert Queue (AML 一般告警伫列)（用户管理层） | 查看告警 | 进入页面、告警详情；顶部「AML告警」 |
+| General Alert Queue (AML 一般告警伫列)（用户管理层） | 审核告警（认领、排除、持续监控、待 EDD、升级至 AMLA） | 认领、调查说明、处理按钮 |
+| General Alert Queue (AML 一般告警伫列)（用户管理层） | 改派告警（主管） | 告警「改派」 |
 
 ### B3 Total Number of Players (玩家总览) 【新增】
 
@@ -278,7 +278,7 @@
 |---|---|
 | 更新 EDD 状态 | · 标题 `更新 EDD 状态（已选 N 位）`；下拉必选：请选择（预设）、不适用、待 EDD、EDD 完成<br>· 未选点「确定」：红字 `请选择 EDD 状态`<br>· 成功：toast `已将 N 位玩家的 EDD 状态改为「X」` |
 | 账户状态 | **不论改成哪个值，都不自动冻结或恢复账户**；需要时由人员到 Account Status (账户状态) 修改（B5）。 |
-| 连动告警 | 改为「EDD 完成」：该玩家在 General Alert Queue (一般告警伫列)「待 EDD」的告警全部退回「待审核」，标示 `EDD 完成・重审`，处理记录写入「EDD 完成，退回重新审核」（处理人＝系统）。改为其他值不影响告警。 |
+| 连动告警 | 改为「EDD 完成」：该玩家在 General Alert Queue (AML 一般告警伫列)「待 EDD」的告警全部退回「待审核」，标示 `EDD 完成・重审`，处理记录写入「EDD 完成，退回重新审核」（处理人＝系统）。改为其他值不影响告警。 |
 | 风险详情 | · 标题 `风险详情 · {会员名}`；整体风险等级（四项中最高者）、最后评估<br>· 因子表：收入区间、出生日期（年龄）、本地观察名单／NDRP、国籍；玩家资料无值显示「（无资料）」且该因子为高<br>· 未完成 KYC：只显示 `此玩家尚未完成 KYC，不计算风险等级。` |
 
 ### B5 Account Status (账户状态) 【新增】
@@ -313,7 +313,7 @@
 | ② 图表 | 本次查询：金额（存款 vs 提款）、笔数（存款 vs 提款）、存款金额前 3 名＋其他。 |
 | ③ 列表 | 每人每日一列：日期｜账号｜会员ID｜存款笔数｜存款金额｜提款笔数｜提款金额（会员ID 外皆可排序）。只计充值记录「充值成功」、提款记录「出款成功」；菲律宾时间分日，提款以出款成功时间归日；金额 `₱0,000.00`；当日无存提款不列出；交易类型选存款只列当日有存款者，提款同理。预设：日期新到旧，同日存款金额大到小。 |
 
-### B7 General Alert Queue (一般告警伫列) · 列表（一线调查 RCPD） 【新增】
+### B7 General Alert Queue (AML 一般告警伫列) · 列表（一线调查 RCPD） 【新增】
 
 > 📷 截图：后台截图 · 待审核页签；后台截图 · 已处理页签（图片见 HTML 规格 / 原型）
 
@@ -325,7 +325,7 @@
 | ③ 筛选 | 关键字（会员ID／账号／告警ID；会员ID、告警ID 完全比对，账号模糊）｜风险等级（全部、高、中、低）｜告警类型（全部＋3 种）｜搜索。只在目前页签内筛选。 |
 | ④ 列表 | #｜**告警ID**｜会员ID｜账号｜风险等级｜告警类型｜触发详情（EDD 完成退回者加蓝色 `EDD 完成・重审`；依栏宽换行不截断）｜KYC状态｜触发时间｜指派人员（未认领「—」）｜操作 `查看`。<br>「已处理」另加：处理结果（已排除＝灰、已升级至 AMLA＝红）、处理时间（最后动作时间）。<br>排序：触发时间新到旧；下方 `显示 N 条，共 N 条`；无资料 `暂无数据`。 |
 
-### B8 General Alert Queue (一般告警伫列) · 告警详情（认领 · 改派 · 处理） 【新增】
+### B8 General Alert Queue (AML 一般告警伫列) · 告警详情（认领 · 改派 · 处理） 【新增】
 
 > 📷 截图：后台截图 · 未认领；后台截图 · 改派弹窗（图片见 HTML 规格 / 原型）
 
@@ -393,7 +393,7 @@
 
 > 📷 截图：后台截图 · Red Flag Alerts (红旗告警)（图片见 HTML 规格 / 原型）
 
-> 📌 只接收 RCPD 在 General Alert Queue (一般告警伫列) **升级至 AMLA** 的告警（案件），由 AMLA 评估与处理；未升级的告警不出现在本页。
+> 📌 只接收 RCPD 在 General Alert Queue (AML 一般告警伫列) **升级至 AMLA** 的告警（案件），由 AMLA 评估与处理；未升级的告警不出现在本页。
 
 | 项目 | 说明 |
 |---|---|
@@ -416,7 +416,7 @@
 | 玩家资料 | 会员ID、账号、KYC状态、账户状态、注册时间、国籍。 |
 | 证据／存款方式／存款速度 | 同 B8。 |
 | 调查说明（RCPD） | RCPD 升级时填写的说明（只读）。 |
-| 处理记录 | 延续 General Alert Queue (一般告警伫列) 的记录，加上 AMLA 动作。 |
+| 处理记录 | 延续 General Alert Queue (AML 一般告警伫列) 的记录，加上 AMLA 动作。 |
 
 > 📷 截图：后台截图 · 由你处理中；后台截图 · 确认并停权；后台截图 · 申报 STR（图片见 HTML 规格 / 原型）
 
@@ -512,7 +512,7 @@
 
 ### 告警生命周期（对应 B7／B8／B9／B10）
 
-流程：〔规则命中 产生告警〕 —进入→ 〔General Alert Queue (一般告警伫列) 待审核・未认领〕 —RCPD 认领→ 〔RCPD 初审 调查说明 ≥ 20 字〕 —升级→ 〔AMLA 队列 待审核 → 调查中〕 —决定→ 〔已结案／STR／PSTR〕
+流程：〔规则命中 产生告警〕 —进入→ 〔General Alert Queue (AML 一般告警伫列) 待审核・未认领〕 —RCPD 认领→ 〔RCPD 初审 调查说明 ≥ 20 字〕 —升级→ 〔AMLA 队列 待审核 → 调查中〕 —决定→ 〔已结案／STR／PSTR〕
 
 规则命中 → 告警ID、风险等级、证据快照；顶部「AML告警」＋1
 
@@ -526,13 +526,13 @@
 
 ↓ 升级至 AMLA
 
-General Alert Queue (一般告警伫列)「已处理（已升级）」＋ Red Flag Alerts (红旗告警)「待审核」→ AMLA 认领 → 调查中
+General Alert Queue (AML 一般告警伫列)「已处理（已升级）」＋ Red Flag Alerts (红旗告警)「待审核」→ AMLA 认领 → 调查中
 
 ↓
 
 **申报 STR**（填 STR 编号）→ STR／PSTR（可再停权或降级）<br>**确认并停权** → 冻结＋踢下线（限制沿用既有冻结）→ 已结案<br>**降级为排除** → 恢复正常 → 已结案
 
-> 🔗 **告警合并：** 同一玩家、同一告警类型再次触发，且原告警尚未结束（一般告警伫列为待审核／待 EDD／持续监控，或已升级且 AMLA 案件未结案）时，**不产生新告警**，合并至原告警：原告警ID、触发时间、状态、指派人员不变；处理记录新增一笔「再次触发」（处理人＝系统，说明＝本次触发详情）。原告警已结束（已排除，或 AMLA 案件已结案）后再触发，产生新告警。
+> 🔗 **告警合并：** 同一玩家、同一告警类型再次触发，且原告警尚未结束（AML 一般告警伫列为待审核／待 EDD／持续监控，或已升级且 AMLA 案件未结案）时，**不产生新告警**，合并至原告警：原告警ID、触发时间、状态、指派人员不变；处理记录新增一笔「再次触发」（处理人＝系统，说明＝本次触发详情）。原告警已结束（已排除，或 AMLA 案件已结案）后再触发，产生新告警。
 
 ### 重复账户侦测（对应 B14 ②）
 
@@ -591,7 +591,7 @@ General Alert Queue (一般告警伫列)「已处理（已升级）」＋ Red Fl
 
 ## 情境穷举
 
-### 处理按钮显示（General Alert Queue (一般告警伫列) · B8）
+### 处理按钮显示（General Alert Queue (AML 一般告警伫列) · B8）
 
 | 告警状态 | NDRP 命中 | 指派人员＝自己且有审核权限 | 显示 |
 |---|---|---|---|
@@ -620,7 +620,7 @@ General Alert Queue (一般告警伫列)「已处理（已升级）」＋ Red Fl
 | 主管（全部权限） | 全部显示 | 认领、处理、改派 | 可用 |
 | 一般人员（无改派） | 全部显示 | 认领、处理自己的；他人处理中只能看 | 可用 |
 | 只有查询 | 显示有查看权限的页面 | 只能查看，不显示认领列与按钮 | 按钮不可用；AML配置只读 |
-| 无 AML 权限 | 不显示 AML Monitoring (反洗钱监控)、General Alert Queue (一般告警伫列)、AML告警 | — | 输入网址提示无权限 |
+| 无 AML 权限 | 不显示 AML Monitoring (AML 反洗钱监控)、General Alert Queue (AML 一般告警伫列)、AML告警 | — | 输入网址提示无权限 |
 
 ### NDRP 筛查情境
 
@@ -666,7 +666,7 @@ General Alert Queue (一般告警伫列)「已处理（已升级）」＋ Red Fl
 | 同一玩家有多笔「待 EDD」告警，Risk Profiling (风险分级) 改 EDD 完成 | 全部退回待审核（EDD 完成・重审），指派人员不变 |
 | 改 EDD 完成时玩家没有待 EDD 告警 | 只改 EDD 状态，告警不受影响 |
 | RCPD 处理中被主管改派给他人 | 原处理人重新开启详情后为「由 {新处理人} 处理中」，不可处理 |
-| 告警升级后 | General Alert Queue (一般告警伫列) 只能查看（已处理）；后续处理在 Red Flag Alerts (红旗告警) |
+| 告警升级后 | General Alert Queue (AML 一般告警伫列) 只能查看（已处理）；后续处理在 Red Flag Alerts (红旗告警) |
 | 确认并停权时账户已是冻结 | 账户不变、不重复写变更记录；案件照常结案 |
 | 降级为排除时账户已是正常 | 账户不变；案件照常结案 |
 | NDRP 告警排除不了，但确认非本人 | 选持续监控、待 EDD 或升级；账户需人工到 Account Status (账户状态) 恢复 |
@@ -705,7 +705,7 @@ General Alert Queue (一般告警伫列)「已处理（已升级）」＋ Red Fl
 | 勾选任一列后出现的批量列 | 状态文字 | `已选 {N} 笔` | `{N} selected` |
 | 栏位无值 | 状态文字 | `—` | `—` |
 | 无某页「查看」权限，直接输入网址 | 状态文字 | 沿用既有无权限提示 | 沿用既有 |
-| 无任何 AML 权限进入 AML 页面 | 状态文字 | `您没有「反洗钱监控」权限，无法查看此页。` | `You do not have AML Monitoring permission to view this page.` |
+| 无任何 AML 权限进入 AML 页面 | 状态文字 | `您没有「AML 反洗钱监控」权限，无法查看此页。` | `You do not have AML Monitoring permission to view this page.` |
 | 「导出」「导出所选」 | toast 信息 | `已导出所选 {N} 笔`（导出所选）；导出全部沿用既有导出行为 | `Exported {N} selected row(s)` |
 
 ### A2 顶部讯息列（B1）
@@ -713,7 +713,7 @@ General Alert Queue (一般告警伫列)「已处理（已升级）」＋ Red Fl
 | 情境 | 类型 | 中文 | English |
 |---|---|---|---|
 | 讯息列项目 | 状态文字 | `AML告警：{N}` | `AML alerts: {N}` |
-| 滑鼠移到数字 | 提示（title） | `待审核告警，点击前往一般告警伫列` | `Alerts pending review; click to open General Alert Queue` |
+| 滑鼠移到数字 | 提示（title） | `待审核告警，点击前往 AML 一般告警伫列` | `Alerts pending review; click to open General Alert Queue` |
 
 ### A3 Total Number of Players (玩家总览)（B3）
 
@@ -753,7 +753,7 @@ General Alert Queue (一般告警伫列)「已处理（已升级）」＋ Red Fl
 | 批量冻结（弹窗、成功提示） | 同 A3 冻结 | 同 A3 | 同 A3 |
 | 备注输入框（选填，最多 200 字） | 输入提示 | `选填，写入会员状态变更记录` | `Optional; written to the Member Status Change Log` |
 
-### A6 General Alert Queue (一般告警伫列)（B7、B8）
+### A6 General Alert Queue (AML 一般告警伫列)（B7、B8）
 
 | 情境 | 类型 | 中文 | English |
 |---|---|---|---|
@@ -884,7 +884,7 @@ General Alert Queue (一般告警伫列)「已处理（已升级）」＋ Red Fl
 | NDRP／受限玩家侦测 | NDRP / Restricted Player Detection | 高 | 是，改为 ndrp冻结 |
 | 休眠账户重新激活并伴随大额存款 | Dormant Account Reactivation with a Significant Deposit | 中 | 否 |
 
-### B-5 一般告警伫列状态（页签）
+### B-5 AML 一般告警伫列状态（页签）
 
 | 状态 | English | 所在页签 | 可处理 |
 |---|---|---|---|
@@ -1012,8 +1012,8 @@ General Alert Queue (一般告警伫列)「已处理（已升级）」＋ Red Fl
 | 选单、权限树上的「新增」「异动」标签 | 规格标示 | 不显示 |
 | 搜索、导出、刷新 | toast `已依条件查询`／`已导出`／`数据已刷新` | 实际查询、下载、刷新，沿用既有行为 |
 | 资金明细、投注记录、第三方对局查询、查看会员 | toast `前往「{页面}」，查询条件：账号＝{账号}（原型示意）` | 开启目标页签并带入账号查询 |
-| 原型范围外的选单、讯息列数字 | toast `原型仅示意反洗钱监控与权限管理` | 沿用既有 |
-| 权限管理列表「反洗钱监控权限（原型示意栏）」 | 显示已勾选项目数 | 不新增此栏 |
+| 原型范围外的选单、讯息列数字 | toast `原型仅示意 AML 反洗钱监控与权限管理` | 沿用既有 |
+| 权限管理列表「AML 反洗钱监控权限（原型示意栏）」 | 显示已勾选项目数 | 不新增此栏 |
 | 统计数字、图表数字、近 7 日存款、存款方式资料 | 固定示意值 | 依资料来源计算 |
 
 ---
