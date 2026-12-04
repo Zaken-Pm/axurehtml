@@ -703,22 +703,22 @@ let ops=[];
  ops=ev.sort((x,y)=>y.time.localeCompare(x.time));}
 function oplog(action,target,detail){if(!['锁定','解锁','通过','拒绝'].includes(action))return;   /* 审核统计操作日志只记这四种 */
   ops.unshift({time:now(),op:ME,action,target,detail});}
-/* 权限树：会员节点下最后新增 NDRP审核（查看、操作） */
+/* 权限树：依测试站，用户管理下「会员资料修改审核」之后新增 NDRP审核（13 项子权限） */
 const MEMBER_PERMS=['会员搜索条件','查看会员列表','新增会员','修改会员','删除会员','返点设定','资金明细','注单明细','提款信息','修改余额','交易设定','变更代理','批量更新用户余额','资金明细(新)','导出用户数据','批量更新用户联系方式','导出不隐藏用户数据','第三方游戏','实名认证','实名审核','导出用户电话','换绑邮箱','解绑邮箱','导出用户邮箱','清除稽核记录','解锁金额','发送OTP','发送短信','积分调整','批量临时冻结未KYC会员','批量恢复临时冻结会员','重算任务','批量修改积分','查看会员详情','查看会员解密详情','用户三方RTP配置','实名认证审核(旧接口)','批量设置默认线路'];
 const TREE={id:'top',n:'顶层菜单',c:[
   {id:'u',n:'用户管理',c:[
     {id:'u1',n:'总代理'},{id:'u2',n:'代理'},
-    {id:'um',n:'会员',c:[...MEMBER_PERMS.map((n,i)=>({id:'um'+i,n})),{id:'ndrp',n:'NDRP审核',c:[{id:'ndrp-view',n:'查看'},{id:'ndrp-op',n:'操作'}]}]},
-    {id:'u3',n:'在线用户'},{id:'u4',n:'子账号'},{id:'u5',n:'会员等级管理'},{id:'u6',n:'成长值配置'},{id:'u7',n:'投注站'},{id:'u8',n:'下级代理'},
+    {id:'um',n:'会员',c:MEMBER_PERMS.map((n,i)=>({id:'um'+i,n}))},
+    {id:'u3',n:'在线用户',c:[{id:'u3a',n:'查看'},{id:'u3b',n:'踢下线'}]},{id:'u4',n:'子账号'},{id:'u5',n:'会员等级管理'},{id:'u6',n:'成长值配置'},{id:'u7',n:'投注站'},{id:'u8',n:'下级代理'},
     {id:'uk',n:'KYC审核',c:[{id:'uk1',n:'查询'},{id:'uk2',n:'锁定'},{id:'uk3',n:'解锁'},{id:'uk4',n:'KYC审核记录'}]},
-    {id:'u9',n:'会员资料修改审核'},{id:'u10',n:'VIP特权'},{id:'u11',n:'用户一级标签变更记录'},{id:'u12',n:'用户二级标签变更记录'},{id:'u13',n:'会员状态变更记录'}]},
+    {id:'u9',n:'会员资料修改审核'},{id:'ndrp',n:'NDRP审核',c:['待审核笔数','待审核列表','锁定','解锁','审核通过','审核拒绝','审核历史列表','导出历史','统计','NDRP审核类别管理-查看','NDRP审核类别管理-新增','NDRP审核类别管理-修改','NDRP审核类别管理-启用/停用'].map((n,i)=>({id:'ndrp'+(i+1),n}))},{id:'u10',n:'VIP特权'},{id:'u11',n:'用户一级标签变更记录'},{id:'u12',n:'用户二级标签变更记录'},{id:'u13',n:'会员状态变更记录'}]},
   {id:'t1',n:'查看会员在线统计'},{id:'t2',n:'登录飞单后台'},{id:'t3',n:'查看充值提款统计'},
-  {id:'f',n:'财务管理'},{id:'w',n:'提现管理'},{id:'d',n:'数据报表'},{id:'g',n:'游戏管理'},{id:'a',n:'活动配置'},{id:'s',n:'系统管理'}]};
+  {id:'f',n:'财务管理'},{id:'w',n:'提现管理'},{id:'d',n:'数据报表'},{id:'g',n:'游戏管理'},{id:'a',n:'活动配置'},{id:'s',n:'系统管理',c:[{id:'s1',n:'权限管理'},{id:'s2',n:'角色管理'},{id:'s3',n:'系统参数管理'},{id:'s4',n:'域名配置'},{id:'s5',n:'导航配置'},{id:'s6',n:'IP白名单配置'},{id:'sb',n:'NDRP名单配置',c:['查看','新增','修改','删除'].map((n,i)=>({id:'sb'+i,n}))},{id:'s7',n:'反馈列表'},{id:'s8',n:'App黑名单配置'},{id:'s9',n:'风控黑名单配置'},{id:'sw',n:'NDRP白名单配置',c:['查看','新增','修改','删除','导出'].map((n,i)=>({id:'sw'+i,n}))},{id:'s10',n:'短信免打扰名单配置'}]}]};
 const allLeaves=(n,out=[])=>{if(!n.c)out.push(n.id);else n.c.forEach(c=>allLeaves(c,out));return out;};
 let roles=[
   {id:1,name:'客服专员',sort:'',group:'',time:'2026-01-05 10:00:00',note:'',perms:new Set(['u1','u2','um0','um1','u3'])},
   {id:2,name:'风控审核员',sort:'8',group:'',time:'2026-02-10 14:30:00',note:'',perms:new Set([...allLeaves(TREE.c[0]),'t1'])},
-  {id:3,name:'合规审核员',sort:'',group:'',time:'2026-11-30 09:00:00',note:'仅查看 NDRP 审核',perms:new Set(['um0','um1','ndrp-view'])},
+  {id:3,name:'合规审核员',sort:'',group:'',time:'2026-11-30 09:00:00',note:'仅查看 NDRP 审核',perms:new Set(['um0','um1','ndrp1','ndrp2','ndrp7','ndrp9','ndrp10'])},
   {id:4,name:'财务专员',sort:'',group:'',time:'2026-03-18 09:15:00',note:'',perms:new Set(['t3'])}
 ];
 
@@ -1090,7 +1090,7 @@ function renderRoles(){
   $('roleBody').innerHTML=roles.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.sort)}</td><td>${esc(r.group)}</td><td class="time num">${r.time}</td><td>${esc(r.note)}</td>
     <td><div class="ops__row"><button class="btn btn--sm" data-role="${r.id}">编辑</button><button class="btn btn--danger btn--sm">删除</button></div></td></tr>`).join('');
 }
-const OPEN=new Set(['top','u','um','ndrp']);
+const OPEN=new Set(['top','u','ndrp']);
 let editRole=null,checked=new Set();
 function leafIds(n){return allLeaves(n);}
 function nodeState(n){if(!n.c)return checked.has(n.id)?'all':'none';const l=leafIds(n),k=l.filter(x=>checked.has(x)).length;return k===0?'none':k===l.length?'all':'some';}
