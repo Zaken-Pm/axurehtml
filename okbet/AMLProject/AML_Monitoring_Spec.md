@@ -92,7 +92,7 @@
 | 用户管理 › General Alert Queue (AML 一般告警伫列) | 【新增】 | 与 AML Monitoring (AML 反洗钱监控) **同一层**，用户管理最后一项 | B1、B7 |
 | 后台顶部讯息列 | 【异动】 | 新增「AML告警：N」 | B1 |
 | 系统管理 › 权限管理 | 【异动】 | 权限树新增「AML Monitoring (AML 反洗钱监控)」「General Alert Queue (AML 一般告警伫列)」节点 | B2 |
-| AML Monitoring (AML 反洗钱监控) 9 页 | 【新增】 | Total Number of Players (玩家总览)、Risk Profiling (风险分级)、Account Status (账户状态)、Daily Transaction Monitoring (每日交易监控)、Red Flag Alerts (红旗告警)、Large Amount Report (大额交易报告)、Periodic Updating of Users (定期资料更新)、NDRP Screening Log (NDRP 筛查记录)、AML配置 | B3～B6、B9～B14 |
+| AML Monitoring (AML 反洗钱监控) 9 页 | 【新增】 | Total Number of Players (玩家总览)、Risk Profiling (风险分级)、Account Status (账户状态)、Daily Transaction Monitoring (每日交易监控)、Red Flag Alerts (红旗告警)、Covered Transaction Report (大额交易报告)、Periodic Updating of Users (定期资料更新)、NDRP Screening Log (NDRP 筛查记录)、AML配置 | B3～B6、B9～B14 |
 | 前台（玩家端） | 【不异动】 | 无前台异动 | 前台规则 |
 
 ### 显示与操作通用规则（适用 B3～B14）
@@ -185,9 +185,9 @@
 
 | 项目 | 说明 |
 |---|---|
-| ① AML Monitoring (AML 反洗钱监控) | 「用户管理」中二级标签数据变更记录之后新增，可展开／收合，预设展开。子页依序：Total Number of Players (玩家总览)、Risk Profiling (风险分级)、Account Status (账户状态)、Daily Transaction Monitoring (每日交易监控)、Red Flag Alerts (红旗告警)、Large Amount Report (大额交易报告)、Periodic Updating of Users (定期资料更新)、NDRP Screening Log (NDRP 筛查记录)、AML配置。 |
+| ① AML Monitoring (AML 反洗钱监控) | 「用户管理」中二级标签数据变更记录之后新增，可展开／收合，预设展开。子页依序：Total Number of Players (玩家总览)、Risk Profiling (风险分级)、Account Status (账户状态)、Daily Transaction Monitoring (每日交易监控)、Red Flag Alerts (红旗告警)、Covered Transaction Report (大额交易报告)、Periodic Updating of Users (定期资料更新)、NDRP Screening Log (NDRP 筛查记录)、AML配置。 |
 | ② General Alert Queue (AML 一般告警伫列) | 与 AML Monitoring (AML 反洗钱监控) **同一层**，排在 AML Monitoring (AML 反洗钱监控) 之后（用户管理最后一项）。 |
-| 选单名称 | 随后台语系显示，**中文语系只显示中文、英文语系只显示英文**（选单、面包屑、页面标题、权限树一致）：<br>AML 反洗钱监控／AML Monitoring｜玩家总览／Total Number of Players｜风险分级／Risk Profiling｜账户状态／Account Status｜每日交易监控／Daily Transaction Monitoring｜红旗告警／Red Flag Alerts｜大额交易报告／Large Amount Report｜定期资料更新／Periodic Updating of Users｜NDRP 筛查记录／NDRP Screening Log｜AML配置／AML Config｜AML 一般告警伫列／General Alert Queue。名称过长依栏宽换行。 |
+| 选单名称 | 随后台语系显示，**中文语系只显示中文、英文语系只显示英文**（选单、面包屑、页面标题、权限树一致）：<br>AML 反洗钱监控／AML Monitoring｜玩家总览／Total Number of Players｜风险分级／Risk Profiling｜账户状态／Account Status｜每日交易监控／Daily Transaction Monitoring｜红旗告警／Red Flag Alerts｜大额交易报告／Covered Transaction Report｜定期资料更新／Periodic Updating of Users｜NDRP 筛查记录／NDRP Screening Log｜AML配置／AML Config｜AML 一般告警伫列／General Alert Queue。名称过长依栏宽换行。 |
 | ③ 权限管理 | 页面不变，权限树异动（B2）。 |
 | 显示 | 依账号权限显示；点击后为选中状态。面包屑：子页 `用户管理 › AML 反洗钱监控 › 页面名称`；AML 一般告警伫列 `用户管理 › AML 一般告警伫列`（英文语系为对应英文）。截图中「新增」「异动」为规格标示，上线不显示。 |
 
@@ -225,8 +225,8 @@
 | AML Monitoring (AML 反洗钱监控) › Red Flag Alerts (红旗告警) | 查看（告警类型、统计、AMLA 队列） | 进入页面、案件详情 |
 | AML Monitoring (AML 反洗钱监控) › Red Flag Alerts (红旗告警) | AMLA 案件处理（认领、确认并停权、降级为排除、申报 STR） | 案件认领与处理按钮 |
 | AML Monitoring (AML 反洗钱监控) › Red Flag Alerts (红旗告警) | 改派案件（主管） | 案件「改派」 |
-| AML Monitoring (AML 反洗钱监控) › Large Amount Report (大额交易报告) | 查看 | 进入页面 |
-| AML Monitoring (AML 反洗钱监控) › Large Amount Report (大额交易报告) | 导出 | 「导出」 |
+| AML Monitoring (AML 反洗钱监控) › Covered Transaction Report (大额交易报告) | 查看 | 进入页面 |
+| AML Monitoring (AML 反洗钱监控) › Covered Transaction Report (大额交易报告) | 导出 | 「导出」 |
 | AML Monitoring (AML 反洗钱监控) › Periodic Updating of Users (定期资料更新) | 查看列表 | 进入页面 |
 | AML Monitoring (AML 反洗钱监控) › Periodic Updating of Users (定期资料更新) | 发送提醒 | 「发送提醒」（单笔、批量） |
 | AML Monitoring (AML 反洗钱监控) › Periodic Updating of Users (定期资料更新) | 导出 | 「导出」「导出所选」 |
@@ -432,9 +432,9 @@
 
 > ⚠️ STR 编号空白点「确定」：红框＋红字 `请输入 STR 编号`。确认弹窗「取消」回到案件详情。已结案只能查看。
 
-### B11 Large Amount Report (大额交易报告) 【新增】
+### B11 Covered Transaction Report (大额交易报告) 【新增】
 
-> 📷 截图：后台截图 · Large Amount Report (大额交易报告)（图片见 HTML 规格 / 原型）
+> 📷 截图：后台截图 · Covered Transaction Report (大额交易报告)（图片见 HTML 规格 / 原型）
 
 | 项目 | 说明 |
 |---|---|
@@ -975,7 +975,7 @@ General Alert Queue (AML 一般告警伫列)「已处理（已升级）」＋ Re
 | 金额格式 | `₱0,000.00` |
 | 统计卡更新 | Total Number of Players、Risk Profiling、Account Status 每日 00:00；Periodic Updating of Users 最后更新每日 00:00 |
 | Account Status 时间预设 | 6 天前 00:00:00～今天 23:59:59 |
-| Large Amount Report 时间预设 | 今天 |
+| Covered Transaction Report 时间预设 | 今天 |
 | 分页 | 10条/页 |
 | toast | 约 3 秒消失 |
 | 过滤测试用户 | 有此勾选的页面预设勾选 |
