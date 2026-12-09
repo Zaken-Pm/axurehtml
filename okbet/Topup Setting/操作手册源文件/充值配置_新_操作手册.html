@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>充值配置（新）· 运营/一线操作手册</title>
+<style>
+@page{size:A4;margin:16mm 15mm 16mm 15mm}
+:root{--g1:#1f5a43;--g2:#173b2f;--gacc:#2d8a64;--gbg:#eef6f1;--gbd:#d3e7da;--lab:#f4f8f6;
+  --gold:#d6a136;--gold2:#b9831f;--org:#c47a12;--orgbg:#fdf2e1;--red:#d64545;--redbg:#fdeeee;
+  --navy:#1b2838;--fg:#26312c;--fg2:#4e5a55;--fg3:#8a948f;--bd:#e3e8e5}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Noto Sans CJK SC","Noto Sans SC","PingFang SC",sans-serif;color:var(--fg);font-size:10.4pt;line-height:1.75}
+b,strong{font-weight:700;color:#163a2c}
+.chap{break-before:page}
+/* cover */
+.cover{text-align:center;padding-top:14mm}
+.badge{display:inline-block;background:var(--gbg);border:1px solid var(--gbd);color:var(--g1);font-weight:700;border-radius:20px;padding:4px 16px;font-size:10.5pt}
+.cover h1{font-size:27pt;color:var(--g2);margin:12mm 0 4mm;font-weight:900;letter-spacing:.5px}
+.cover .sub{color:var(--org);font-weight:700;font-size:12pt;letter-spacing:.5px}
+.cover .aud{display:inline-block;margin-top:9mm;background:var(--g2);color:#fff;border-radius:8px;padding:7px 20px;font-size:10.5pt}
+.cover hr{border:0;border-top:1px solid var(--bd);margin:10mm 0 7mm}
+.toc{text-align:left}
+.toc h2{border-left:5px solid var(--gacc);padding-left:10px;font-size:14pt;color:var(--g2);margin:0 0 8px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+.toc ol{margin:0;padding-left:20px;font-size:10.8pt;line-height:2}
+.toc ol ol{font-size:9.6pt;line-height:1.85;color:var(--fg2)}
+/* chapter header */
+.ch{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:10px;padding:11px 18px;display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.ch .n{background:var(--gacc);border-radius:6px;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12pt;padding:0 5px}
+.ch h2{margin:0;font-size:15.5pt;font-weight:800;color:#fff}
+h3{break-after:avoid;font-size:13pt;color:var(--g2);margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--bd);break-after:avoid}
+h3 .st{color:var(--g1)}
+h4{font-size:11pt;color:var(--g2);margin:14px 0 6px;break-after:avoid}
+p{margin:6px 0}
+.path{break-after:avoid;display:inline-block;background:#f3f6f4;border:1px solid var(--bd);border-radius:6px;padding:2px 10px;font-size:9.6pt;color:var(--fg2);margin:2px 0 8px}
+.path b{color:var(--g1)}
+/* boxes */
+.tip{background:var(--gbg);border:1px solid var(--gbd);border-radius:9px;padding:10px 14px 10px 40px;position:relative;margin:10px 0;break-inside:avoid}
+.tip::before{content:attr(data-i);position:absolute;left:13px;top:9px;font-size:13pt}
+.intro{background:var(--gbg);border:1px solid var(--gbd);border-radius:9px;padding:11px 15px;margin:8px 0 12px}
+.warn{background:var(--redbg);border:1px solid #f3c4c4;border-radius:9px;padding:10px 14px 10px 40px;position:relative;margin:10px 0;color:#7a2424;break-inside:avoid}
+.warn::before{content:"⚠️";position:absolute;left:13px;top:9px}
+.warn b{color:#b52b2b}
+.card{background:var(--navy);color:#e9eef3;border-left:5px solid var(--red);border-radius:7px;padding:9px 14px;margin:8px 0;break-inside:avoid;font-size:10pt}
+.card b{color:#f6c64f}
+.card .msg{background:#2a3a4e;border-color:#4b6380;color:#d9e6f5}
+.msg{display:inline;background:#eaf5ee;border:1px solid #b9dcc6;color:#235a41;border-radius:4px;padding:1px 6px;font-size:9.3pt;line-height:1.9;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tg{display:inline-block;font-size:8.8pt;font-weight:700;border-radius:4px;padding:0 7px;margin:0 3px;line-height:1.75;vertical-align:1px}
+.tg.imp{background:var(--orgbg);color:var(--org);border:1px solid #efc98a}
+.tg.att{background:var(--redbg);color:var(--red);border:1px solid #f0b7b7}
+.tg.red{background:#fff1f0;color:#d9363e;border:1px solid #f3a9ad}
+.tg.mt{background:#fdf6ec;color:#c98316;border:1px solid #f0d19c}
+.tg.on{background:#f0f9eb;color:#4c9a2a;border:1px solid #c2e3b0}
+/* tables */
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:9.9pt}
+.kv td{border-bottom:1px solid var(--bd);padding:8px 10px;vertical-align:top}
+.kv td:first-child{background:var(--lab);font-weight:700;color:var(--g2);width:27%}
+.kv tr{break-inside:avoid}
+.grid th{background:var(--g2);color:#fff;font-weight:700;padding:7px 8px;text-align:left;font-size:9.6pt}
+.grid td{border-bottom:1px solid var(--bd);padding:7px 8px;vertical-align:top}
+.grid tr:nth-child(even) td{background:#fafcfb}
+.grid tr{break-inside:avoid}
+.grid td.c,.grid th.c{text-align:center}
+.pn{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0c35c,var(--gold2));color:#fff;font-size:9pt;font-weight:800;margin-right:7px;vertical-align:-3px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* screenshots */
+figure{margin:10px 0 4px;break-inside:avoid}
+.shot{position:relative;display:block;border:1px solid var(--bd);border-radius:9px;padding:8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.shot .in{position:relative}
+.shot img{display:block;width:100%;border-radius:4px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2c862,var(--gold2));color:#fff;font-size:10pt;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:2}
+figcaption{text-align:center;color:var(--fg2);font-size:9.3pt;margin-top:6px}
+.two{display:flex;gap:12px;align-items:flex-start;break-inside:avoid}
+.two>*{flex:1;min-width:0}
+.w60{width:62%;margin-left:auto;margin-right:auto}
+.w45{width:46%;margin-left:auto;margin-right:auto}
+/* flow steps */
+.flow{display:flex;gap:6px;margin:10px 0}
+.flow .s{flex:1;background:#fff;border:1px solid var(--gbd);border-radius:8px;padding:8px 8px;text-align:center;font-size:9.2pt;position:relative}
+.flow .s b{display:block;color:var(--g1);font-size:10pt}
+.flow .s .k{display:inline-block;background:var(--g1);color:#fff;border-radius:10px;font-size:8.5pt;padding:0 8px;margin-bottom:3px}
+.flow .s:not(:last-child)::after{content:"›";position:absolute;right:-7px;top:40%;color:var(--gacc);font-weight:900}
+.cols{display:flex;gap:12px;margin:10px 0}
+.cols>div{flex:1;border:1px solid var(--gbd);border-radius:9px;padding:10px 14px;background:#fff}
+.cols h5{margin:0 0 6px;font-size:10.5pt;color:#fff;background:var(--g1);border-radius:5px;padding:3px 10px;display:inline-block}
+.cols ol{margin:4px 0;padding-left:18px}
+ul{margin:4px 0;padding-left:20px}
+li{margin:2px 0}
+/* prompt dialog mock */
+.dlg{border:1px solid #dcdfe6;border-radius:6px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:10px 14px;font-size:9.4pt;break-inside:avoid}
+.dlg .t{font-weight:700;margin-bottom:6px}
+.dlg .m{display:flex;gap:7px;color:#4e5a55;line-height:1.75}
+.dlg .m i{font-style:normal;width:16px;height:16px;border-radius:50%;background:#e6a23c;color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;margin-top:3px;font-weight:800}
+.dlg .f{text-align:right;margin-top:8px}
+.dlg .f span{display:inline-block;border:1px solid #dcdfe6;border-radius:3px;padding:0 10px;font-size:8.6pt;margin-left:6px}
+.dlg .f span.p{background:#409eff;border-color:#409eff;color:#fff}
+.dcap{font-size:9pt;color:var(--fg2);margin:0 0 4px}
+/* front mock */
+.fe{border:1px solid #d9dde5;border-radius:16px;background:#f3f5f9;padding:10px;font-family:Arial,"Noto Sans CJK SC",sans-serif;position:relative}
+.fe .hd{text-align:center;font-weight:700;color:#1f2d3d;font-size:10.5pt;margin-bottom:6px}
+.fe .bal{background:#e7f0ff;border-radius:9px;padding:6px 10px;font-weight:700;color:#2f6fed;font-size:10pt;margin-bottom:6px}
+.fe .tabs{display:flex;gap:5px;margin-bottom:6px}
+.fe .tabs span{border:1px solid #cfd6e2;border-radius:12px;padding:1px 10px;font-size:8.6pt;background:#fff;color:#4a5568}
+.fe .tabs span.on{background:#2f6fed;border-color:#2f6fed;color:#fff}
+.fe .box{background:#fff;border-radius:9px;padding:7px 9px;margin-bottom:6px;position:relative}
+.fe .box .t{font-size:8.8pt;font-weight:700;color:#1f2d3d;margin-bottom:5px}
+.fe .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.fe .tl span{position:relative;height:30px;border:1px solid #e1e5ec;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:8.4pt;font-weight:700;color:#2d3748;overflow:hidden}
+.fe .tl span.sel{border:1.5px solid #2f6fed;background:#f1f6ff}
+.fe .tl span.mt::after{content:"✕ 维护中";position:absolute;inset:0;background:rgba(80,90,110,.75);color:#fff;font-size:8pt;display:flex;align-items:center;justify-content:center}
+.fe .tl span em{position:absolute;top:0;right:0;background:#ff7d1a;color:#fff;font-style:normal;font-size:7pt;padding:0 4px;border-bottom-left-radius:5px}
+.fe .amt{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.fe .amt span{height:22px;border:1px solid #e1e5ec;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:8pt}
+.fe .btn{height:24px;border-radius:7px;background:#2f6fed;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:8.6pt;margin-top:6px}
+.fe .note{font-size:8pt;color:#8a93a3;text-align:center;padding:4px 0}
+.mockcap{font-size:8.6pt;color:var(--fg3);text-align:center;margin-top:4px}
+.end{border-top:1px solid var(--bd);margin-top:14px;padding-top:8px;text-align:center;color:var(--fg3);font-size:9pt}
+.qa{break-inside:avoid;margin:9px 0}
+.qa .q{font-weight:800;color:var(--g2)}
+.qa .a{margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- ═════════ 封面 + 目录 ═════════ -->
+<section class="cover">
+  <span class="badge">📖 后台操作手册</span>
+  <h1>充值配置（新） · Deposit Config</h1>
+  <div class="sub">OKBET 充值改版　运营 / 一线 操作手册</div>
+  <div class="aud">适用对象：运营人员、一线操作人员（非技术）</div>
+  <hr>
+  <div class="toc">
+    <h2>目录</h2>
+    <ol>
+      <li>这个功能是什么（先看这段）</li>
+      <li>开始前必读 · 重要注意事项总览</li>
+      <li>后台菜单：功能在哪里</li>
+      <li>新增商户上线 · 六个步骤
+        <ol>
+          <li>步骤 1　新增商户（在线商户配置（新））</li>
+          <li>步骤 2　设定银行分类（银行字典表）</li>
+          <li>步骤 3　新增入口，还是编辑入口</li>
+          <li>步骤 4　填写入口栏位</li>
+          <li>步骤 5　设定子渠道</li>
+          <li>步骤 6　配完检查</li>
+        </ol>
+      </li>
+      <li>配置顺序：先配哪一个页签</li>
+      <li>银行分类管理：新增、停用、换分类、删除</li>
+      <li>常见情境：同一种想配两个</li>
+      <li>子渠道标签与删除商户</li>
+      <li>一线须知：会员在前台看到什么 &amp; 常见问答</li>
+      <li>名词小辞典（白话解释）</li>
+    </ol>
+  </div>
+</section>
+
+<section class="chap">
+  <div class="tip" data-i="💡">本手册每个功能都会讲三件事：<b>它是做什么的、设定后会影响哪里</b>（橘色<span class="tg imp">影响</span>标）、以及<b>要小心的地方</b>（红色<span class="tg att">注意</span>标）。看到红色请务必留意。截图都取自测试站后台实际画面，金色数字 <span class="pn">1</span> 对应截图下方的说明。</div>
+</section>
+
+<!-- ═════════ 1 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">1</span><h2>这个功能是什么（先看这段）</h2></div>
+  <div class="intro">「充值配置（新）」是 OKBET <b>充值改版</b>后的后台设定。新版充值页<b>不再以「商户」当入口</b>，改成会员先选<b>充值方式</b>（GCash、Maya、Bank…），再选<b>银行或商户</b>。运营要做的，就是把「入口」和每个入口底下的「子渠道」配好，前台就会照着展示。</div>
+
+  <h3>前台三层一次看懂</h3>
+  <table class="kv">
+    <tr><td>分页<br><span style="font-weight:400;color:var(--fg2)">（充值页上方分类）</span></td><td>例如 All、E-Wallets、Banks。入口勾了哪个分页，就出现在哪个分页下；分页底下没有任何入口可显示时，该分页不显示。</td></tr>
+    <tr><td>入口<br><span style="font-weight:400;color:var(--fg2)">（Payment Methods）</span></td><td>依<b>充值方式</b>分类。充值方式是固定的 8 种：GCash、Maya、GrabPay、Bank、QRPH、Transfer、Counter、兑换码，<b>后台不能新增</b>。同一种充值方式可以建多个入口，<b>一个入口＝前台一颗磁贴</b>。</td></tr>
+    <tr><td>子渠道<br><span style="font-weight:400;color:var(--fg2)">（Payment Bank）</span></td><td>点入口后让会员选的选项。Bank、Transfer 入口＝<b>银行分类＋指定商户</b>（例如 BDO＋某商户）；其他入口＝<b>只指定商户</b>。会员送单时，送的就是该子渠道绑定的商户。</td></tr>
+    <tr><td>Bonus 标示</td><td>子渠道显示各自商户的 %；入口显示旗下子渠道中<b>最高</b>的 %。</td></tr>
+  </table>
+
+  <h3>前台每一层，在后台哪里设定</h3>
+  <table class="grid">
+    <tr><th style="width:20%">前台</th><th style="width:44%">后台设定位置</th><th>设定什么</th></tr>
+    <tr><td><b>分页</b></td><td>充值配置（新）› 在线支付展示配置（新）› 分页类型设定</td><td>分页名称、排序（沿用既有）</td></tr>
+    <tr><td><b>入口</b></td><td>充值配置（新）› 在线支付展示配置（新）› <b>充值展示配置（新）</b></td><td>充值方式、显示名、入口图示、分页归属、排序、前台是否显示</td></tr>
+    <tr><td><b>子渠道</b></td><td>同上，入口里的子渠道区</td><td>银行分类、商户、子渠道图示、状态</td></tr>
+    <tr><td><b>子渠道可选的商户</b></td><td>充值配置（新）› 在线商户配置（新）› 充值商户</td><td>商户的「充值方式」决定它能被哪种入口选到</td></tr>
+    <tr><td><b>子渠道可选的银行分类</b></td><td>充值配置（新）› 银行字典表 › 充值银行分类／充值</td><td>分类本身，以及每家银行属于哪个分类</td></tr>
+  </table>
+  <div class="tip" data-i="🧭">你在<b>后台</b>主要做的事：新商户上线时，依序完成「商户填充值方式 → 银行设分类 → 入口与子渠道配置 → 检查」（第 4 章）。<b>一线人员</b>则需了解会员前台看到什么、为什么看不到某个入口（第 9 章）。入口的充值方式是固定选项；银行字典表的「充值银行分类」管的是<b>子渠道</b>的银行分类，不是入口。</div>
+</section>
+
+<!-- ═════════ 2 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">2</span><h2>开始前必读 · 重要注意事项总览</h2></div>
+  <p>下面几点最容易出错、也影响最大，<b>动手前请先记住</b>。后面章节会再各别说明。</p>
+  <div class="card"><b>① 充值要配两套。</b>「充值展示配置」给还没更新到最新版的 APP（所有旧版 APP 统一读这里），「充值展示配置（新）」给最新版前端与 APP。<b>旧页签的资料不会转进新页签</b>，新页签要由运营自行建立。</div>
+  <div class="card"><b>② 商户的「充值方式」留空＝子渠道选不到它。</b>充值方式可以留空，但留空的商户不会出现在充值展示配置（新）的商户下拉，补填后才能选。</div>
+  <div class="card"><b>③ 商户要「正常」才选得到。</b>商户停用、维护、或正处于预约维护时段内，都不会出现在子渠道的商户下拉；国家、币种也必须与入口相同。</div>
+  <div class="card"><b>④ 入口的「充值方式」新增后就不能改。</b>编辑时反灰。选错了只能删除整个入口重建。</div>
+  <div class="card"><b>⑤ 子渠道全部设停用并保存 → 入口自动关闭，不会自动打开。</b>保存时跳 <span class="msg">子渠道皆为停用，保存后此入口前台不显示，是否继续？</span>，确定后「前台是否显示」自动改成「否」。之后子渠道改回正常或维护，<b>也不会自动改回「是」</b>，要手动打开。</div>
+  <div class="card"><b>⑥ 「前台是否显示」是最后一关。</b>选「否」时，不管子渠道和商户状态如何，入口一律不显示。</div>
+  <div class="card"><b>⑦ 银行分类不能删除，只能停用。</b>停用后，绑定这个分类的子渠道会标 <span class="msg">已不支援</span>，前台不显示；要重新选分类与商户才会恢复。</div>
+  <div class="card"><b>⑧ 已被子渠道绑定的银行，换分类或清空分类＝那些子渠道前台消失。</b>系统会先跳警示，确认后保存，原子渠道标「已不支援」。</div>
+  <div class="card"><b>⑨ 删除商户，子渠道不会跟着删。</b>子渠道保留原商户并标 <span class="msg">已删除</span>（商户栏显示 #编号），前台不显示，需要重新选商户或删除该列。</div>
+  <div class="card"><b>⑩ 图示都是必填。</b>入口图示（日间／夜间）两张必填；每一列子渠道的图示（日间／夜间）也都必填。建议尺寸 <b>232 × 76</b>。</div>
+  <div class="tip" data-i="⏱️"><b>关于「看得到几个子渠道」：</b>前台判断以<b>该会员实际看得到</b>的子渠道为准——经过子渠道状态、商户状态（含预约维护）、支付层级、VIP 等级、GLife 门槛过滤后剩下的数量，<b>不是后台设定了几列</b>。所以同一个入口，不同会员看到的子渠道可能不一样，这是正常的。</div>
+</section>
+
+<!-- ═════════ 3 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">3</span><h2>后台菜单：功能在哪里</h2></div>
+  <p>所有充值设定都在左侧菜单「<b>充值配置（新）</b>」底下。旧的一级菜单「充值配置」已隐藏，只保留这一个。</p>
+  <div class="two" style="align-items:center">
+    <figure style="flex:0 0 30%"><div class="shot"><div class="in"><img src="img/menu.png">
+      <span class="pin" style="left:92%;top:15.8%">1</span>
+      <span class="pin" style="left:92%;top:73.5%">2</span>
+      <span class="pin" style="left:92%;top:50%">3</span>
+      <span class="pin" style="left:92%;top:90.5%">4</span>
+    </div></div><figcaption>后台 · 左侧菜单「充值配置（新）」</figcaption></figure>
+    <div>
+      <table class="kv">
+        <tr><td><span class="pn">1</span>银行字典表</td><td>三个页签：<b>充值</b>（每家银行属于哪个分类）、<b>充值银行分类</b>（分类本身）、提款。第 4 章步骤 2、第 6 章。</td></tr>
+        <tr><td><span class="pn">2</span>在线支付展示配置（新）</td><td>三个页签：充值展示配置（旧版 APP 读）、<b>充值展示配置（新）</b>（新版读）、分页类型设定。第 4 章步骤 3～6。</td></tr>
+        <tr><td><span class="pn">3</span>在线商户配置（新）</td><td>充值商户页签新增「<b>充值方式</b>」栏位。第 4 章步骤 1。</td></tr>
+        <tr><td><span class="pn">4</span>提款相关</td><td>提款渠道管理（新）、提款展示配置（新）。<b>提款只有一套</b>，所有版本都读这里，本次不变。</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="tip" data-i="💡">「支付层级配置」已移到「充值配置（新）」底下，位置在「银行字典表」下方；操作方式不变。</div>
+
+  <h3>以后要配几套？充值两套、提款一套</h3>
+  <table class="grid">
+    <tr><th style="width:9%"></th><th style="width:38%">配置位置</th><th style="width:30%">给谁用</th><th>前台展示方式</th></tr>
+    <tr><td><b>充值</b></td><td>在线支付展示配置（新）› 充值展示配置</td><td>还没更新到最新版的 APP（所有旧版 APP 统一读这里）</td><td>和原本一样，不变</td></tr>
+    <tr><td><b>充值</b></td><td>在线支付展示配置（新）› <b>充值展示配置（新）</b></td><td>最新版前端与 APP</td><td>新版：分页 → 入口 → 子渠道</td></tr>
+    <tr><td><b>提款</b></td><td>充值配置（新）底下的提款配置</td><td>所有版本</td><td>和原本一样，不变</td></tr>
+  </table>
+</section>
+
+<!-- ═════════ 4 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">4</span><h2>新增商户上线 · 六个步骤</h2></div>
+  <p>今天要上一个新商户，照下面六步做。只有 <b>Bank、Transfer</b> 商户要做步骤 2，其他充值方式做完步骤 1 直接到步骤 3。</p>
+  <div class="flow">
+    <div class="s"><span class="k">步骤 1</span><b>新增商户</b>选好充值方式</div>
+    <div class="s"><span class="k">步骤 2</span><b>设定银行分类</b>只有 Bank／Transfer</div>
+    <div class="s"><span class="k">步骤 3</span><b>新增或编辑入口</b>找到对应入口</div>
+    <div class="s"><span class="k">步骤 4</span><b>填写入口栏位</b>显示名、图示…</div>
+    <div class="s"><span class="k">步骤 5</span><b>设定子渠道</b>选商户</div>
+    <div class="s"><span class="k">步骤 6</span><b>配完检查</b>提示、数字、标签</div>
+  </div>
+  <div class="tip" data-i="💡">旧版 APP 用的「充值展示配置」也要配，照原本方式即可。<b>先配哪一边</b>会影响银行怎么进字典表，见第 5 章。</div>
+
+  <h3><span class="st">步骤 1</span>　新增商户（在线商户配置（新））</h3>
+  <div class="path">操作路径：<b>充值配置（新） › 在线商户配置（新） › 充值商户</b></div>
+  <figure><div class="shot"><div class="in"><img src="img/merch_list.png">
+    <span class="pin" style="left:23%;top:6%">1</span>
+    <span class="pin" style="left:20.5%;top:23.4%">2</span>
+    <span class="pin" style="left:63.2%;top:15.5%">3</span>
+    <span class="pin" style="left:93%;top:56%">4</span>
+  </div></div><figcaption>后台 · 在线商户配置（新）充值商户列表（①～④ 对应下方说明）</figcaption></figure>
+  <table class="kv">
+    <tr><td><span class="pn">1</span>新增</td><td>点「新增」开启新增商户弹窗，各栏位照原本方式填写。商户 # 由系统产生，保存后显示在列表第一栏。</td></tr>
+    <tr><td><span class="pn">2</span>充值方式（本次新增）</td><td>列表在「支付名称」与「渠道类型」之间新增此栏；没填的商户这格空白。</td></tr>
+    <tr><td><span class="pn">3</span>状态</td><td>正常／维护／停用。<span class="tg imp">影响</span> 只有「正常」且不在预约维护时段内的商户，才能在充值展示配置（新）选到。</td></tr>
+    <tr><td><span class="pn">4</span>编辑／删除</td><td>编辑可随时修改充值方式。删除前请先看第 8 章，已被子渠道绑定的商户删除会有影响。</td></tr>
+  </table>
+
+  <figure class="w60"><div class="shot"><div class="in"><img src="img/merch_edit.png">
+    <span class="pin" style="left:6%;top:52.5%">1</span>
+    <span class="pin" style="left:6%;top:68.5%">2</span>
+    <span class="pin" style="left:6%;top:84.3%">3</span>
+  </div></div><figcaption>后台 · 编辑充值商户弹窗（只截与本次相关的上半部）</figcaption></figure>
+  <table class="kv">
+    <tr><td><span class="pn">1</span>充值方式</td><td>下拉单选，位置在「支付名称」与「国家」之间，<b>非必填</b>。选项：GCash、Maya、GrabPay、Bank、QRPH、Transfer、Counter（<b>没有兑换码</b>）。新增、编辑都能改。<span class="tg att">注意</span> 留空的商户不会出现在子渠道的商户下拉。</td></tr>
+    <tr><td><span class="pn">2</span>国家／币种</td><td><span class="tg imp">影响</span> 子渠道只能选到国家、币种与入口相同的商户。</td></tr>
+    <tr><td><span class="pn">3</span>状态</td><td>要选「正常」，之后才能在充值展示配置（新）选到这个商户。</td></tr>
+  </table>
+
+  <h4>「充值方式」怎么选</h4>
+  <p>看<b>会员实际用什么付款</b>，不看商户名称或第三方公司。</p>
+  <div class="two">
+    <table class="grid" style="flex:1.35">
+      <tr><th style="width:30%">充值方式</th><th>选这个的情况</th><th style="width:30%">例</th></tr>
+      <tr><td><b>GCash／Maya／GrabPay</b></td><td>会员用该电子钱包付款（不分 QRPH、直连、小程序）</td><td>V5Pay充值 - GCash</td></tr>
+      <tr><td><b>Bank</b></td><td>会员先选银行再用网银付款，且商户会回传银行清单</td><td>FortunePay支付</td></tr>
+      <tr><td><b>QRPH</b></td><td>会员扫码付款，不限定特定钱包或银行</td><td>PayCools支付-QRPH</td></tr>
+      <tr><td><b>Transfer</b></td><td>不属于以上五种，且<b>有</b>子渠道可选</td><td>PayCools-BankTrans</td></tr>
+      <tr><td><b>Counter</b></td><td>不属于以上五种，且<b>没有</b>子渠道可选</td><td>FortunePay-FPAY</td></tr>
+    </table>
+    <figure style="flex:1"><div class="shot"><div class="in"><img src="img/merch_method_opts.png"></div></div><figcaption>充值方式下拉的 7 个选项</figcaption></figure>
+  </div>
+
+  <h3><span class="st">步骤 2</span>　设定银行分类（银行字典表）</h3>
+  <div class="path">操作路径：<b>充值配置（新） › 银行字典表 › 充值</b>　　只有 Bank、Transfer 商户需要这一步</div>
+  <figure><div class="shot"><div class="in"><img src="img/bank_list.png">
+    <span class="pin" style="left:13.5%;top:4.3%">1</span>
+    <span class="pin" style="left:6.5%;top:15%">2</span>
+    <span class="pin" style="left:10.6%;top:16%">3</span>
+    <span class="pin" style="left:29.7%;top:16%">4</span>
+    <span class="pin" style="left:74.8%;top:16%">5</span>
+    <span class="pin" style="left:93.6%;top:16%">6</span>
+  </div></div><figcaption>后台 · 银行字典表「充值」页签（①～⑥ 对应下方说明）</figcaption></figure>
+  <table class="kv">
+    <tr><td><span class="pn">1</span>页签</td><td>充值（银行 → 分类的对应）、充值银行分类（分类本身，见第 6 章）、提款。</td></tr>
+    <tr><td><span class="pn">2</span>新增</td><td>把某个支付类型底下、还不在字典表的银行<b>一次汇入</b>（见下方「银行还不在字典表」）。</td></tr>
+    <tr><td><span class="pn">3</span>银行分类</td><td>前台子渠道看到的分类。把不同三方名称的同一家银行，归到同一个分类（例如三笔不同写法的 BDO 都设成 BDO）。</td></tr>
+    <tr><td><span class="pn">4</span>三方银行名称</td><td>上游回传的银行名称（原「银行名称」改名）。</td></tr>
+    <tr><td><span class="pn">5</span>支付类型</td><td>这家银行所属上游的支付类型，用来找「这个商户有哪些银行」。</td></tr>
+    <tr><td><span class="pn">6</span>编辑／删除</td><td>编辑可设定分类；删除规则见第 6 章。</td></tr>
+  </table>
+
+  <div class="two" style="margin-top:8px">
+    <figure><div class="shot"><div class="in"><img src="img/bank_edit.png">
+      <span class="pin" style="left:5%;top:29%">1</span>
+      <span class="pin" style="left:5%;top:70.6%">2</span>
+    </div></div><figcaption>编辑银行弹窗</figcaption></figure>
+    <div>
+      <p><b>做法：</b>用「支付类型」找到这个商户的银行 → 点「编辑」→ 在「银行分类」下拉选分类 → 确定。</p>
+      <table class="kv">
+        <tr><td><span class="pn">1</span>支付类型</td><td>放在最上方，<b>唯读</b>。</td></tr>
+        <tr><td><span class="pn">2</span>银行分类</td><td>下拉只列<b>状态正常</b>的分类。要的分类不在下拉里，先到「充值银行分类」页签新增。</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="tip" data-i="💡">这个商户已经在「充值展示配置」（旧页签）带入过的话，它的银行已<b>自动汇入</b>字典表，直接编辑分类即可。找不到这个商户的银行时，用下面的「新增」汇入。</div>
+
+  <h4>银行还不在字典表：先用「新增」汇入</h4>
+  <div class="path">操作路径：<b>充值配置（新） › 银行字典表 › 充值 › 新增</b></div>
+  <div class="two">
+    <figure style="flex:1.1"><div class="shot"><div class="in"><img src="img/bank_add.png">
+      <span class="pin" style="left:3%;top:21%">1</span>
+      <span class="pin" style="left:15%;top:30%">2</span>
+      <span class="pin" style="left:3%;top:47%">3</span>
+      <span class="pin" style="left:74%;top:47%">4</span>
+      <span class="pin" style="left:87%;top:93%">5</span>
+    </div></div><figcaption>新增银行弹窗：选了支付类型后列出尚未存入的银行</figcaption></figure>
+    <table class="kv" style="flex:1">
+      <tr><td><span class="pn">1</span>支付类型</td><td>选这个商户的支付类型。没有银行子渠道的、或银行已全部在字典表的类型不会列出。</td></tr>
+      <tr><td><span class="pn">2</span>支援银行 ?</td><td>滑过显示：已存入字典表的银行不会显示在此，此处仅新增尚未存入的银行。</td></tr>
+      <tr><td><span class="pn">3</span>三方银行名称／银行代码</td><td>带入上游回传值，必填，可修改。</td></tr>
+      <tr><td><span class="pn">4</span>银行分类</td><td>可以在这里直接选，也可以先空白、之后再编辑。</td></tr>
+      <tr><td><span class="pn">5</span>确定</td><td><b>没有勾选框</b>，按确定后列出的银行<b>全部</b>新增。</td></tr>
+    </table>
+  </div>
+
+  <h3><span class="st">步骤 3</span>　新增入口，还是编辑入口？</h3>
+  <div class="path">操作路径：<b>充值配置（新） › 在线支付展示配置（新） › 充值展示配置（新）</b></div>
+  <figure><div class="shot"><div class="in"><img src="img/v3_list.png">
+    <span class="pin" style="left:1.6%;top:14%">1</span>
+    <span class="pin" style="left:8.5%;top:26%">2</span>
+    <span class="pin" style="left:2.4%;top:38.7%">3</span>
+    <span class="pin" style="left:21.5%;top:49%">4</span>
+    <span class="pin" style="left:73%;top:28%">5</span>
+    <span class="pin" style="left:79.6%;top:30.5%">6</span>
+    <span class="pin" style="left:86%;top:30.5%">7</span>
+    <span class="pin" style="left:96.5%;top:49%">8</span>
+  </div></div><figcaption>后台 · 充值展示配置（新）入口列表（①～⑧ 对应下方说明）</figcaption></figure>
+  <table class="kv">
+    <tr><td><span class="pn">1</span>未绑定商户提示</td><td>列出<b>状态正常、不在预约维护时段、已填充值方式</b>、却还没被任何子渠道绑定的商户：<span class="msg">有 N 个状态正常的商户尚未绑定任何子渠道，请及时配置：…</span>。全部绑定后提示消失。</td></tr>
+    <tr><td><span class="pn">2</span>新增</td><td>列表<b>还没有</b>这个充值方式的入口 → 点「新增」建立入口，再设定子渠道（新增、编辑都是独立分页）。</td></tr>
+    <tr><td><span class="pn">3</span>充值方式</td><td>列表<b>已经有</b>这个充值方式的入口 → 点该列「编辑」，在子渠道区新增一列，选这个商户。</td></tr>
+    <tr><td><span class="pn">4</span>显示名 ＋</td><td>点蓝色「＋」开启「国际化列表」设定多语系。</td></tr>
+    <tr><td><span class="pn">5</span>子渠道数／商户数</td><td>只统计使用中（正常或维护）的子渠道与商户；点数字开启明细（步骤 6）。兑换码入口显示「—」。</td></tr>
+    <tr><td><span class="pn">6</span>前台是否显示</td><td>是／否，最后一关（见第 2 章 ⑥）。</td></tr>
+    <tr><td><span class="pn">7</span>子渠道前台展示</td><td>是／否，见步骤 4 的说明。</td></tr>
+    <tr><td><span class="pn">8</span>编辑／删除</td><td>删除跳 <span class="msg">确认删除吗？</span>，确定后<b>整笔入口连同子渠道一并删除</b>，前台立即不显示。</td></tr>
+  </table>
+
+  <h3><span class="st">步骤 4</span>　填写入口栏位</h3>
+  <div class="two">
+    <figure style="flex:1.25"><div class="shot"><div class="in"><img src="img/v3_edit_top.png">
+      <span class="pin" style="left:3%;top:3.8%">1</span>
+      <span class="pin" style="left:3%;top:13.2%">2</span>
+      <span class="pin" style="left:3%;top:21.5%">3</span>
+      <span class="pin" style="left:1.6%;top:44%">4</span>
+      <span class="pin" style="left:3%;top:76.8%">5</span>
+      <span class="pin" style="left:3%;top:83.2%">6</span>
+      <span class="pin" style="left:3%;top:88.7%">7</span>
+      <span class="pin" style="left:1.6%;top:94.4%">8</span>
+    </div></div><figcaption>充值展示配置（新）编辑页 · 入口栏位（以 Transfer 入口为例）</figcaption></figure>
+    <figure style="flex:.75"><div class="shot"><div class="in"><img src="img/v3_method_opts.png"></div></div><figcaption>新增时的充值方式下拉：8 种，含兑换码</figcaption></figure>
+  </div>
+  <table class="kv">
+    <tr><td><span class="pn">1</span>充值方式</td><td>必填、单选。<span class="tg att">注意</span> 新增时选，编辑时不可修改。选「兑换码」时，没有「子渠道前台展示」和子渠道区，其他栏位照填；会员点入口后展示兑换功能（沿用既有兑换码活动）。</td></tr>
+    <tr><td><span class="pn">2</span>显示名</td><td>必填，单一栏位。多语系在列表显示名旁的「＋」设定。</td></tr>
+    <tr><td><span class="pn">3</span>国家／币种</td><td>入口服务的国家与币种。<span class="tg imp">影响</span> 子渠道只能选国家、币种相同的商户。测试站编辑时这两栏反灰。</td></tr>
+    <tr><td><span class="pn">4</span>入口图示（日间／夜间）</td><td>两张都必填，建议 232 × 76。前台磁贴依日间／夜间主题显示对应的图。</td></tr>
+    <tr><td><span class="pn">5</span>分页归属</td><td>可复选，<b>预设不勾</b>。勾哪个分页，就显示在哪个分页下；一个都不勾＝各分页都不显示。</td></tr>
+    <tr><td><span class="pn">6</span>排序</td><td>填数字，决定入口在前台的先后。</td></tr>
+    <tr><td><span class="pn">7</span>前台是否显示</td><td>预设「是」。选「否」时入口一律不显示。</td></tr>
+    <tr><td><span class="pn">8</span>子渠道前台展示</td><td>必填，预设「否」。只在会员看得到的子渠道<b>剩一个</b>时有作用，见下表。</td></tr>
+  </table>
+
+  <h4>「子渠道前台展示」选是还是否？</h4>
+  <p>栏名旁的「?」滑过会显示说明。这个设定<b>只在会员看得到的子渠道剩一个时才有作用</b>；看得到两个以上时，选什么都一样，子渠道区照常显示。</p>
+  <table class="grid">
+    <tr><th style="width:14%">设定</th><th>会员点入口后（只剩一个可见子渠道时）</th></tr>
+    <tr><td><b>是</b></td><td>仍显示子渠道区（Payment Bank，只有一颗磁贴），会员要再点一次这个子渠道才进入付款流程。</td></tr>
+    <tr><td><b>否</b></td><td>不显示子渠道区，直接使用这个子渠道、进入该商户的付款流程（金额区等）；这个子渠道会跳转到其他页面时，点入口就直接跳转。</td></tr>
+  </table>
+  <div class="tip" data-i="💡">前台画面差异见第 9 章示意图。</div>
+
+  <h3><span class="st">步骤 5</span>　设定子渠道</h3>
+  <p>每一列＝前台一个子渠道。列数不限，可新增、删除，<b>至少保留一列</b>才能保存。</p>
+  <figure><div class="shot"><div class="in"><img src="img/v3_edit_sub.png">
+    <span class="pin" style="left:6.6%;top:13%">9</span>
+    <span class="pin" style="left:19.5%;top:12%">1</span>
+    <span class="pin" style="left:47.7%;top:12%">2</span>
+    <span class="pin" style="left:70.8%;top:11%">3</span>
+    <span class="pin" style="left:80.2%;top:12%">4</span>
+    <span class="pin" style="left:87.6%;top:12%">5</span>
+    <span class="pin" style="left:94.3%;top:12%">6</span>
+    <span class="pin" style="left:97.6%;top:24%">7</span>
+    <span class="pin" style="left:12.5%;top:92.5%">8</span>
+  </div></div><figcaption>充值展示配置（新）编辑页 · 子渠道区（Transfer 入口，有银行分类栏）</figcaption></figure>
+  <table class="kv">
+    <tr><td><span class="pn">1</span>银行分类</td><td><b>只有 Bank、Transfer 入口有这栏</b>。下拉只列出字典表中至少有一家银行属于它的分类（停用的分类不列）。</td></tr>
+    <tr><td><span class="pn">2</span>商户</td><td>显示商户的「支付名称」。已被其他子渠道绑定的商户仍可选（可重复绑定）。找不到要的商户，见下方检查清单。</td></tr>
+    <tr><td><span class="pn">3</span>子渠道图示（日间／夜间）</td><td>每列都必填，建议 232 × 76。</td></tr>
+    <tr><td><span class="pn">4</span>状态</td><td>子渠道自己的状态：正常／维护／停用，预设正常。前台<b>先看商户状态，再看这里</b>。</td></tr>
+    <tr><td><span class="pn">5</span>分页归属</td><td>预设不勾。子渠道要显示在某分页，前提是入口也勾了该分页。</td></tr>
+    <tr><td><span class="pn">6</span>排序</td><td>填数字，决定 Payment Bank 磁贴的先后。</td></tr>
+    <tr><td><span class="pn">7</span>删除</td><td>移除这一列子渠道。</td></tr>
+    <tr><td><span class="pn">8</span>＋ 新增一列</td><td>增加一个子渠道。</td></tr>
+    <tr><td><span class="pn">9</span>子渠道 ?</td><td>滑过显示五种标签说明（已删除、方式不符、已不支援、已停用、维护中），见第 8 章。</td></tr>
+  </table>
+  <div class="warn">所有子渠道都设成<b>停用</b>并保存时会跳出提醒，确定后系统把入口的「前台是否显示」自动改成「否」。之后子渠道改回正常或维护，<b>不会自动改回「是」</b>，要手动打开。</div>
+
+  <h4>商户下拉找不到要的商户？</h4>
+  <p>商户要<b>同时符合</b>以下条件，才会出现在子渠道的商户下拉：</p>
+  <table class="grid">
+    <tr><th style="width:6%" class="c">#</th><th>条件</th><th style="width:32%">去哪里检查</th></tr>
+    <tr><td class="c">1</td><td>商户的<b>充值方式</b>和入口相同（充值方式留空的不会出现）</td><td rowspan="3">在线商户配置（新）› 充值商户</td></tr>
+    <tr><td class="c">2</td><td>商户的<b>国家、币种</b>和入口相同</td></tr>
+    <tr><td class="c">3</td><td>商户状态是<b>正常</b>（停用、维护、预约维护时段内都选不到）</td></tr>
+    <tr><td class="c">4</td><td>Bank、Transfer 入口：商户的支付类型底下，有银行在字典表中属于所选的<b>银行分类</b></td><td>银行字典表 › 充值</td></tr>
+  </table>
+
+  <h3><span class="st">步骤 6</span>　配完检查</h3>
+  <div class="two">
+    <figure style="flex:1.1"><div class="shot"><div class="in"><img src="img/v3_detail.png">
+      <span class="pin" style="left:18%;top:15%">1</span>
+      <span class="pin" style="left:52.6%;top:15%">2</span>
+      <span class="pin" style="left:61.6%;top:15%">3</span>
+    </div></div><figcaption>点列表「子渠道数／商户数」开启的子渠道明细（唯读）</figcaption></figure>
+    <table class="kv" style="flex:1">
+      <tr><td><span class="pn">1</span>银行分类</td><td>分类已停用者显示「原分类名称（已停用）」；非 Bank／Transfer 入口显示「—」。</td></tr>
+      <tr><td><span class="pn">2</span>子渠道状态</td><td>子渠道自己的状态。</td></tr>
+      <tr><td><span class="pn">3</span>商户状态</td><td>商户<b>最终生效</b>的状态：预约维护时段内直接显示「维护」；出现已删除、方式不符、已不支援时显示该标签字。</td></tr>
+    </table>
+  </div>
+  <table class="grid">
+    <tr><th style="width:24%">检查项目</th><th>要看到什么</th></tr>
+    <tr><td><b>未绑定商户提示</b></td><td>刚新增的商户已经不在提示里。</td></tr>
+    <tr><td><b>子渠道数／商户数</b></td><td>数字有增加。只计入子渠道与商户都是正常或维护的子渠道，商户数不重复计算；明细则列出全部子渠道（不分状态）。显示 0／0 时前台该入口自动不显示。</td></tr>
+    <tr><td><b>商户旁没有红色标签</b></td><td>出现「已不支援」「方式不符」等标签，表示这个子渠道前台不会显示（第 8 章）。</td></tr>
+    <tr><td><b>前台确认</b></td><td>到前台充值页确认入口、子渠道、图示都正确（新版前端／APP）。</td></tr>
+  </table>
+</section>
+
+<!-- ═════════ 5 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">5</span><h2>配置顺序：先配哪一个页签</h2></div>
+  <p>新商户两个页签都要配：「充值展示配置」给还没更新到最新版的 APP，「充值展示配置（新）」给最新版。先配哪一边，差别在<b>银行怎么进字典表</b>（只影响 Bank、Transfer 商户）。</p>
+  <figure><div class="shot"><div class="in"><img src="img/v2_list.png">
+    <span class="pin" style="left:3%;top:6%">1</span>
+    <span class="pin" style="left:13.5%;top:6%">2</span>
+  </div></div><figcaption>后台 · 在线支付展示配置（新）：<span class="pn">1</span>充值展示配置（旧版 APP 读）　<span class="pn">2</span>充值展示配置（新）（新版读）</figcaption></figure>
+  <div class="cols">
+    <div><h5>先配「充值展示配置」</h5>
+      <ol>
+        <li>在充值展示配置带入商户，系统<b>自动</b>把这个商户的银行汇入字典表。</li>
+        <li>到字典表帮这些银行设定银行分类。</li>
+        <li>到充值展示配置（新）配置子渠道。</li>
+      </ol></div>
+    <div><h5>先配「充值展示配置（新）」</h5>
+      <ol>
+        <li>字典表还没有这个商户的银行，要先在字典表用「新增」<b>手动</b>汇入，并设定银行分类。</li>
+        <li>到充值展示配置（新）配置子渠道。</li>
+        <li>之后到充值展示配置带入商户时，系统比对字典表：<b>缺的银行自动补上，字典表多出来的不删除</b>。</li>
+      </ol></div>
+  </div>
+  <h3>旧页签「充值展示配置」的子渠道删除</h3>
+  <p>旧页签的新增／编辑其余维持原样，只多了一个功能：子渠道列标示 <span class="tg red">商户已不支援</span> 时，排序栏右侧会出现<b>红色垃圾桶</b>图示，点击跳 <span class="msg">确认删除吗？</span>，确定后删除该子渠道；正常的列不显示垃圾桶。</p>
+  <div class="tip" data-i="💡">旧页签的资料<b>不会</b>转进新页签，新页签由运营自行建立；旧页签保留不动，旧版 APP 照常读取。</div>
+</section>
+
+<!-- ═════════ 6 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">6</span><h2>银行分类管理：新增、停用、换分类、删除</h2></div>
+  <h3>新增、改名、停用分类</h3>
+  <div class="path">操作路径：<b>充值配置（新） › 银行字典表 › 充值银行分类</b></div>
+  <figure><div class="shot"><div class="in"><img src="img/cat_list.png">
+    <span class="pin" style="left:6%;top:12%">1</span>
+    <span class="pin" style="left:44.5%;top:30%">2</span>
+    <span class="pin" style="left:91.6%;top:30%">3</span>
+    <span class="pin" style="left:97%;top:30%">4</span>
+  </div></div><figcaption>后台 · 充值银行分类页签（①～④ 对应下方说明）</figcaption></figure>
+  <div class="two">
+    <table class="kv" style="flex:1.4">
+      <tr><td><span class="pn">1</span>新增</td><td>开启「新增银行分类」：分类名称（必填）、状态（正常／停用，预设正常）。</td></tr>
+      <tr><td><span class="pn">2</span>分类名称</td><td><b>改名</b>：编辑后保存，充值页签和子渠道马上换成新名称，前台不受影响。</td></tr>
+      <tr><td><span class="pn">3</span>状态</td><td>正常在前；停用的排最下面，越晚停用越下面。</td></tr>
+      <tr><td><span class="pn">4</span>编辑</td><td>只有编辑，<b>没有删除</b>。不用的分类请改成停用。</td></tr>
+    </table>
+    <figure style="flex:1"><div class="shot"><div class="in"><img src="img/cat_add.png"></div></div><figcaption>新增银行分类弹窗（编辑弹窗栏位相同）</figcaption></figure>
+  </div>
+  <h4>把分类停用会发生什么</h4>
+  <table class="kv">
+    <tr><td>下拉</td><td>分类不再出现在「充值」页签和子渠道的银行分类下拉。</td></tr>
+    <tr><td>字典表的银行</td><td>设定这个分类的银行显示「分类名称（已停用）」；编辑这家银行时，要改选其他分类才能保存。</td></tr>
+    <tr><td>子渠道 <span class="tg att">注意</span></td><td>绑定这个分类的子渠道标「已不支援」、银行分类栏显示「原分类名称（已停用）」，<b>前台不显示</b>；重新选分类和商户后恢复。</td></tr>
+    <tr><td>改回正常</td><td>以上全部恢复。</td></tr>
+  </table>
+
+  <h3>把某家银行换到其他分类</h3>
+  <div class="path">操作路径：<b>充值配置（新） › 银行字典表 › 充值 › 编辑</b></div>
+  <div class="two">
+    <div style="flex:1.3">
+      <ul>
+        <li>修改或清空「银行分类」后按确定。</li>
+        <li>这家银行<b>没有</b>被子渠道绑定：直接保存，不跳提示。</li>
+        <li><b>已经</b>被子渠道绑定：跳出右侧警示，确认后才保存。保存后原本绑定的子渠道前台不再显示，标「已不支援」。</li>
+      </ul>
+    </div>
+    <div style="flex:1"><div class="dcap">已绑定时跳出的警示</div>
+      <div class="dlg"><div class="t">提示</div><div class="m"><i>!</i><div>此银行已绑定充值子渠道<br>调整分类后，已绑定的子渠道前台将不再展示<br>是否确认调整？</div></div><div class="f"><span>取 消</span><span class="p">确 定</span></div></div>
+    </div>
+  </div>
+  <div class="warn">换完分类，到「充值展示配置（新）」把标「已不支援」的子渠道<b>重新选分类与商户</b>，否则前台少了这个子渠道。</div>
+
+  <h3>删除字典表的银行</h3>
+  <div class="path">操作路径：<b>充值配置（新） › 银行字典表 › 充值 › 删除</b></div>
+  <p>字典表是新旧两个页签共用的。系统先检查「充值展示配置」，再检查「充值展示配置（新）」，看有没有子渠道绑定这家银行：</p>
+  <table class="grid">
+    <tr><th style="width:28%">检查结果</th><th>会发生什么</th></tr>
+    <tr><td><b>两边都没绑定</b></td><td>跳 <span class="msg">确认删除吗？</span>，确定后删除。</td></tr>
+    <tr><td><b>「充值展示配置」有绑定</b></td><td>不能删除：<span class="msg">此银行已绑定于「充值展示配置」的子渠道，无法删除。请先至该页删除对应子渠道后，再进行删除。</span></td></tr>
+    <tr><td><b>「充值展示配置（新）」有绑定</b></td><td>不能删除：<span class="msg">此银行已绑定于「充值展示配置（新）」的子渠道，无法删除。请先至该页更换商户或删除对应子渠道后，再进行删除。</span></td></tr>
+    <tr><td><b>两边都有绑定</b></td><td>不能删除，两段提示都会显示。</td></tr>
+  </table>
+</section>
+
+<!-- ═════════ 7 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">7</span><h2>常见情境：同一种想配两个</h2></div>
+  <div class="intro"><b>规则总结：</b>同一个充值方式的入口数量<b>不限</b>；同一个商户、同一个银行分类，都可以<b>重复绑定</b>（同一个入口内或跨入口都可以）。商户下拉与银行分类下拉都不会排除已被绑定的选项。</div>
+  <h3>想配置两个 QRPH 商户</h3>
+  <div class="path">操作路径：<b>充值配置（新） › 在线支付展示配置（新） › 充值展示配置（新）</b></div>
+  <p>做法：在<b>同一个 QRPH 入口</b>下开两列子渠道，各选一个商户。</p>
+  <ol>
+    <li>确认两个商户的充值方式都是 QRPH、状态正常、国家币种和入口相同。</li>
+    <li>编辑 QRPH 入口（没有就新增一个充值方式为 QRPH 的入口）。</li>
+    <li>子渠道区「＋ 新增一列」两次，商户各选一个，各自上传子渠道图示。</li>
+    <li>保存。会员点 QRPH 入口后，会看到两个子渠道可以选。</li>
+  </ol>
+  <div class="tip" data-i="💡">QRPH 没有银行分类栏，子渠道只要选商户。也可以建两个 QRPH 入口，各绑一个商户（前台就是两颗入口磁贴）。</div>
+
+  <h3>想在子渠道开两个 BDO</h3>
+  <p>做法：在 Bank 入口下开两列子渠道，<b>银行分类都选 BDO</b>，商户各选一个。</p>
+  <ol>
+    <li>确认 BDO 分类已存在，且两个商户的支付类型底下都有银行在字典表属于 BDO 分类。</li>
+    <li>编辑 Bank 入口，子渠道区新增两列。</li>
+    <li>两列的银行分类都选 BDO；商户下拉只列出有 BDO 银行的商户，各选一个。</li>
+    <li>各自上传子渠道图示，保存。</li>
+  </ol>
+
+  <h3>想要两个 Maya 入口</h3>
+  <p>新增两笔充值方式都选 Maya 的入口，各自设定显示名、入口图示、分页归属和子渠道。</p>
+  <ul>
+    <li>同一个 Maya 商户，可以同时绑在两个入口的子渠道。</li>
+    <li>两个入口各自有自己的子渠道数／商户数，也各自设定前台是否显示、子渠道前台展示。</li>
+    <li>典型用法：一个「Maya」给所有人、一个「Maya VIP」只绑 VIP 层级才看得到的商户。</li>
+  </ul>
+</section>
+
+<!-- ═════════ 8 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">8</span><h2>子渠道标签与删除商户</h2></div>
+  <h3>子渠道标签：代表什么、怎么处理</h3>
+  <p>编辑入口时，子渠道已选的商户出现下列情况，商户名称后会紧接<b>红色标签</b>（下拉选项本身不带标签，且不会列出这些商户）。</p>
+  <table class="grid">
+    <tr><th style="width:12%">标签</th><th>什么情况会出现</th><th style="width:12%" class="c">前台</th><th style="width:13%" class="c">计入子渠道数／商户数</th><th style="width:20%">怎么处理</th></tr>
+    <tr><td><span class="tg red">已删除</span></td><td>商户在在线商户配置（新）被删除或读取不到；商户栏改显示商户编号，例如「#598（已删除）」</td><td class="c">不显示</td><td class="c">不计入</td><td>重新选商户，或删除这列</td></tr>
+    <tr><td><span class="tg red">方式不符</span></td><td>商户的充值方式被改成与入口不同或被清空，或国家、币种和入口不同</td><td class="c">不显示</td><td class="c">不计入</td><td>重新选商户，或修正商户设定</td></tr>
+    <tr><td><span class="tg red">已不支援</span></td><td><b>只在 Bank、Transfer 入口</b>：上游已不支援该银行；该商户的银行被换到其他分类、分类被清空或银行被删除；该分类被停用</td><td class="c">不显示</td><td class="c">不计入</td><td>重新选银行分类和商户</td></tr>
+    <tr><td><span class="tg red">已停用</span></td><td>商户状态是停用</td><td class="c">不显示</td><td class="c">不计入</td><td>商户改回正常，或重新选商户</td></tr>
+    <tr><td><span class="tg mt">维护中</span></td><td>商户状态是维护（含预约维护时段内）</td><td class="c">显示维护、不能点</td><td class="c">计入</td><td>商户恢复正常即恢复，或重新选商户</td></tr>
+  </table>
+  <div class="tip" data-i="💡">一列同时符合多种时只显示一个，顺序：已删除 → 方式不符 → 已不支援 → 已停用 → 维护中。分类在「充值银行分类」页签<b>改名</b>不会出标签，银行分类栏直接显示新名称。</div>
+
+  <h3>删除商户前要注意</h3>
+  <div class="path">操作路径：<b>充值配置（新） › 在线商户配置（新） › 充值商户 › 删除</b></div>
+  <p>点「删除」先跳现行确认框，确定后系统依序判断：</p>
+  <div class="two" style="align-items:center">
+    <figure style="flex:0 0 34%"><div class="shot"><div class="in"><img src="img/confirm_delete.png"></div></div><figcaption>后台统一的删除确认框</figcaption></figure>
+    <table class="grid" style="flex:1">
+      <tr><th style="width:42%">商户状况</th><th>删除时</th></tr>
+      <tr><td><b>是「充值展示配置」任一笔的显示商户</b></td><td>阻断不能删：<span class="msg">该商户已绑定于『在线支付展示配置』，无法删除。请先至该页解除绑定（变更显示商户）或删除对应展示设定后，再进行删除。</span></td></tr>
+      <tr><td><b>已绑定「充值展示配置（新）」的子渠道</b></td><td>跳下方警示，确定后才删除</td></tr>
+      <tr><td><b>两边都没绑定</b></td><td>照原本流程删除</td></tr>
+    </table>
+  </div>
+  <div class="two" style="margin-top:6px">
+    <div style="flex:0 0 46%"><div class="dcap">已绑定新页签子渠道时的警示</div>
+      <div class="dlg"><div class="t">提示</div><div class="m"><i>!</i><div>此商户已绑定充值子渠道<br>删除后，已绑定的子渠道前台将不再展示<br>是否确认删除？</div></div><div class="f"><span>取 消</span><span class="p">确 定</span></div></div>
+    </div>
+    <div class="warn" style="flex:1;margin:18px 0 0">删除后，充值展示配置（新）的子渠道<b>不会跟着删除</b>，会保留原商户并标「已删除」，前台不显示。要重新选商户，或删除这列子渠道。</div>
+  </div>
+</section>
+
+<!-- ═════════ 9 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">9</span><h2>一线须知：会员在前台看到什么 &amp; 常见问答</h2></div>
+  <p>以下为新版前端／APP 充值页的<b>示意图</b>（版型示意，非实际画面；PC、H5、APP 逻辑相同），了解后能快速回答会员问题。</p>
+  <h3>充值页三层</h3>
+  <div class="two">
+    <div style="flex:0 0 46%">
+      <div class="fe">
+        <div class="hd">Wallet</div>
+        <div class="bal">₱ 1,280.00</div>
+        <div class="tabs" style="position:relative"><span class="on">All</span><span>E-Wallets</span><span>Banks</span><span class="pin" style="left:96%;top:50%">1</span></div>
+        <div class="box"><div class="t">Payment Methods</div><span class="pin" style="left:96%;top:12px">2</span>
+          <div class="tl"><span>GCash<em>+5%</em></span><span>Maya</span><span class="sel">Bank</span><span>QRPH</span><span class="mt">Transfer</span><span>Redeem Code</span></div></div>
+        <div class="box"><div class="t">Payment Bank</div><span class="pin" style="left:96%;top:12px">3</span>
+          <div class="tl"><span class="sel">BDO<em>+5%</em></span><span>BPI</span><span class="mt">Metrobank</span></div></div>
+        <div class="box"><div class="t">Payment Amount</div><div class="amt"><span>+100</span><span>+500</span><span>+1000</span></div><div class="btn">Submit</div></div>
+      </div>
+      <div class="mockcap">示意图 · 会员点了 Bank 入口、选了 BDO 子渠道</div>
+    </div>
+    <table class="kv" style="flex:1">
+      <tr><td><span class="pn">1</span>分页</td><td>来自「分页类型设定」。入口有勾才会出现在该分页下。</td></tr>
+      <tr><td><span class="pn">2</span>Payment Methods（入口）</td><td>一个入口＝一颗磁贴，图片是入口图示，依排序排列。磁贴角落的 % 是旗下子渠道最高的 Bonus。<br><b>维护遮罩</b>（例 Transfer）＝该会员看得到的子渠道全部维护中，不能点。</td></tr>
+      <tr><td><span class="pn">3</span>Payment Bank（子渠道）</td><td>点入口后出现，一个子渠道一颗磁贴；维护中的子渠道有遮罩、不能点。会员点选后才进入该商户的付款流程（金额、优惠券、送单都沿用现行）。</td></tr>
+      <tr><td>Redeem Code</td><td>兑换码入口：点了之后下方出现兑换功能，没有 Payment Bank。</td></tr>
+    </table>
+  </div>
+
+  <h3>只剩一个子渠道时：「子渠道前台展示」是／否的差别</h3>
+  <div class="two">
+    <div>
+      <div class="fe">
+        <div class="box"><div class="t">Payment Methods</div><div class="tl"><span class="sel">GCash VIP</span><span>Maya</span><span>Bank</span></div></div>
+        <div class="box"><div class="t">Payment Bank</div><div class="tl"><span>GCash VIP</span></div></div>
+        <div class="note">会员再点一次 GCash VIP，才出现金额区</div>
+      </div>
+      <div class="mockcap">设定「是」：仍出 Payment Bank（一颗）</div>
+    </div>
+    <div>
+      <div class="fe">
+        <div class="box"><div class="t">Payment Methods</div><div class="tl"><span class="sel">GCash VIP</span><span>Maya</span><span>Bank</span></div></div>
+        <div class="box"><div class="t">Payment Amount</div><div class="amt"><span>+100</span><span>+500</span><span>+1000</span></div><div class="btn">Submit</div></div>
+      </div>
+      <div class="mockcap">设定「否」：跳过 Payment Bank，直接进金额区</div>
+    </div>
+  </div>
+
+  <h3>入口会怎么显示（判断顺序）</h3>
+  <table class="grid">
+    <tr><th style="width:20%">前台是否显示</th><th style="width:22%">该会员看得到的子渠道</th><th style="width:18%">入口</th><th>点入口后</th></tr>
+    <tr><td>否</td><td>任意</td><td>不显示</td><td>—</td></tr>
+    <tr><td>是</td><td>0 个</td><td>不显示</td><td>—</td></tr>
+    <tr><td>是</td><td>1 个，维护</td><td>维护遮罩、不能点</td><td>—</td></tr>
+    <tr><td>是</td><td>1 个，正常</td><td>正常</td><td>「否」直接进付款流程；「是」出 Payment Bank 一颗</td></tr>
+    <tr><td>是</td><td>2 个以上，至少一个正常</td><td>正常</td><td>Payment Bank 多颗（维护者有遮罩）</td></tr>
+    <tr><td>是</td><td>2 个以上，全部维护</td><td>维护遮罩、不能点</td><td>—</td></tr>
+  </table>
+  <div class="tip" data-i="💡">子渠道「看得到」的条件：渠道（充值渠道管理（新）在线支付）正常 → 商户正常或维护（不能是停用、已删除、方式不符、已不支援）→ 子渠道状态不是停用 → 会员符合支付层级、VIP 等级、GLife 门槛。<b>兑换码入口</b>只看「前台是否显示」。会员<b>一个入口都看不到</b>时（含兑换码），视同充值全部不显示，点充值会被阻断，提示沿用现行。</div>
+
+  <h3>常见问答（FAQ）</h3>
+  <div class="qa"><div class="q">Q1. 会员说充值页看不到某个入口？</div><div class="a">A：依序检查：① 入口「前台是否显示」是否为「是」；② 列表「子渠道数／商户数」是否为 0／0（没有可用子渠道会自动不显示）；③ 入口有没有勾会员所在的分页；④ 会员是否符合子渠道商户的支付层级、VIP 等级、GLife 门槛；⑤ 会员是不是用旧版 APP（旧版读「充值展示配置」，不读新页签）。</div></div>
+  <div class="qa"><div class="q">Q2. 入口显示「维护中」不能点？</div><div class="a">A：该会员看得到的子渠道全部是维护——可能是子渠道状态设成维护，或商户维护中（含预约维护时段内）。只要有一个子渠道恢复正常，入口就能点。若<b>所有入口</b>同时显示维护，可能是充值渠道管理（新）的在线支付渠道整个设为维护。</div></div>
+  <div class="qa"><div class="q">Q3. 会员点入口后直接进金额页，没有让他选银行／子渠道？</div><div class="a">A：该会员只看得到一个子渠道，且入口「子渠道前台展示」设为「否」，系统直接使用该子渠道。想让会员看到并点选，改成「是」。</div></div>
+  <div class="qa"><div class="q">Q4. 两个会员在同一个入口看到的子渠道不一样？</div><div class="a">A：正常。子渠道依会员的支付层级、VIP 等级、GLife 门槛过滤，看到的数量会因人而异。</div></div>
+  <div class="qa"><div class="q">Q5. 子渠道改回正常了，入口还是不显示？</div><div class="a">A：之前子渠道全部停用保存时，系统已把「前台是否显示」自动改成「否」，不会自动改回。请到入口编辑页手动改回「是」。</div></div>
+  <div class="qa"><div class="q">Q6. 新商户在子渠道的商户下拉找不到？</div><div class="a">A：检查四个条件：充值方式和入口相同（不能留空）、国家币种相同、商户状态正常（不在预约维护时段）、Bank／Transfer 还要商户的银行在字典表属于所选分类。见第 4 章步骤 5。</div></div>
+  <div class="qa"><div class="q">Q7. 子渠道的银行分类下拉找不到某个分类？</div><div class="a">A：该分类已停用，或字典表「充值」页签里还没有任何银行设成这个分类。先到字典表帮银行设定分类。</div></div>
+  <div class="qa"><div class="q">Q8. 字典表的银行删不掉？</div><div class="a">A：这家银行被新或旧页签的子渠道绑定了，提示会说明是哪一边。先到该页删除对应子渠道（新页签也可改选商户）再删。</div></div>
+  <div class="qa"><div class="q">Q9. 商户名称后面出现红色「已不支援」？</div><div class="a">A：只会出现在 Bank、Transfer 入口：该银行上游不再支援、银行被换到其他分类或被删除、或分类被停用。重新选银行分类与商户即可恢复。其他标签见第 8 章。</div></div>
+  <div class="qa"><div class="q">Q10. 旧版 APP 的会员看到的充值页跟新版不一样？</div><div class="a">A：正常。旧版 APP 读「充值展示配置」，新版读「充值展示配置（新）」，两套各自配置。要两边一致，两个页签都要配。</div></div>
+  <div class="qa"><div class="q">Q11. 会员点充值整个被阻断、进不了充值页？</div><div class="a">A：该会员一个入口都看不到（含兑换码），或充值渠道整个停用。检查各入口设定与充值渠道管理（新）的状态。</div></div>
+  <div class="qa"><div class="q">Q12. 兑换码入口要怎么设？</div><div class="a">A：在充值展示配置（新）新增入口，充值方式选「兑换码」，填显示名、图示、分页、排序、前台是否显示即可，没有子渠道。兑换行为沿用既有兑换码活动。</div></div>
+</section>
+
+<!-- ═════════ 10 ═════════ -->
+<section class="chap">
+  <div class="ch"><span class="n">10</span><h2>名词小辞典（白话解释）</h2></div>
+  <table class="kv">
+    <tr><td>充值方式</td><td>入口的分类：GCash、Maya、GrabPay、Bank、QRPH、Transfer、Counter、兑换码。固定选项，后台不能新增。商户也要设定充值方式（不含兑换码）。</td></tr>
+    <tr><td>入口（Payment Methods）</td><td>前台充值页的一颗磁贴。在「充值展示配置（新）」建立，同一充值方式可建多个。</td></tr>
+    <tr><td>子渠道（Payment Bank）</td><td>点入口后让会员选的选项，绑定一个商户（Bank／Transfer 再加银行分类）。</td></tr>
+    <tr><td>银行分类</td><td>把不同三方名称的同一家银行归在一起（例如三种写法的 BDO 都归 BDO）。在「充值银行分类」页签管理，只能停用不能删除。</td></tr>
+    <tr><td>三方银行名称</td><td>上游回传的银行名称，存在字典表「充值」页签。</td></tr>
+    <tr><td>支付类型</td><td>商户／银行所属的上游类型，用来对应「这个商户支援哪些银行」。</td></tr>
+    <tr><td>充值展示配置</td><td>旧页签，所有还没更新到最新版的 APP 读这里。</td></tr>
+    <tr><td>充值展示配置（新）</td><td>新页签，最新版前端与 APP 读这里。</td></tr>
+    <tr><td>前台是否显示</td><td>入口的总开关，最后一关；选否时入口一律不显示。</td></tr>
+    <tr><td>子渠道前台展示</td><td>会员只看得到一个子渠道时，要不要让他再点一次子渠道（是＝要点、否＝直接用）。</td></tr>
+    <tr><td>子渠道数／商户数</td><td>入口底下使用中（正常或维护）的子渠道数与不重复商户数；0／0 时入口自动不显示。</td></tr>
+    <tr><td>最终生效状态</td><td>商户状态与预约维护取较严格的那个；预约维护时段内视同维护。</td></tr>
+    <tr><td>未绑定商户提示</td><td>入口列表上方的黄色提示，列出状态正常、已填充值方式、却还没被任何子渠道绑定的商户。</td></tr>
+  </table>
+  <div class="end">充值配置（新） · 运营/一线操作手册 — 依 OKF-2569 规格 V2.2、操作手册 06 版与测试站后台画面整理（2026-12-07）</div>
+</section>
+
+</body>
+</html>

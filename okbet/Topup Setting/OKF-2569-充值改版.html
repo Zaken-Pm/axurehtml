@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OKBet 充值改版 — 規格書 V2.2（OKF-2569）</title>
+<style>
+:root{
+  --bd:#dcdfe6;--bd2:#ebeef5;--fg:#303133;--fg2:#606266;--fg3:#909399;
+  --blue:#409eff;--bluebg:#ecf5ff;--ok:#67c23a;--okbg:#f0f9eb;
+  --warn:#e6a23c;--warnbg:#fdf6ec;--err:#f56c6c;--errbg:#fef0f0;
+  --mk:#d93b3b;--new:#ff7d1a;--newbg:#fff3e8;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei",sans-serif;background:#eef1f5;color:var(--fg);font-size:13px}
+.wrap{display:flex;min-height:100%}
+.side{width:236px;flex:0 0 236px;background:#fff;border-right:1px solid var(--bd2);padding:10px 0 40px}
+.side .grp{font-size:13.5px;font-weight:600;padding:12px 16px;display:flex;align-items:center;gap:7px;color:var(--fg)}
+.side .grp::before{content:"▾";font-size:11px;color:var(--fg3)}
+.side a{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 14px 11px 30px;color:var(--fg2);text-decoration:none;font-size:13px;cursor:pointer}
+.side a::before{content:"▸";margin-right:6px;color:var(--fg3);font-size:11px}
+.side a:hover{background:#f5f7fa}
+.side a.on{background:var(--bluebg);color:var(--blue);font-weight:600}
+.side a .n{font-size:11px;background:var(--errbg);color:var(--mk);border-radius:9px;padding:1px 7px;font-weight:700}
+.main{flex:1;min-width:0;padding:16px 22px 60px}
+.crumb{font-size:13px;color:var(--fg2);margin:4px 0 12px}
+.crumb b{color:var(--fg)}
+.doc{float:right;font-size:12px;color:var(--fg3)}
+.lgd{background:#fff;border:1px solid var(--bd2);border-radius:6px;padding:8px 14px;font-size:12px;color:var(--fg2);margin-bottom:14px;line-height:1.8}
+.pg{display:none}
+.pg.on{display:block}
+.card{background:#fff;border:1px solid var(--bd2);border-radius:8px;padding:16px 18px;margin-bottom:16px;overflow-x:auto}
+.card h3{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px}
+.card h3 em{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--fg);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.mk{display:inline-flex;min-width:17px;height:17px;border-radius:50%;background:var(--mk);color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center;vertical-align:2px;margin:0 2px;padding:0 3px}
+.tagn{display:inline-block;font-size:11px;background:var(--newbg);color:var(--new);border:1px solid var(--new);border-radius:3px;padding:0 6px;font-weight:600;margin-left:6px;vertical-align:1px}
+.lt{width:100%;border-collapse:collapse;font-size:12.5px;text-align:center}
+.lt th,.lt td{border:1px solid var(--bd2);padding:8px 9px;vertical-align:middle}
+.lt th{background:#f5f7fa;color:var(--fg2);font-weight:600;white-space:nowrap}
+.lt td{color:var(--fg2)}
+.lt th.nw{background:var(--newbg);color:var(--new)}
+.chip{display:inline-block;font-size:11.5px;border-radius:3px;padding:1px 8px;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.mt{background:var(--warnbg);color:var(--warn)}
+.chip.off{background:var(--errbg);color:var(--err)}
+.chip.gy{background:#f4f4f5;color:var(--fg3)}
+.lnk{color:var(--blue);cursor:pointer;margin:0 4px;white-space:nowrap}
+.lnk.red{color:var(--err)}
+.btn{display:inline-flex;align-items:center;height:30px;padding:0 15px;border-radius:4px;border:1px solid var(--bd);background:#fff;color:var(--fg2);font-size:12.5px;cursor:pointer;margin-right:8px;white-space:nowrap}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.sel{display:inline-flex;align-items:center;justify-content:space-between;height:30px;min-width:130px;border:1px solid var(--bd);border-radius:4px;background:#fff;padding:0 9px;color:var(--fg2);font-size:12.5px;gap:8px;white-space:nowrap}
+.sel i{font-style:normal;color:#c0c4cc;font-size:11px}
+.sel.ro{background:#f5f7fa;color:var(--fg3)}
+select.sel{appearance:auto;cursor:pointer;color:var(--fg)}
+.img{display:inline-block;width:26px;height:26px;border-radius:5px;background:linear-gradient(135deg,#f3cf5c,#e2a33d);vertical-align:middle}
+.img.b{background:linear-gradient(135deg,#6aa9e9,#3c7bd9)}
+.img.g{background:linear-gradient(135deg,#7bd389,#2e9e4e)}
+.img.wide{width:52px;height:18px;border-radius:3px}
+.tabs{display:flex;border-bottom:2px solid var(--bd2);margin-bottom:14px}
+.tabs span{padding:8px 18px;font-size:13px;color:var(--fg2);cursor:pointer;margin-bottom:-2px;border-bottom:2px solid transparent}
+.tabs span.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.tabs span .tagn{padding:0 6px;margin:0 0 0 6px;border-bottom:none;font-size:11px;cursor:default}
+.vlog td.l{line-height:1.9}
+.vlog a[data-go]{color:var(--blue);text-decoration:underline;cursor:pointer}
+.dlg{border:1px solid var(--bd2);border-radius:8px;max-width:820px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--bd2);font-size:14.5px;font-weight:600}
+.dh span{color:var(--fg3);font-weight:400;cursor:pointer}
+.db{padding:16px 22px 8px}
+.df{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--bd2)}
+.fr{display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:center;padding:5px 0}
+.fr label{text-align:right;color:var(--fg2);font-size:13px}
+.fr label .req{color:var(--err);margin-right:2px}
+.fc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.in{height:30px;min-width:220px;max-width:420px;flex:1;border:1px solid var(--bd);border-radius:4px;background:#fff;padding:0 9px;font-size:12.5px;color:var(--fg);display:flex;align-items:center;justify-content:space-between}
+.in.ro{background:#f5f7fa;color:var(--fg3)}
+.in i{font-style:normal;color:#c0c4cc;font-size:11px}
+.rd{display:flex;gap:16px;align-items:center}
+.rd span{display:inline-flex;align-items:center;gap:5px;color:var(--fg2);font-size:12.5px;cursor:pointer}
+.rd b{width:13px;height:13px;border-radius:50%;border:1px solid #b9bfc9;background:#fff;font-weight:400}
+.rd b.on{border-color:var(--blue);box-shadow:inset 0 0 0 2.5px #fff,inset 0 0 0 8px var(--blue)}
+.rd span.sel2{color:var(--blue)}
+.up{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:4px;background:var(--blue);color:#fff;font-size:12px;cursor:pointer;white-space:nowrap}
+.up.sm{height:24px;padding:0 8px;font-size:11px}
+.thumb{position:relative;width:52px;height:52px;border-radius:8px;display:inline-block;vertical-align:middle}
+.thumb.wide{width:110px;height:36px;border-radius:5px}
+.thumb .del{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:var(--err);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+.hintR{color:var(--err);font-size:11.5px;line-height:1.6;flex-basis:100%}
+.hintG{color:var(--fg3);font-size:11.5px;flex-basis:100%;line-height:1.7}
+.sep{font-size:12.5px;color:var(--fg2);font-weight:600;border-top:1px dashed var(--bd);padding-top:10px;margin-top:8px}
+.adj{border:1px solid var(--bd2);border-radius:8px;background:#fff;padding:14px 18px;margin-bottom:26px}
+.adj h4{margin:0 0 8px;font-size:13.5px}
+.adj li{margin:7px 0;line-height:1.8;color:var(--fg2)}
+.adj b{color:var(--fg)}
+.adj .sub{margin:4px 0 0 0;padding-left:0;list-style:none}
+.adj .sub li{margin:3px 0}
+.st2{width:100%;border-collapse:collapse;font-size:12px;text-align:center}
+.st2 th,.st2 td{border:1px solid var(--bd2);padding:6px 8px;vertical-align:middle}
+.st2 th{background:#f5f7fa;color:var(--fg2);white-space:nowrap}
+.st2 td.l{text-align:left}
+.ckl{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--fg2)}
+.ckl span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ckl i{font-style:normal;width:13px;height:13px;border:1px solid #b9bfc9;border-radius:2px;display:inline-block;background:#fff}
+.ckl i.on{background:var(--blue);border-color:var(--blue);position:relative}
+.ckl i.on::after{content:"✓";color:#fff;font-size:10px;position:absolute;left:1.5px;top:-1.5px}
+.alertbar{border:1px solid #f3d19e;background:var(--warnbg);color:var(--warn);border-radius:4px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+.prompt{border:1px solid var(--bd2);border-radius:8px;max-width:420px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.1);padding:16px 20px}
+.prompt .t{font-size:15px;font-weight:600;margin-bottom:12px}
+.prompt .m{color:var(--fg2);line-height:1.9;display:flex;gap:8px}
+.prompt .m i{font-style:normal;color:var(--warn);font-size:16px}
+.prompt .f{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+.q{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;font-weight:700;margin-left:4px;cursor:help;position:relative;vertical-align:1px}
+.q .tip{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:#303133;color:#fff;font-size:12px;line-height:1.8;padding:8px 10px;border-radius:4px;white-space:nowrap;z-index:5;text-align:left;font-weight:400}
+.q.lft .tip{left:-6px;transform:none}
+.q.lft .tip::after{left:12px;transform:none}
+.q .tip::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#303133;border-bottom:0}
+.q:hover .tip{display:block}
+.ft{margin:8px 0;overflow-x:auto}
+.ft__lane{display:flex;align-items:stretch;min-width:760px}
+.ft__q{background:#1e3a8a;color:#fff;border-radius:5px;padding:10px 12px;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex-shrink:0;width:160px;line-height:1.5}
+.ft__q small{display:block;font-weight:400;font-size:10.5px;opacity:.85}
+.ft__q.nw{outline:2px solid var(--new)}
+.ft__br{display:flex;flex-direction:column;gap:8px;padding-left:26px;position:relative;flex:1}
+.ft__br::before{content:"";position:absolute;left:12px;top:12px;bottom:12px;width:2px;background:#cbd5e1}
+.ft__b{display:flex;align-items:center;gap:10px;position:relative}
+.ft__b::before{content:"";position:absolute;left:-14px;top:50%;width:14px;height:2px;background:#cbd5e1}
+.ft__s{width:66px;text-align:center;flex-shrink:0}
+.ft__r{background:#fff;border:1px solid var(--bd2);border-radius:5px;padding:8px 12px;font-size:12px;flex:1;min-width:200px;color:var(--fg2)}
+.ft__r.stop{border-left:4px solid #dc2626}
+.ft__r.mt{border-left:4px solid #d97706}
+.ft__r.ok{border-left:4px solid #16a34a}
+.ft__n{display:flex;flex-direction:column;gap:8px;flex:1}
+.tagd{display:inline-block;font-size:11.5px;background:var(--errbg);color:var(--err);border-radius:3px;padding:1px 6px;margin-left:2px;white-space:nowrap;vertical-align:middle}
+.tagd.mt{background:var(--warnbg);color:var(--warn)}
+code{background:#f5f7fa;border:1px solid var(--bd2);border-radius:3px;padding:0 5px;font-size:12px}
+/* 可互動區 */
+.demo{border:1px dashed var(--new);border-radius:8px;padding:12px 14px;background:#fffdfa;margin-top:10px}
+.demo .dt{font-size:12px;color:var(--new);font-weight:600;margin-bottom:8px}
+.demo table.lt td{padding:6px 7px}
+.demo input[type=number]{width:60px;height:26px;border:1px solid var(--bd);border-radius:4px;padding:0 6px;font-size:12px}
+.demo select{height:26px;border:1px solid var(--bd);border-radius:4px;background:#fff;font-size:12px;padding:0 6px;color:var(--fg);max-width:190px}
+.demo .ckl i{cursor:pointer}
+/* 後台↔前台 連動 */
+.sync{display:grid;grid-template-columns:minmax(420px,1fr) minmax(360px,440px);gap:16px;align-items:start}
+.cfgbox{border:1px solid var(--bd2);border-radius:8px;background:#fff;padding:10px 12px;margin-bottom:10px}
+.cfgbox .ch{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;margin-bottom:6px;flex-wrap:wrap}
+.cfgbox .ch .sel{height:26px;min-width:0;font-size:12px}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2);cursor:pointer}
+.sw i{width:34px;height:18px;border-radius:9px;background:#dcdfe6;position:relative;display:inline-block;transition:.15s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.15s}
+.sw i.on{background:var(--blue)}
+.sw i.on::after{left:18px}
+/* 前台示意 */
+.ftabs{display:flex;gap:6px;margin-bottom:8px}
+.ftabs span{padding:5px 12px;border:1px solid var(--bd);border-radius:14px;font-size:12px;color:var(--fg2);cursor:pointer;background:#fff}
+.ftabs span.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.fe{border:1px solid #d9dde5;border-radius:12px;background:#f3f5f9;padding:10px;font-family:"Helvetica Neue",Arial,sans-serif}
+.fe.pc{display:grid;grid-template-columns:118px 1fr;gap:10px}
+.fe.pc .fhead{grid-column:1/-1;text-align:center;font-weight:700;font-size:15px;color:#1f2d3d;padding:4px 0 6px;position:relative}
+.fe.pc .fhead i{position:absolute;right:4px;top:2px;font-style:normal;color:#9aa3b2}
+.fe.pc .fnav{background:#fff;border-radius:10px;padding:8px}
+.fe.pc .fnav div{padding:8px 10px;border-radius:7px;font-size:12.5px;color:#4a5568;margin-bottom:4px}
+.fe.pc .fnav div.on{background:#2f6fed;color:#fff;font-weight:600}
+.fe.h5{max-width:340px}
+.fe.h5 .fhead{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;color:#1f2d3d;padding:2px 4px 8px}
+.fe.h5 .fhead i{font-style:normal;color:#9aa3b2;font-size:12px;font-weight:400}
+.fbal{background:#e7f0ff;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#2f6fed;font-size:14px;margin-bottom:8px}
+.fbal span{background:#2f6fed;color:#fff;font-size:10.5px;font-weight:600;border-radius:12px;padding:3px 9px}
+.fbox{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.fbox .ft{font-size:12.5px;font-weight:700;color:#1f2d3d;margin-bottom:8px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;height:44px;border:1px solid #e1e5ec;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#2d3748;cursor:pointer;text-align:center;padding:0 4px;overflow:hidden}
+.tile .lg{position:absolute;inset:0;opacity:.14}
+.tile.on{border:1.5px solid #2f6fed;background:#f1f6ff}
+.tile.mt{cursor:not-allowed;color:#8a93a3}
+.tile.mt .veil{position:absolute;inset:0;background:rgba(80,90,110,.72);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;gap:4px}
+.tile.sub{height:40px;font-size:11px}
+.famt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.famt span{height:30px;border:1px solid #e1e5ec;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#2d3748;background:#fff}
+.fsub{cursor:pointer;height:34px;border-radius:8px;background:#2f6fed;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;margin-top:8px}
+.fnote{font-size:11.5px;color:var(--fg2);background:#fff7e6;border:1px solid #ffe3b0;border-radius:6px;padding:7px 10px;line-height:1.7;margin-top:8px}
+.fnote b{color:var(--new)}
+.fempty{color:#9aa3b2;font-size:12px;text-align:center;padding:14px 0}
+/* 流程圖 */
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:760px}
+.fl{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start}
+.fl .lv{background:#f5f7fa;border:1px solid var(--bd2);border-radius:6px;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--fg2);text-align:center}
+.fl .lv small{display:block;font-weight:400;color:var(--fg3);font-size:11px;margin-top:2px}
+.fl .nd{border:1px solid var(--bd);border-radius:6px;background:#fff;padding:8px 12px;font-size:12.5px;line-height:1.8;color:var(--fg2)}
+.fl .nd.nw{border-color:var(--new);background:var(--newbg)}
+.fl .nd b{color:var(--fg)}
+.fl .nd .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.fl .nd .r span{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--bd2);border-radius:4px;padding:2px 8px;font-size:12px}
+.arrow{text-align:center;color:var(--fg3);font-size:16px;padding:2px 0;grid-column:1/-1}
+.arrow.off{margin-left:162px;text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="side">
+    <div class="grp">OKF-2569 OKBet 充值改版<div style="font-size:12px;font-weight:600;color:var(--blue);margin-top:2px">V2.2｜2026-11-10</div></div>
+    <a data-p="p0" class="on">需求目的與範圍</a>
+    <a data-p="p1">後台｜銀行字典表<span class="n">2</span></a>
+    <a data-p="p2">後台｜在線商戶配置（新）充值 TAB<span class="n">3</span></a>
+    <a data-p="p3">後台｜充值展示配置（新）TAB<span class="n">8</span></a>
+    <a data-p="p4">前台｜充值頁（PC／H5）<span class="n">3</span></a>
+    <a data-p="p5">顯示判斷流程<span class="n">1</span></a>
+    <a data-p="p6">上線順序<span class="n">1</span></a>
+    <a data-p="p7">版本更新紀錄</a>
+  </nav>
+
+  <div class="main">
+    <div class="crumb"><span class="doc">OKF-2569｜okbet_充值改版｜<b style="color:var(--blue)">V2.2</b>（_68）｜2026-11-10</span><b id="crumbName">需求目的與範圍</b></div>
+    <div class="lgd">紅圈數字 <span class="mk">1</span>＝本次調整項，對照各頁下方「本次調整」逐條說明。<span class="tagn">本次新增</span>＝本次新增的欄位、頁籤或畫面。橘色虛線框＝可互動示意，可直接點選操作看畫面變化。畫面未標記處維持現狀，不在本單範圍。</div>
+
+    <!-- ══════════ 0 需求目的與範圍 ══════════ -->
+    <section class="pg on" id="p0">
+      <div class="card"><h3><em>①</em>需求目的</h3>
+        <ol style="margin:0;padding-left:20px;line-height:2;color:var(--fg2)">
+          <li>前台充值入口改為依「充值方式」展示（GCash／Maya／GrabPay／Bank／QRPH／Transfer／Counter／兌換碼）。
+            <ul style="list-style:none;padding-left:18px;margin:0">
+              <li>・會員點入口後選子渠道或直接進入下一步，不再以商戶作為入口。</li>
+            </ul>
+          </li>
+          <li>管理後台「在線商戶配置（新）」充值 TAB 新增「充值方式」欄位，標示每個商戶歸屬的充值方式。</li>
+          <li>管理後台「在線支付展示配置（新）」新增頁籤「充值展示配置（新）」。
+            <ul style="list-style:none;padding-left:18px;margin:0">
+              <li>・以充值方式為入口、以子渠道（銀行＋商戶，或僅商戶）為展示單位進行設定。</li>
+              <li>・入口筆數、每筆入口的子渠道筆數、同一商戶或銀行被綁定的次數皆不限制。</li>
+              <li>・每筆入口可設定「子渠道前台展示」：該會員只能看到一個子渠道時，點入口後是否仍需點擊該子渠道。</li>
+            </ul>
+          </li>
+          <li>新頁籤的入口充值方式另含「兌換碼」。
+            <ul style="list-style:none;padding-left:18px;margin:0">
+              <li>・入口不綁商戶與子渠道，會員點入口後於充值頁展示兌換功能。</li>
+              <li>・兌換功能本身沿用既有兌換碼活動。</li>
+            </ul>
+          </li>
+          <li>「銀行字典表」新增「充值银行分类」TAB；充值 TAB 新增「银行分类」欄位與刪除功能，「种类」改放「支付类型」，新增依支付類型匯入銀行。</li>
+          <li>商戶三態與預約維護沿用 OKF-2269：預約維護時段內的商戶視同維護，經子渠道反映到前台入口。</li>
+        </ol>
+      </div>
+      <div class="card"><h3><em>②</em>充值方式清單</h3>
+        <table class="st2" style="max-width:720px">
+          <tr><th>充值方式</th><th>子渠道選法</th><th>說明</th></tr>
+          <tr><td>GCash</td><td>選商戶</td><td class="l" rowspan="4">子渠道只選商戶，不選銀行。</td></tr>
+          <tr><td>Maya</td><td>選商戶</td></tr>
+          <tr><td>GrabPay</td><td>選商戶</td></tr>
+          <tr><td>QRPH</td><td>選商戶</td></tr>
+          <tr><td>Bank</td><td>先選銀行，再選商戶</td><td class="l">銀行來源為「銀行字典表」充值银行分类 TAB。</td></tr>
+          <tr><td>Transfer</td><td>先選銀行，再選商戶</td><td class="l">銀行來源為「銀行字典表」充值银行分类 TAB。會員自行轉帳到指定帳戶、或送單後跳轉至第三方 APP／頁面完成付款的方式。目前確定歸入的商戶：PayCools-BankTrans。</td></tr>
+          <tr><td>Counter</td><td>選商戶</td><td class="l">子渠道只選商戶，不選銀行。此類商戶不屬於 GCash／Maya／GrabPay／Bank／QRPH，且本身沒有子渠道（銀行）可選；會員跳轉至該商戶的支付頁面（櫃台）完成付款。</td></tr>
+          <tr><td>兌換碼</td><td>無子渠道</td><td class="l">只在新頁籤的入口可選，商戶配置不可選。入口不綁商戶與銀行，會員點入口後展示兌換功能。</td></tr>
+        </table>
+        <div class="hintG" style="margin-top:8px">充值方式清單不做後台頁面，選項由後端提供，後續若要新增由後端處理。商戶配置的充值方式下拉不含兌換碼，新頁籤入口的充值方式下拉含兌換碼。既有商戶各自歸屬哪一種充值方式，由 RD 依下方分類原則判斷後帶入；判斷不了的留空。</div>
+      </div>
+      <div class="card"><h3><em>③</em>充值方式分類原則</h3>
+        <div class="hintG" style="margin-bottom:8px">分類依據為「會員實際用什麼工具付款」，不看商戶名稱、不看第三方公司。</div>
+        <table class="st2" style="max-width:760px">
+          <tr><th style="width:110px">充值方式</th><th>歸入條件</th><th>例</th></tr>
+          <tr><td>GCash</td><td class="l">會員以 GCash 錢包付款的商戶，不分付款頁型態（QRPH、直連、小程序皆同）</td><td class="l">V5Pay充值 - GCash、wow_GCASH</td></tr>
+          <tr><td>Maya</td><td class="l">會員以 Maya 錢包付款的商戶</td><td class="l">PayCools支付 - PAYMAYA</td></tr>
+          <tr><td>GrabPay</td><td class="l">會員以 GrabPay 錢包付款的商戶</td><td class="l">GrabPaytest</td></tr>
+          <tr><td>Bank</td><td class="l">會員先選銀行、再以該銀行網銀付款的商戶；此類商戶會回傳銀行清單</td><td class="l">FortunePay支付、ARX-2143-储值</td></tr>
+          <tr><td>QRPH</td><td class="l">會員以 QRPH 掃碼付款、不限定特定錢包或銀行的商戶</td><td class="l">PayCools支付-QRPH、coins-qrph-okbet</td></tr>
+          <tr><td>Transfer</td><td class="l">不屬於上列五種、且有子渠道可選的商戶</td><td class="l">PayCools-BankTrans（確定）</td></tr>
+          <tr><td>Counter</td><td class="l">不屬於上列五種、且沒有子渠道可選的商戶</td><td class="l">FortunePay-FPAY（確定）</td></tr>
+        </table>
+      </div>
+      <div class="card"><h3><em>④</em>範圍</h3>
+        <table class="st2" style="max-width:760px">
+          <tr><th style="width:110px">範圍內</th><td class="l">管理後台：銀行字典表（新增充值银行分类 TAB；充值 TAB 新增银行分类欄位與刪除功能、种类改放支付类型、依支付類型匯入銀行）、在線商戶配置（新）充值 TAB、在線支付展示配置（新）新頁籤；「充值展示配置」頁籤：子渠道「商户已不支援」者新增删除、帶入商戶時與字典表一致性檢查<br>前台：PC、H5、APP 充值頁入口與子渠道展示；新版前端／APP 上線前，前台維持現狀（讀「充值展示配置」頁籤）</td></tr>
+          <tr><th>範圍外<br>（維持現狀）</th><td class="l">「充值展示配置」「分页类型设定」頁籤的功能（除子渠道新增删除外）<br>充值頁其餘區塊（金額、優惠券、送單後流程）<br>提款側全部<br>WOWGames：前端未更換接口，仍讀「充值展示配置」頁籤（V2），不受本單影響</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════ 1 銀行字典表 ══════════ -->
+    <section class="pg" id="p1">
+      <div class="card"><h3><em>①</em>充值 TAB 列表</h3>
+        <div class="tabs"><span class="on">充值</span><span>充值银行分类<span class="tagn">本次新增</span></span><span>提款</span></div>
+        <div class="bar"><span class="btn pri">新增</span></div>
+        <table class="lt">
+          <tr><th>#</th><th>银行分类<span class="mk">1</span><span class="tagn">本次新增</span></th><th>三方银行名称<span class="mk">1</span></th><th>银行代码</th><th>支付类型<span class="tagn">本次新增</span></th><th>更新时间</th><th>操作</th></tr>
+          <tr><td>583</td><td>BDO</td><td>Banco De Oro Unibank</td><td>bdo</td><td>PayCools支付-BankTrans</td><td>2026-10-19 11:49:46</td><td><span class="lnk">编辑</span> <span class="lnk">删除</span></td></tr>
+          <tr><td>584</td><td>BDO</td><td>BDO</td><td>BDO</td><td>PayCools支付-BankTrans</td><td>2026-10-19 11:49:46</td><td><span class="lnk">编辑</span> <span class="lnk">删除</span></td></tr>
+          <tr><td>586</td><td>BDO</td><td>BDO Online Bank Transfer</td><td>BDOOBP</td><td>PayCools支付-BankTrans</td><td>2026-10-20 15:51:48</td><td><span class="lnk">编辑</span> <span class="lnk">删除</span></td></tr>
+          <tr><td>585</td><td>BPI</td><td>BPI</td><td>bpi</td><td>PayCools支付-BankTrans</td><td>2026-10-20 15:51:48</td><td><span class="lnk">编辑</span> <span class="lnk">删除</span></td></tr>
+          <tr><td>1091</td><td>Metrobank（已停用）</td><td>GCash</td><td>GCASH</td><td>Coins_QRPH</td><td>2026-10-19 13:19:27</td><td><span class="lnk">编辑</span> <span class="lnk">删除</span></td></tr>
+        </table>
+        <div class="hintG" style="margin-top:8px">示意：不同三方名稱的 BDO 三筆各自保留，银行分类都設為 BDO；GCash 那筆原本設定的分類已被停用，顯示「Metrobank（已停用）」。</div>
+        <div class="dlg" style="margin-top:12px;max-width:520px"><div class="dh">编辑银行<span>×</span></div><div class="db">
+          <div class="fr" style="grid-template-columns:110px 1fr"><label>支付类型:</label><div class="fc"><div class="in ro" style="max-width:240px">PayCools支付-BankTrans</div><span class="tagn">本次新增</span></div></div>
+          <div class="fr" style="grid-template-columns:110px 1fr"><label><span class="req">*</span>三方银行名称:</label><div class="fc"><div class="in" style="max-width:240px">Banco De Oro Unibank</div></div></div>
+          <div class="fr" style="grid-template-columns:110px 1fr"><label><span class="req">*</span>银行代码:</label><div class="fc"><div class="in" style="max-width:240px">bdo</div></div></div>
+          <div class="fr" style="grid-template-columns:110px 1fr;background:var(--newbg);border-radius:6px"><label>银行分类:<span class="mk">1</span></label><div class="fc"><div class="in" style="max-width:240px">BDO<i>▾</i></div><span class="tagn">本次新增</span></div></div>
+        </div><div class="df"><span class="btn">取 消</span><span class="btn pri">确 定</span></div></div>
+        <div class="hintG" style="margin-top:8px">編輯彈窗新增「银行分类」下拉，位置在「银行代码」之後；「种类」刪除，新增「支付类型」放在最上方，唯讀。下拉不列停用的分類；原本已選定的停用分類仍顯示「分類名稱（已停用）」，重新保存時必須改選可用的分類。</div>
+        <div class="dlg" style="margin-top:12px;max-width:640px"><div class="dh">新增银行<span>×</span></div><div class="db">
+          <div class="fr" style="grid-template-columns:110px 1fr"><label><span class="req">*</span>支付类型:</label><div class="fc"><div class="in" style="max-width:240px">PayCools支付-BankTrans<i>▾</i></div></div></div>
+          <div class="sep" style="margin-top:8px">支援銀行<span class="q lft">?<span class="tip">已存入字典表的银行不会显示在此<br>此处仅新增尚未存入字典表的银行</span></span></div>
+          <table class="lt">
+            <tr><th><span class="req">*</span>三方银行名称</th><th><span class="req">*</span>银行代码</th><th>银行分类</th></tr>
+            <tr><td><div class="in" style="max-width:220px;margin:0 auto">Banco De Oro Unibank</div></td><td><div class="in" style="max-width:120px;margin:0 auto">bdo</div></td><td><div class="in" style="max-width:160px;margin:0 auto;color:var(--fg2)">请选择<i>▾</i></div></td></tr>
+            <tr><td><div class="in" style="max-width:220px;margin:0 auto">Bank of the Philippine Islands</div></td><td><div class="in" style="max-width:120px;margin:0 auto">bpi</div></td><td><div class="in" style="max-width:160px;margin:0 auto;color:var(--fg2)">请选择<i>▾</i></div></td></tr>
+            <tr><td><div class="in" style="max-width:220px;margin:0 auto">Metropolitan Bank</div></td><td><div class="in" style="max-width:120px;margin:0 auto">mbtc</div></td><td><div class="in" style="max-width:160px;margin:0 auto;color:var(--fg2)">请选择<i>▾</i></div></td></tr>
+          </table>
+        </div><div class="df"><span class="btn">取 消</span><span class="btn pri">确 定</span></div></div>
+        <div class="hintG" style="margin-top:8px">示意：選了 PayCools支付-BankTrans 後，只列出它底下還不在字典表的三筆；三方银行名称、银行代码為必填輸入框（預帶上游回傳值），银行分类預設為空、可在此先選。</div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px">
+          <div style="flex:1;min-width:280px;max-width:380px"><div class="hintG" style="margin-bottom:6px">刪除未被子渠道綁定的銀行</div>
+            <div class="prompt"><div class="t">提示</div>
+              <div class="m"><i>!</i><div>确认删除吗？</div></div>
+              <div class="f"><span class="btn">取 消</span><span class="btn pri">确 定</span></div>
+            </div>
+          </div>
+          <div style="flex:1;min-width:280px;max-width:380px"><div class="hintG" style="margin-bottom:6px">刪除已被「充值展示配置」子渠道綁定的銀行（阻斷）</div>
+            <div class="prompt"><div class="t">提示</div>
+              <div class="m"><i>!</i><div>此银行已绑定于「充值展示配置」的子渠道，无法删除。<br>请先至该页删除对应子渠道后，再进行删除。</div></div>
+              <div class="f"><span class="btn pri">确 定</span></div>
+            </div>
+          </div>
+          <div style="flex:1;min-width:280px;max-width:380px"><div class="hintG" style="margin-bottom:6px">刪除已被「充值展示配置（新）」子渠道綁定的銀行（阻斷）</div>
+            <div class="prompt"><div class="t">提示</div>
+              <div class="m"><i>!</i><div>此银行已绑定于「充值展示配置（新）」的子渠道，无法删除。<br>请先至该页更换商户或删除对应子渠道后，再进行删除。</div></div>
+              <div class="f"><span class="btn pri">确 定</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px">
+          <div style="flex:1;min-width:280px;max-width:380px"><div class="hintG" style="margin-bottom:6px">調整或清空未被子渠道綁定的銀行的分類</div>
+            <div class="hintG" style="padding:10px;border:1px dashed var(--bd);border-radius:6px">不跳提示，編輯彈窗按「确定」直接保存。</div>
+          </div>
+          <div style="flex:1;min-width:280px;max-width:380px"><div class="hintG" style="margin-bottom:6px">調整或清空已被子渠道綁定的銀行的分類</div>
+            <div class="prompt"><div class="t">提示</div>
+              <div class="m"><i>!</i><div>此银行已绑定充值子渠道<br>调整分类后，已绑定的子渠道前台将不再展示<br>是否确认调整？</div></div>
+              <div class="f"><span class="btn">取 消</span><span class="btn pri">确 定</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><h3><em>②</em>充值银行分类 TAB<span class="mk">2</span><span class="tagn">本次新增</span></h3>
+        <div class="tabs"><span>充值</span><span class="on">充值银行分类</span><span>提款</span></div>
+        <div class="bar"><span class="btn pri">新增</span></div>
+        <table class="lt">
+          <tr><th>#</th><th>分类名称</th><th>更新时间</th><th>状态</th><th>操作</th></tr>
+          <tr><td>1</td><td>BDO</td><td>2026-11-09 10:00:00</td><td><span class="chip ok">正常</span></td><td><span class="lnk">编辑</span></td></tr>
+          <tr><td>2</td><td>BPI</td><td>2026-11-09 10:00:00</td><td><span class="chip ok">正常</span></td><td><span class="lnk">编辑</span></td></tr>
+          <tr><td>4</td><td>UnionBank</td><td>2026-11-10 09:30:00</td><td><span class="chip ok">正常</span></td><td><span class="lnk">编辑</span></td></tr>
+          <tr><td>3</td><td>Metrobank</td><td>2026-11-10 11:20:00</td><td><span class="chip off">停用</span></td><td><span class="lnk">编辑</span></td></tr>
+        </table>
+        <div class="hintG" style="margin-top:8px">示意：正常的在前；停用的排在最下面，依更新時間由早到晚，最近停用的在最底。操作只有「编辑」，沒有刪除。</div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px">
+          <div class="dlg" style="flex:1;min-width:300px;max-width:400px"><div class="dh">新增银行分类<span>×</span></div><div class="db">
+            <div class="fr" style="grid-template-columns:80px 1fr"><label><span class="req">*</span>分类名称:</label><div class="fc"><div class="in"></div></div></div>
+            <div class="fr" style="grid-template-columns:80px 1fr"><label><span class="req">*</span>状态:</label><div class="fc"><div class="rd"><span class="sel2"><b class="on"></b>正常</span><span><b></b>停用</span></div></div></div>
+          </div><div class="df"><span class="btn">取 消</span><span class="btn pri">确 定</span></div></div>
+          <div class="dlg" style="flex:1;min-width:300px;max-width:400px"><div class="dh">编辑银行分类<span>×</span></div><div class="db">
+            <div class="fr" style="grid-template-columns:80px 1fr"><label><span class="req">*</span>分类名称:</label><div class="fc"><div class="in">BDO</div></div></div>
+            <div class="fr" style="grid-template-columns:80px 1fr"><label><span class="req">*</span>状态:</label><div class="fc"><div class="rd"><span class="sel2"><b class="on"></b>正常</span><span><b></b>停用</span></div></div></div>
+          </div><div class="df"><span class="btn">取 消</span><span class="btn pri">确 定</span></div></div>
+        </div>
+        <div class="hintG" style="margin-top:8px">新增與編輯彈窗欄位：分类名称（必填）、状态（正常／停用，預設正常），標題分別為「新增银行分类」「编辑银行分类」。</div>
+      </div>
+      <div class="adj"><h4>本次調整</h4><ol>
+        <li><span class="mk">1</span><b>充值 TAB 新增銀行分類與刪除</b>
+          <ul class="sub">
+            <li>・原「银行名称」改為「三方银行名称」，用來存放三方回傳的銀行名稱。</li>
+            <li>・「种类」欄刪除，原位置改放「支付类型」：值為該銀行所屬上游的支付类型（同在線商戶配置（新）充值 TAB 的支付类型），用於對應上游銀行、防止重複新增；編輯彈窗放在最上方、唯讀。既有資料的支付类型於上線時由 RD 補齊。</li>
+            <li>・新增「新增」功能：彈窗上方選「支付类型」（來源為在線商戶配置（新）充值 TAB 的支付类型；沒有銀行子渠道的、或銀行皆已在字典表內的支付类型不列出），選定後下方「支援銀行」列出該支付類型底下尚未在字典表的銀行，一列一筆：三方银行名称、银行代码為必填輸入框（預帶上游回傳值）、银行分类下拉預設為空；「支援銀行」旁有「?」提示：已存入字典表的银行不会显示在此／此处仅新增尚未存入字典表的银行；無勾選框，按「确定」全部新增。</li>
+            <li>・配置順序：新商戶可直接在「充值展示配置」配置，帶入商戶時字典表會自動匯入該商戶的銀行，之後到「充值展示配置（新）」配置只需先在字典表設定银行分类，不用再匯入。若先在「充值展示配置（新）」配置，須先在字典表用「新增」匯入該支付类型的銀行；之後再到「充值展示配置」配置時，會檢查自動帶出的子渠道與字典表是否一致，缺少者自動補建，多出者不刪除。</li>
+            <li>・新增「银行分类」欄位：下拉選擇，來源為「充值银行分类」TAB，將不同三方名稱的銀行分類到同一個分類內；每一筆由營運自行設定，既有資料上線後亦由營運設定。下拉不列停用的分類；原本已選定的停用分類仍顯示「分類名稱（已停用）」，重新保存時必須改選可用的分類。</li>
+            <li>・新增「删除」功能，可刪除該筆銀行。本 TAB 為「充值展示配置」（V2）與「充值展示配置（新）」（V3）共用，刪除時先判斷「充值展示配置」有無子渠道綁定，再判斷「充值展示配置（新）」；兩邊都未綁定才跳「确认删除吗？」，確定後刪除；任一邊有綁定則阻斷，提示依綁定位置帶入頁名：此银行已绑定于「充值展示配置」的子渠道，无法删除。请先至该页删除对应子渠道后，再进行删除。／此银行已绑定于「充值展示配置（新）」的子渠道，无法删除。请先至该页更换商户或删除对应子渠道后，再进行删除。兩邊都綁定時兩段都列。</li>
+            <li>・已被子渠道綁定的銀行，調整或清空「银行分类」時跳：此银行已绑定充值子渠道／调整分类后，已绑定的子渠道前台将不再展示／是否确认调整？未被綁定時不跳提示，直接保存。</li>
+          </ul>
+        </li>
+        <li><span class="mk">2</span><b>新增「充值银行分类」TAB</b>
+          <ul class="sub">
+            <li>・可新增、編輯銀行分類，欄位：分类名称、状态（正常／停用，預設正常）；不提供刪除。用於將「充值」TAB 內的銀行分類。</li>
+            <li>・改名：「充值」TAB 與子渠道直接顯示新名稱。</li>
+            <li>・停用：停用的分類不出現在「充值」TAB 的银行分类下拉與子渠道的银行分类下拉；已設定該分類的「充值」TAB 銀行，银行分类欄顯示「分類名稱（已停用）」，重新保存時必須改選可用的分類；綁該分類的子渠道標「已不支援」，银行分类欄顯示「分類名稱（已停用）」，重新選擇銀行分類與商戶後恢復；分類改回正常後全部恢復。</li>
+            <li>・列表排序：正常的在前；停用的排在最下面，依更新時間由早到晚，最近停用的在最底。</li>
+          </ul>
+        </li>
+      </ol></div>
+    </section>
+
+    <!-- ══════════ 2 在線支付商戶配置（新） ══════════ -->
+    <section class="pg" id="p2">
+      <div class="card"><h3><em>①</em>列表</h3>
+        <div class="tabs"><span class="on">充值商户</span><span>提款商户</span></div><div class="bar"><span class="sel">All<i>▾</i></span><span class="sel">状态<i>▾</i></span><span class="btn pri">搜索</span><span class="btn pri">新增</span></div>
+        <table class="lt">
+          <tr><th>#</th><th>支付名称</th><th class="nw">充值方式<span class="mk">1</span></th><th>渠道类型</th><th>支付类型</th><th>商户号</th><th>国家</th><th>币种</th><th>支付层级</th><th>VIP 等级</th><th>状态</th><th>预约维护</th><th>操作</th></tr>
+          <tr><td>652</td><td>FortunePay支付</td><td>Bank</td><td>212 - FortunePay（充值）</td><td>FortunePay</td><td>FP-8821</td><td>菲律宾</td><td>PHP</td><td>默认层,第二层</td><td>全部</td><td><span class="chip ok">正常</span></td><td>2026-11-01 02:00 ～ 2026-11-01 06:00<br>＋</td><td><span class="lnk">编辑</span><span class="lnk">删除</span></td></tr>
+          <tr><td>1038</td><td>V5Pay充值 - GCash</td><td>GCash</td><td>204 - Gcash（充值）</td><td>V5Pay - GCash</td><td>V5-7731</td><td>菲律宾</td><td>PHP</td><td>全部</td><td>全部</td><td><span class="chip ok">正常</span></td><td>＋</td><td><span class="lnk">编辑</span><span class="lnk">删除</span></td></tr>
+          <tr><td>1047</td><td>PayCools支付-BankTrans</td><td>Transfer</td><td>315 - BankTransfer（充值）</td><td>PayCools支付-BankTrans</td><td>92d0…4eb</td><td>菲律宾</td><td>PHP</td><td>全部</td><td>全部</td><td><span class="chip ok">正常</span></td><td>＋</td><td><span class="lnk">编辑</span><span class="lnk red" id="btnDelDemo">删除</span></td></tr>
+          <tr><td>1072</td><td>coins-qrph-复制版</td><td></td><td>326 - dragonpay_qrph（充值）</td><td>Coins_QRPH</td><td>ZTR3…DgjA</td><td>菲律宾</td><td>PHP</td><td>全部</td><td>全部</td><td><span class="chip ok">正常</span></td><td>＋</td><td><span class="lnk">编辑</span><span class="lnk">删除</span></td></tr>
+        </table>
+      </div>
+
+      <div class="card"><h3><em>②</em>新增／編輯彈窗（僅畫有調整的區塊，其餘區塊不變）</h3>
+        <div class="hintG" style="margin-bottom:8px">列表的「预约维护」欄與商戶狀態三態為 OKF-2269 既有功能，本單不動；預約維護時段內該商戶視同維護，效果經子渠道反映到前台。</div>
+        <div class="dlg"><div class="dh">编辑充值商户<span>×</span></div><div class="db">
+          <div class="fr"><label><span class="req">*</span>商户 #:</label><div class="fc"><div class="in ro">1047（自旧分页引入）</div></div></div>
+          <div class="fr"><label><span class="req">*</span>渠道类型:</label><div class="fc"><div class="in ro">315 - BankTransfer（充值）<i>▾</i></div></div></div>
+          <div class="fr"><label>支付类型:</label><div class="fc"><div class="in ro">PayCools支付-BankTrans<i>▾</i></div></div></div>
+          <div class="fr"><label><span class="req">*</span>支付名称:</label><div class="fc"><div class="in">PayCools支付-BankTrans</div></div></div>
+          <div class="fr" style="background:var(--newbg);border-radius:6px"><label>充值方式:<span class="mk">1</span></label><div class="fc"><div class="in" style="max-width:260px">Transfer<i>▾</i></div><span class="tagn">本次新增</span><span class="hintG" style="flex-basis:auto">非必填，可留空。選項由後端提供。</span></div></div>
+          <div class="fr"><label><span class="req">*</span>国家:</label><div class="fc"><div class="in ro" style="max-width:220px">菲律宾<i>▾</i></div></div></div>
+          <div class="fr"><label><span class="req">*</span>币种:</label><div class="fc"><div class="in ro" style="max-width:220px">PHP<i>▾</i></div></div></div>
+          <div class="hintG" style="padding:6px 0 2px">以下區塊（状态、排序、請求／回調、行为、金额、文案、层级）維持現狀。</div>
+        </div><div class="df"><span class="btn">取 消</span><span class="btn pri">确 定</span></div></div>
+      </div>
+
+      <div class="card"><h3><em>③</em>刪除商戶提示（商戶已綁定充值子渠道時）</h3>
+        <div class="demo"><div class="dt">可互動：點上方列表 PayCools支付-BankTrans 那列的「删除」，或直接點下方按鈕</div>
+          <span class="btn sm" id="btnDelDemo2">示範：點「删除」</span>
+          <div id="delPrompt" style="display:none;margin-top:10px">
+            <div class="prompt"><div class="t">提示</div>
+              <div class="m"><i>!</i><div>此商戶已綁定充值子渠道<br>刪除後，已綁定的子渠道前台將不再展示<br>是否確認刪除？</div></div>
+              <div class="f"><span class="btn" id="btnDelCancel">取 消</span><span class="btn pri">确 定</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="adj"><h4>本次調整</h4><ol>
+        <li><span class="mk">1</span><b>新增「充值方式」</b>
+          <ul class="sub">
+            <li>・新增／編輯彈窗：非必填下拉，可留空，位置在「支付名称」與「国家」之間。新增與編輯皆可修改。</li>
+            <li>・選項由後端提供，目前為 GCash／Maya／GrabPay／Bank／QRPH／Transfer／Counter；後續若要新增由後端處理，後台不做維護頁面。</li>
+            <li>・列表：於「支付名称」與「渠道类型」之間新增「充值方式」欄，留空者該格空白。</li>
+            <li>・既有商戶：上線時由 RD 依分類原則判斷各商戶歸屬的充值方式後帶入，判斷不了的留空。</li>
+            <li>・選項不含「兌換碼」；兌換碼只是新頁籤的入口類型，不是商戶。</li>
+            <li>・留空的商戶不會出現在「充值展示配置（新）」子渠道的商戶下拉中；補填後即可選到。</li>
+            <li>・新版前端上線後此欄位生效；舊版前端不讀取此欄位、不受影響。</li>
+          </ul>
+        </li>
+        <li><span class="mk">2</span><b>刪除商戶的提示與標示</b>
+          <ul class="sub">
+            <li>・點「删除」→ 現行確認窗「确认删除吗？」→ 確定後依序判斷：</li>
+            <li>　1. 此商戶為「充值展示配置」頁籤任一筆的顯示商戶 → 阻斷不可刪，提示沿用現行文案：「該商戶已綁定於『在線支付展示配置』，無法刪除。請先至該頁解除綁定（變更顯示商戶）或刪除對應展示設定後，再進行刪除。」</li>
+            <li>　2. 未綁上述、但已綁定於「充值展示配置（新）」任一子渠道 → 彈出上方畫面的警示，確定後才刪除。</li>
+            <li>　3. 兩邊皆未綁定 → 現行刪除流程。</li>
+            <li>・確認刪除後，子渠道不刪除：保留原本選定的商戶並標示「已删除」，前台該子渠道視同不可見。</li>
+          </ul>
+        </li>
+        <li><span class="mk">3</span><b>商戶可重複綁定</b>：同一個商戶可被「充值展示配置（新）」的多個子渠道綁定，同一入口內、不同入口之間皆可，不限次數。</li>
+      </ol></div>
+    </section>
+
+    <!-- ══════════ 3 充值展示配置（新）TAB ══════════ -->
+    <section class="pg" id="p3">
+      <div class="card"><h3><em>①</em>頁籤與列表</h3>
+        <div class="tabs"><span>充值展示配置</span><span class="on">充值展示配置（新）<span class="mk">1</span></span><span>分页类型设定</span></div>
+                        <div class="alertbar">有 2 个状态正常的商户尚未绑定任何子渠道，请及时配置：V5Pay充值 - GCash、GrabPaytest<span class="mk">7</span></div>
+        <div class="bar"><span class="btn pri">新增</span></div>
+        <table class="lt">
+          <tr><th>充值方式</th><th>显示名</th><th>国家</th><th>币种</th><th>入口图示（日间）</th><th>入口图示（夜间）</th><th>分页归属</th><th>排序</th><th>子渠道数／商户数<span class="q">?<span class="tip">只统计使用中（正常或维护）的子渠道与商户<br>子渠道或商户为停用、已删除等状态时不计入<br>点击此栏数字可查看子渠道明细与商户状态</span></span><span class="mk">6</span></th><th>前台是否显示<span class="mk">5</span></th><th>子渠道前台展示<span class="q">?<span class="tip">当会员使用该充值方式时，若只能看到一个子渠道<br>选「是」：点击入口后，仍需点击该子渠道<br>选「否」：点击入口后，默认使用该子渠道，无需再次点选</span></span><span class="mk">4</span></th><th>操作</th></tr>
+          <tr><td>GCash</td><td>GCash<span style="color:var(--blue);font-weight:700;margin-left:6px;cursor:pointer">+</span></td><td>菲律宾</td><td>PHP</td><td><span class="img b wide"></span></td><td><span class="img b wide"></span></td><td>all,ewallet</td><td>1</td><td><span class="lnk" id="btnPop">3／2</span></td><td><span class="chip ok">是</span></td><td><span class="chip gy">否</span></td><td><span class="lnk">编辑</span><span class="lnk">删除</span></td></tr>
+          <tr><td>GCash</td><td>GCash VIP<span style="color:var(--blue);font-weight:700;margin-left:6px;cursor:pointer">+</span></td><td>菲律宾</td><td>PHP</td><td><span class="img b wide"></span></td><td><span class="img b wide"></span></td><td>all,ewallet</td><td>2</td><td><span class="lnk">1／1</span></td><td><span class="chip ok">是</span></td><td><span class="chip ok">是</span></td><td><span class="lnk">编辑</span><span class="lnk">删除</span></td></tr>
+          <tr><td>Bank</td><td>Bank<span style="color:var(--blue);font-weight:700;margin-left:6px;cursor:pointer">+</span></td><td>菲律宾</td><td>PHP</td><td><span class="img wide"></span></td><td><span class="img wide"></span></td><td>all,bank</td><td>3</td><td><span class="lnk">5／2</span></td><td><span class="chip ok">是</span></td><td><span class="chip gy">否</span></td><td><span class="lnk">编辑</span><span class="lnk">删除</span></td></tr>
+          <tr><td>Transfer</td><td>Transfer<span style="color:var(--blue);font-weight:700;margin-left:6px;cursor:pointer">+</span></td><td>菲律宾</td><td>PHP</td><td><span class="img g wide"></span></td><td><span class="img g wide"></span></td><td>all,bank</td><td>9</td><td><span class="lnk">0／0</span></td><td><span class="chip gy">否</span></td><td><span class="chip ok">是</span></td><td><span class="lnk">编辑</span><span class="lnk">删除</span></td></tr>
+          <tr><td>兌換碼</td><td>Redeem Code<span style="color:var(--blue);font-weight:700;margin-left:6px;cursor:pointer">+</span></td><td>菲律宾</td><td>PHP</td><td><span class="img wide" style="background:linear-gradient(135deg,#c48cf0,#8e44ad)"></span></td><td><span class="img wide" style="background:linear-gradient(135deg,#c48cf0,#8e44ad)"></span></td><td>all</td><td>99</td><td>—</td><td><span class="chip ok">是</span></td><td>—</td><td><span class="lnk">编辑</span><span class="lnk">删除</span></td></tr>
+        </table>
+        <div class="demo" id="popWrap"><div class="dt">子渠道數／商戶數 唯讀彈窗：點列表「子渠道数／商户数」的數字後展示（以 GCash 那列的「3／2」為例）</div>
+          <div class="dlg" style="max-width:760px"><div class="dh">子渠道明细 — GCash<span id="btnPopClose">×</span></div><div class="db">
+            <table class="lt">
+              <tr><th>#</th><th>银行分类</th><th>商户</th><th>子渠道状态</th><th>商户状态</th><th>分页归属</th><th>排序</th></tr>
+              <tr><td>1</td><td>—</td><td>V5Pay充值 - GCash</td><td><span class="chip ok">正常</span></td><td><span class="chip mt">维护</span></td><td>all,ewallet</td><td>1</td></tr>
+              <tr><td>2</td><td>—</td><td>PayCools支付-GCash</td><td><span class="chip ok">正常</span></td><td><span class="chip mt">维护</span></td><td>all,ewallet</td><td>2</td></tr>
+              <tr><td>3</td><td>—</td><td>V5Pay充值 - GCash</td><td><span class="chip ok">正常</span></td><td><span class="chip ok">正常</span></td><td>all</td><td>3</td></tr>
+              <tr><td>4</td><td>—</td><td>#1102</td><td><span class="chip off">停用</span></td><td><span class="chip gy">已删除</span></td><td>all,ewallet</td><td>4</td></tr>
+            </table>
+            <div class="hintG" style="margin-top:8px">純讀，不可編輯。列全部子渠道，不分狀態。商户状态顯示商戶的最終生效狀態（正常／维护／停用，預約維護時段內直接顯示「维护」）；商戶出現已删除、方式不符、已不支援時，此欄顯示該標籤字。</div>
+          </div><div class="df"><span class="btn" id="btnPopClose2">关 闭</span></div></div>
+        </div>
+      </div>
+
+      <div class="card"><h3><em>②</em>新增／編輯（獨立分頁）</h3>
+        <div class="bar"><span class="btn">返回列表</span></div>
+        <div class="dlg" style="max-width:none"><div class="db">
+          <div class="fr"><label><span class="req">*</span>充值方式:<span class="mk">2</span></label><div class="fc"><select class="sel" id="dMethod" style="min-width:200px"><option>Bank</option><option>GCash</option><option>Maya</option><option>GrabPay</option><option>QRPH</option><option>Transfer</option><option>Counter</option><option>兌換碼</option></select><span class="hintG" style="flex-basis:auto">新增時選擇，編輯時不可修改。選「兌換碼」時，下方「子渠道前台展示」與「子渠道」區塊不顯示。</span></div></div>
+          <div class="fr"><label><span class="req">*</span>显示名:</label><div class="fc"><div class="in">Bank</div><span class="hintG" style="flex-basis:auto">多語系於列表显示名旁的「+」以「国际化列表」設定。</span></div></div>
+          <div class="fr"><label><span class="req">*</span>国家:</label><div class="fc"><div class="in" style="max-width:220px">菲律宾<i>▾</i></div></div></div>
+          <div class="fr"><label><span class="req">*</span>币种:</label><div class="fc"><div class="in" style="max-width:220px">PHP<i>▾</i></div></div></div>
+          <div class="fr"><label><span class="req">*</span>入口图示（日间）:</label><div class="fc"><span class="up">选择文件</span><span class="thumb wide img"></span><span class="hintG" style="flex-basis:auto">建議尺寸：232 × 76</span></div></div>
+          <div class="fr"><label><span class="req">*</span>入口图示（夜间）:</label><div class="fc"><span class="up">选择文件</span><span class="thumb wide img"></span><span class="hintG" style="flex-basis:auto">建議尺寸：232 × 76</span></div></div>
+          <div class="fr"><label>分页归属:</label><div class="fc"><div class="ckl"><span><i class="on"></i>All</span><span><i></i>E-Wallets</span><span><i class="on"></i>Banks</span></div></div></div>
+          <div class="fr"><label>排序:</label><div class="fc"><div class="in" style="max-width:120px">3</div></div></div>
+          <div class="fr"><label><span class="req">*</span>前台是否显示:<span class="mk">5</span></label><div class="fc"><div class="rd"><span class="sel2"><b class="on"></b>是</span><span><b></b>否</span></div></div></div>
+          <div class="fr" id="rowSingle" style="background:var(--newbg);border-radius:6px"><label><span class="req">*</span>子渠道前台展示<span class="q">?<span class="tip">当会员使用该充值方式时，若只能看到一个子渠道<br>选「是」：点击入口后，仍需点击该子渠道<br>选「否」：点击入口后，默认使用该子渠道，无需再次点选</span></span>:<span class="mk">4</span></label><div class="fc"><div class="rd"><span><b></b>是</span><span class="sel2"><b class="on"></b>否</span></div><span class="tagn">本次新增</span><span class="hintG" style="flex-basis:auto">滑到「?」顯示說明。只在該會員實際可見的子渠道剩一個時生效；可見兩個以上時一律顯示子渠道區塊讓會員點選。</span></div></div>
+          <div id="blkSub"><div class="sep">子渠道<span class="q lft">?<span class="tip">已删除：商户已被删除或读取不到<br>方式不符：商户的充值方式、国家或币种与此入口不符<br>已不支援：商户已不支援该银行，或商户支援的银行已不在该列「银行分类」所选的分类内，或该分类已停用<br>已停用：商户已停用<br>维护中：商户维护中，含预约维护时段内</span></span><span class="mk">3</span></div>
+          <div class="demo"><div class="dt">可互動：切換上方「充值方式」看銀行分類欄出現／消失，選「兌換碼」整個子渠道區塊隱藏；「＋ 新增一列」加列、「删除」減列。商戶欄的標籤示意：第 2 到 6 列依序示範已删除、方式不符、已不支援、已停用、维护中五種標籤，名稱後緊接紅色標籤、仍顯示於該列（已删除者名稱顯示為 #ID）；展開下拉時已刪除、已停用、維護中（含預約維護）、方式不符的商戶都不在選項內。</div>
+            <table class="lt" id="dTable"></table>
+            <div style="margin-top:8px"><span class="btn sm pri" id="dAdd">＋ 新增一列</span><span class="hintG" id="dHint" style="display:inline"></span></div>
+          </div></div>
+          <div id="blkRedeem" style="display:none" class="hintG">充值方式為兌換碼：無「子渠道前台展示」與「子渠道」區塊。</div>
+        </div><div class="df"><span class="btn">取 消</span><span class="btn pri">确 定</span></div></div>
+      </div>
+
+      <div class="card"><h3><em>③</em>「充值展示配置」頁籤（V2）新增／編輯：子渠道删除<span class="mk">8</span></h3><div class="hintG" style="margin-bottom:8px">舊頁籤的新增／編輯頁其餘維持現狀，只在標示「商户已不支援」的列，於排序欄右側（表格外）新增紅色垃圾桶圖示；正常的列不顯示。</div><table class="lt"><tr><th>银行</th><th>子渠道图示（日间）</th><th>子渠道图示（夜间）</th><th>状态</th><th>分页归属</th><th>排序</th><td style="border:none;background:transparent;width:36px"></td></tr><tr><td>Metrobank</td><td><span class="btn" style="font-size:11px">选择文件</span></td><td><span class="btn" style="font-size:11px">选择文件</span></td><td>正常<i>▾</i></td><td>All、Banks</td><td>0</td><td style="border:none;background:transparent"></td></tr><tr><td><s>BPI</s> <span class="tagn" style="color:#d9363e;border-color:#d9363e;background:#fff1f0">商户已不支援</span></td><td><span class="btn" style="font-size:11px">选择文件</span></td><td><span class="btn" style="font-size:11px">选择文件</span></td><td>正常<i>▾</i></td><td>All、Banks</td><td>0</td><td style="border:none;background:transparent;width:36px;text-align:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;cursor:pointer"><title>删除</title><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></td></tr><tr><td><s>BDO</s> <span class="tagn" style="color:#d9363e;border-color:#d9363e;background:#fff1f0">商户已不支援</span></td><td><span class="btn" style="font-size:11px">选择文件</span></td><td><span class="btn" style="font-size:11px">选择文件</span></td><td>正常<i>▾</i></td><td>—</td><td>0</td><td style="border:none;background:transparent;width:36px;text-align:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;cursor:pointer"><title>删除</title><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></td></tr></table><div style="margin-top:12px;max-width:380px"><div class="hintG" style="margin-bottom:6px">點垃圾桶圖示</div><div class="prompt"><div class="t">提示</div><div class="m"><i>!</i><div>确认删除吗？</div></div><div class="f"><span class="btn">取 消</span><span class="btn pri">确 定</span></div></div></div></div>
+
+      <div class="adj"><h4>本次調整</h4><ol>
+        <li><span class="mk">1</span><b>新增頁籤「充值展示配置（新）」</b>
+          <ul class="sub">
+            <li>・位置：在線支付展示配置（新），於「充值展示配置」與「分页类型设定」之間。</li>
+            <li>・新增、編輯為獨立分頁，操作方式同「充值展示配置」頁籤。</li>
+            <li>・列表欄位：充值方式／显示名／国家／币种／入口图示（日间）／入口图示（夜间）／分页归属／排序／子渠道数／商户数／前台是否显示／子渠道前台展示／操作（编辑、删除）。显示名旁有藍色「+」，點擊開啟「国际化列表」設定多語系。</li>
+            <li>・分页归属沿用「分页类型设定」的分頁。</li>
+            <li>・刪除入口：沿用現行確認窗「确认删除吗？」，確定後整筆入口含子渠道設定一併刪除，前台即不顯示；兌換碼入口同。</li>
+          </ul>
+        </li>
+        <li><span class="mk">2</span><b>入口欄位</b>
+          <ul class="sub">
+            <li>・充值方式：必填，單選。選項由後端提供，目前為 GCash／Maya／GrabPay／Bank／QRPH／Transfer／Counter／兌換碼，後續若要新增由後端處理。新增時選擇，編輯時不可修改。</li>
+            <li>・選「兌換碼」時：显示名、国家、币种、入口图示、分页归属、排序、前台是否显示照常填寫；「子渠道前台展示」與「子渠道」區塊不顯示、不需填；列表的子渠道前台展示、子渠道数／商户数顯示「—」。可建多筆。</li>
+            <li>・同一個充值方式可建立的入口筆數不限：例如同時存在兩筆 GCash、三筆 Bank、四筆 Maya 都可以，每一筆各自設定顯示名、圖示、排序與子渠道，前台一筆一顆磁貼。</li>
+            <li>・显示名：單一欄位、必填；多語系以列表显示名旁的「+」開啟「国际化列表」設定。国家、币种、入口图示（日间）、入口图示（夜间）、分页归属、排序：同「充值展示配置」頁籤的對應欄位規則；兩張入口图示必填；分页归属預設不勾選。</li>
+            <li>・入口图示固定用此處上傳的圖。</li>
+          </ul>
+        </li>
+        <li><span class="mk">3</span><b>子渠道表</b>
+          <ul class="sub">
+            <li>・每一列為一個子渠道，用「＋ 新增一列」增加、「删除」移除，筆數不限，至少一筆才能保存。</li>
+            <li>・欄位依充值方式分兩種：
+              <ul class="sub" style="padding-left:16px">
+                <li>Bank／Transfer：银行分类／商户／子渠道图示（日间）／子渠道图示（夜间）／状态／分页归属／排序／操作</li>
+                <li>GCash／Maya／GrabPay／QRPH／Counter：商户／子渠道图示（日间）／子渠道图示（夜间）／状态／分页归属／排序／操作（無银行分类欄）</li>
+              </ul>
+            </li>
+            <li>・银行分类下拉：來源為「充值银行分类」TAB，只列出至少有一筆「充值」TAB 銀行設定為該分類者。</li>
+            <li>・該列綁定的分類被停用時，银行分类欄顯示「原分類名稱（已停用）」，商戶標「已不支援」；重新選擇銀行分類與商戶後恢復。</li>
+            <li>・商户下拉，同時符合以下條件的商戶才列出：
+              <ul class="sub" style="padding-left:16px">
+                <li>充值方式與入口相同</li>
+                <li>國家、幣種與入口相同</li>
+                <li>最終生效狀態為正常（停用、維護、預約維護時段內皆不可選）</li>
+                <li>Bank、Transfer 類再加一條：商戶的支付类型底下（字典表「充值」TAB 中支付类型相同的銀行），有銀行設定為該列選定的分類</li>
+              </ul>
+            </li>
+            <li>・充值方式留空的商戶不出現在商戶下拉。</li>
+            <li>・商户欄、商户下拉與明細彈窗的商户欄，顯示商戶的「支付名称」。</li>
+            <li>・同一個商戶、同一個銀行分類可被綁定的次數不限：同一入口內可重複，不同入口之間也可重複。商戶下拉與銀行分類下拉都不排除已被綁定者。</li>
+            <li>・商戶欄的標籤（編輯時）：該列原本選定的商戶出現下列情況時，商戶名稱後緊接紅色標籤（樣式同現行「商户已不支援」標籤），正常不標：
+              <ul class="sub" style="padding-left:16px">
+                <li>已删除：商戶已被刪除或讀取不到；商戶名稱改顯示該商戶在「在線商戶配置（新）」充值 TAB 的「#」，例：#598（已删除），商户下拉與明細彈窗同</li>
+                <li>方式不符：商戶的充值方式、國家或幣種與此入口不符</li>
+                <li>已不支援：商戶已不支援該銀行，或該列商戶支援的銀行已不在「银行分类」欄選定的分類內，或該分類已停用。只有充值方式為 Bank、Transfer 的入口會出現此標籤。商戶支援的銀行＝字典表「充值」TAB 中支付类型與該商戶相同的銀行。</li>
+                <li>已停用：商戶最終生效狀態為停用</li>
+                <li>维护中：商戶最終生效狀態為維護，含預約維護時段內</li>
+              </ul>
+            </li>
+            <li>・標籤只掛該列已選定的商戶；下拉選項不帶標籤，且不列出停用、維護、已刪除、方式不符的商戶。</li>
+            <li>・前四種（已删除、方式不符、已不支援、已停用）該子渠道前台不顯示、不計入子渠道数／商户数；维护中前台標維護不可點、仍計入。五種皆可重新選擇商戶。</li>
+            <li>・一列同時符合多種時只顯示一個，順序：已删除 → 方式不符 → 已不支援 → 已停用 → 维护中。</li>
+            <li>・「子渠道」標題旁有「?」圖示，滑過顯示五種標籤的說明文案：<br>已删除：商户已被删除或读取不到<br>方式不符：商户的充值方式、国家或币种与此入口不符<br>已不支援：商户已不支援该银行，或商户支援的银行已不在该列「银行分类」所选的分类内，或该分类已停用<br>已停用：商户已停用<br>维护中：商户维护中，含预约维护时段内</li>
+            <li>・子渠道图示（日间）（夜间）：每一筆必填，不論子渠道筆數。建議尺寸 232 × 76。</li>
+            <li>・状态：子渠道自身的狀態，正常／维护／停用，預設正常。前台先依商戶最終生效狀態（含預約維護）判斷，再看此狀態，判斷流程在「顯示判斷流程」頁。</li>
+            <li>・分页归属：預設不勾選。排序：數字。</li>
+            <li>・保存時子渠道全部為停用：跳提醒「子渠道皆為停用，保存後此入口前台不顯示，是否繼續？」，確定後保存、「前台是否显示」自動改為否；之後把任一子渠道改回正常或維護，「前台是否显示」不會自動改回是，需人工開啟。</li>
+          </ul>
+        </li>
+        <li><span class="mk">4</span><b>子渠道前台展示</b>
+          <ul class="sub">
+            <li>・新增／編輯單選是／否，必填，預設否；位置在「前台是否显示」與「子渠道」之間。列表同欄顯示，位置在「前台是否显示」之後，欄名同樣帶「?」說明。</li>
+            <li>・欄位名後有「?」圖示，滑過顯示說明文案：<br>当会员使用该充值方式时，若只能看到一个子渠道<br>选「是」：点击入口后，仍需点击该子渠道<br>选「否」：点击入口后，默认使用该子渠道，无需再次点选</li>
+            <li>・選「是」：該會員實際可見的子渠道只剩一個時，仍出子渠道區塊（只有一顆磁貼），會員點選後才進入該商戶的現行後續流程。</li>
+            <li>・選「否」：該會員實際可見的子渠道只剩一個時，不出子渠道區塊，點入口後默認使用該子渠道，直接進入該商戶的現行後續流程。</li>
+            <li>・「實際可見」以該會員為準：子渠道狀態、商戶狀態、支付層級、VIP 等級、GLife 門檻過濾後剩下的數量，不是後台設定的筆數。設定五個、該會員只看得到一個時，就依此選項決定。</li>
+            <li>・該會員可見的子渠道兩個以上時，此設定不生效，一律出子渠道區塊。</li>
+            <li>・前台有分頁時，可見子渠道數以會員所在分頁過濾後計算。</li>
+            <li>・子渠道區塊＝前台點入口後列出子渠道磁貼的區塊，目前標題為 Payment Bank；前台標題若變更，本規則不變。</li>
+          </ul>
+        </li>
+        <li><span class="mk">5</span><b>前台是否显示</b>：新增／編輯單選是／否，預設是；列表同欄顯示。為三態判斷完成後的最後判斷：選否時，不論子渠道與商戶狀態為何，此入口前台一律不顯示。</li>
+        <li><span class="mk">6</span><b>子渠道数／商户数</b>
+          <ul class="sub">
+            <li>・顯示格式「子渠道數／商戶數」，計入條件：子渠道状态為正常或維護、且商戶最終生效狀態為正常或維護；子渠道停用，或商戶停用、已删除、方式不符、已不支援的子渠道不計入。商戶數為不重複商戶數。</li>
+            <li>・欄名旁有「?」圖示，滑過顯示：<br>只统计使用中（正常或维护）的子渠道与商户<br>子渠道或商户为停用、已删除等状态时不计入<br>点击此栏数字可查看子渠道明细与商户状态</li>
+            <li>・點擊開啟唯讀彈窗，列出此入口全部子渠道（不分狀態）：银行分类（分類已停用者顯示「原分類名稱（已停用）」；GCash／Maya／GrabPay／QRPH／Counter 顯示「—」）／商户／子渠道状态／商户状态／分页归属／排序。商户状态顯示商戶的最終生效狀態（狀態欄與預約維護時段取較嚴格者）：預約維護時段內直接顯示「维护」，不另標預約；商戶出現已删除、方式不符、已不支援時，此欄顯示該標籤字。</li>
+            <li>・兌換碼入口無子渠道，此欄顯示「—」、不可點。</li>
+            <li>・入口底下沒有任何子渠道計入時顯示 0／0，前台該入口自動不顯示。</li>
+          </ul>
+        </li>
+        <li><span class="mk">7</span><b>未綁定商戶提示</b>：列表上方提示「有 N 个状态正常的商户尚未绑定任何子渠道，请及时配置：{支付名称}、…」。計算範圍為本平台、狀態為正常且當下不在預約維護時段內、充值方式已填、且未出現在此頁籤任何子渠道的商戶；全部已綁定時不顯示。</li>
+        <li><span class="mk">8</span><b>「充值展示配置」頁籤（V2）子渠道新增删除、與字典表一致性檢查</b>：子渠道列標示「商户已不支援」者，於排序欄右側（表格外）新增紅色垃圾桶圖示，點擊跳「确认删除吗？」，確定後刪除該子渠道；正常者不顯示圖示。帶入商戶自動長出子渠道時，與字典表做一致性檢查：字典表缺少者自動補建（支付类型帶該商戶的支付类型），多出者不刪除。</li>
+      </ol></div>
+      <div class="adj"><h4>子渠道狀態對照表</h4><table class="lt"><tr><th class="l">情況</th><th class="l">子渠道列標示</th><th>前台</th><th>計入子渠道数／商户数</th></tr><tr><td class="l">子渠道狀態正常、商戶正常、銀行分類正常</td><td class="l">不標</td><td>顯示、可點</td><td>計入</td></tr><tr><td class="l">子渠道狀態設為維護</td><td class="l">不標</td><td>標維護、不可點</td><td>計入</td></tr><tr><td class="l">子渠道狀態設為停用</td><td class="l">不標</td><td>不顯示</td><td>不計</td></tr><tr><td class="l">商戶維護（含預約維護時段內）</td><td class="l">商戶後標「维护中」</td><td>標維護、不可點</td><td>計入</td></tr><tr><td class="l">商戶停用</td><td class="l">商戶後標「已停用」</td><td>不顯示</td><td>不計</td></tr><tr><td class="l">商戶的充值方式被改成與入口不同或被清空（例：入口是 GCash，商戶改成 Maya），或商戶的國家、幣種改成與入口不同</td><td class="l">商戶後標「方式不符」</td><td>不顯示</td><td>不計</td></tr><tr><td class="l">商戶被刪除或讀取不到</td><td class="l">商戶後標「已删除」</td><td>不顯示</td><td>不計</td></tr><tr><td class="l" colspan="4"><b>以下三種只會發生在充值方式為 Bank、Transfer 的入口（有银行分类欄）</b></td></tr><tr><td class="l">該列商戶已不支援該銀行（上游不再支援，由後端判斷）</td><td class="l">商戶後標「已不支援」</td><td>不顯示</td><td>不計</td></tr><tr><td class="l">該列商戶在「充值」TAB 對應的那筆銀行被改到其他分類、或分類被清空</td><td class="l">商戶後標「已不支援」</td><td>不顯示</td><td>不計</td></tr><tr><td class="l">該列選定的分類在「充值银行分类」TAB 被停用</td><td class="l">商戶後標「已不支援」；银行分类欄顯示「原分類名稱（已停用）」</td><td>不顯示</td><td>不計</td></tr><tr><td class="l">分類在「充值银行分类」TAB 改名</td><td class="l">不標，银行分类欄顯示新名稱</td><td>不受影響</td><td>不受影響</td></tr></table><div class="hintG" style="margin-top:8px">一列同時符合多種時只顯示一個標籤，順序：已删除 → 方式不符 → 已不支援 → 已停用 → 维护中。</div></div>
+      <div class="adj" style="border-style:dashed"><h4>既有邏輯（沿用、不調整）</h4><ol>
+        <li><b>分页归属的顯示判斷</b>：入口與子渠道各自勾選；子渠道要顯示於某分頁，前提是入口也勾了該分頁。</li>
+        <li><b>入口未勾任何分页</b>：各分頁皆不顯示；與「前台是否显示」為兩層各自的判斷，互不衝突。</li>
+      </ol></div>
+    </section>
+
+    <!-- ══════════ 4 前台充值頁 ══════════ -->
+    <section class="pg" id="p4">
+      <div class="card"><h3><em>①</em>後台設定 ↔ 前台畫面（可互動）</h3>
+        <div class="hintG" style="margin-bottom:6px">左側為「充值展示配置（新）」的五筆入口設定（示意，只列與前台顯示有關的欄位），右側為前台充值頁。改左側任一設定，右側即時變化；點右側入口看 Payment Bank 區塊的出現規則，再點 Payment Bank 的磁貼看進入該商戶後的畫面。右上可切換 PC／H5 版型，兩版邏輯相同。</div>
+        <div class="hintG" style="margin-bottom:10px">示範資料：<b>GCash</b> 入口三個子渠道（GCash1／GCash2／GCash3，各綁一個 GCash 商戶）；<b>GCash VIP</b> 為第二筆 GCash 充值方式的入口，只有一個子渠道、綁的商戶與 GCash1 相同，用來示範同一充值方式可建多筆入口、同一商戶可重複綁定，以及「子渠道前台展示」是／否的差別；<b>Bank</b> 入口三個子渠道（BDO／BPI／Metrobank）；<b>Transfer</b> 入口兩個子渠道：InstaPay（綁 PayCools-BankTrans，點後進入該商戶現行流程，示意圖不畫、比照現有方式呈現）、ABC Pay（假設的商戶，送出後跳轉至第三方頁面付款，用來示範跳轉類在前台的呈現）；Transfer 子渠道同樣先選銀行再選商戶，InstaPay／ABC Pay 磁貼名稱僅為示意。<b>Redeem Code</b> 為兌換碼入口，點後下方出兌換區塊。Maya／GrabPay／QRPH 三顆為陪襯，不可點。</div>
+        <div class="sync">
+          <div id="cfgPanel"></div>
+          <div>
+            <div class="ftabs"><span class="on" data-v="pc">PC</span><span data-v="h5">H5</span></div>
+            <div id="frontPanel"></div>
+            <div class="fnote" id="frontNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="adj"><h4>本次調整</h4><ol>
+        <li><span class="mk">1</span><b>Payment Methods 入口</b>
+          <ul class="sub">
+            <li>・新版前端的充值頁入口來源為「充值展示配置（新）」頁籤：一筆入口＝一顆磁貼，磁貼圖片為入口图示（日間／夜間依主題），依排序排列。舊版前端維持現狀，讀「充值展示配置」頁籤。</li>
+            <li>・入口＝該會員可見的子渠道結果的綜合判斷，正常 > 維護 > 不可見：任一子渠道正常 → 入口正常；沒有正常、有維護 → 入口維護遮罩、不可點；全部不可見 → 入口不顯示。與現行入口跟著商戶狀態走是同一條邏輯，只是經過子渠道。前台是否显示為最後判斷，沿用 2269。</li>
+            <li>・該會員沒有任何一個入口可顯示時，視同充值全部不顯示，點充值即被阻斷，提示沿用現行。</li>
+            <li>・兌換碼入口改由新頁籤的充值方式建立，顯示與否只看前台是否显示；點入口後的兌換行為沿用 2399 既有，本單不寫。</li>
+            <li>・PC、H5、APP 三端相同。</li>
+          </ul>
+        </li>
+        <li><span class="mk">2</span><b>點入口後</b>
+          <ul class="sub">
+            <li>・該會員可見的子渠道為 2 個以上：顯示 Payment Bank 區塊，一個子渠道一顆磁貼，磁貼圖片為子渠道图示，依子渠道排序排列；維護中的子渠道顯示維護遮罩、不可點。會員點選後才進入該子渠道商戶的現行後續流程。</li>
+            <li>・該會員可見的子渠道為 1 個且為正常，入口「子渠道前台展示」為否：不顯示 Payment Bank 區塊，直接進入該子渠道商戶的現行後續流程（金額區等）。</li>
+                        <li>・該會員可見的子渠道為 1 個且為正常，入口「子渠道前台展示」為是：顯示 Payment Bank 區塊，只有一顆磁貼，會員點選後才進入該商戶的現行後續流程。</li>
+            <li>・Payment Bank 區塊標題與樣式沿用現行。</li>
+            <li>・Transfer 類入口的子渠道點選後同樣進入該商戶現行流程：PayCools-BankTrans 進入其現行畫面（InstaPay Transfer Guide、Transfer Details）；送出後才跳轉第三方頁面的商戶，依現行於送出後跳轉。</li>
+          </ul>
+        </li>
+        <li><span class="mk">3</span><b>會員送單</b>：送單對象為會員選定子渠道所綁定的商戶；Bank、Transfer 類子渠道由後端依商戶的支付类型，對應到字典表中設定為此分類的銀行，帶該筆的银行代码；同一商戶在此分類下有多筆時用哪一筆由後端決定。其餘類不帶銀行。金額上下限、手續費／返利、流水倍數等皆依該商戶現行設定。</li>
+      </ol></div>
+    </section>
+
+    <!-- ══════════ 5 顯示判斷流程 ══════════ -->
+    <section class="pg" id="p5">
+      <div class="card"><h3><em>①</em>前置：入口類型</h3>
+        <div class="hintG" style="margin-bottom:8px">本頁適用於新版前端（讀「充值展示配置（新）」頁籤）；舊版前端讀「充值展示配置」頁籤、依現行三態判斷呈現，不適用本頁。</div>
+        <div class="flow">
+          <div class="fl"><div class="lv">前置 1<small>入口的充值方式</small></div><div class="nd nw"><b>充值方式＝兌換碼？</b><div class="r"><span>是 → 只看入口「前台是否显示」：是＝顯示、否＝不顯示；點入口後展示兌換功能，不走下方三態判斷。渠道停用＝充值頁無法進入時，兌換碼入口亦無法展示，此為進不了頁面所致，與兌換碼設置無關</span><span>否 → 往下</span></div></div></div>
+          <div class="arrow">↓</div>
+          <div class="fl"><div class="lv">前置 2<small>充值展示配置（新）</small></div><div class="nd nw"><b>是否已在「充值展示配置（新）」建立入口？</b><div class="r"><span>未建立 → 前台不顯示（設置即展示、不設置即不展示）</span><span>已建立 → 走下方三態判斷</span></div></div></div>
+        </div>
+      </div>
+
+      <div class="card"><h3><em>②</em>三態判斷流程圖（沿用 OKF-2269 的 渠道 → 商戶 → 子渠道 三層，最後判斷「前台是否显示」；橘框＝本次）</h3>
+        <div class="hintG" style="margin-bottom:10px">三態定義沿用全站統一：正常＝展示可用、維護＝展示標維護不可點、停用＝不展示。對入口底下每一個子渠道各跑一次圖一，得到該子渠道結果；再依圖二決定入口的呈現。各層先後查核順序與計算方式由 RD 自行實作，本頁定義結果。</div>
+        <div class="hintG" style="margin:6px 0">圖一：每個子渠道的三態結果</div>
+        <div class="ft"><div class="ft__lane"><div class="ft__q">渠道狀態？<small>充值渠道管理（新）在线支付</small></div><div class="ft__br"><div class="ft__b"><span class="ft__s"><span class="chip off">停用</span></span><div class="ft__r stop">充值全部不顯示（會員點充值即被阻斷）</div></div><div class="ft__b"><span class="ft__s"><span class="chip mt">维护</span></span><div class="ft__r mt">全部入口顯示維護、子渠道不顯示</div></div><div class="ft__b"><span class="ft__s"><span class="chip ok">正常</span></span><div class="ft__n"><div class="ft__lane" style="min-width:0"><div class="ft__q" style="background:#1d4ed8">商戶生效狀態？<small>在線商戶配置（新）充值 TAB<br>狀態欄與預約維護取嚴格者</small></div><div class="ft__br"><div class="ft__b"><span class="ft__s"><span class="chip gy">已删除</span></span><div class="ft__r stop">該子渠道不可見</div></div><div class="ft__b"><span class="ft__s"><span class="chip gy">方式不符</span></span><div class="ft__r stop">該子渠道不可見</div></div><div class="ft__b"><span class="ft__s"><span class="chip gy">已不支援</span></span><div class="ft__r stop">該子渠道不可見</div></div><div class="ft__b"><span class="ft__s"><span class="chip off">停用</span></span><div class="ft__r stop">該子渠道不可見</div></div><div class="ft__b"><span class="ft__s"><span class="chip mt">维护</span></span><div class="ft__n"><div class="ft__lane" style="min-width:0"><div class="ft__q nw" style="background:#3b82f6">子渠道状态？<small>充值展示配置（新）</small></div><div class="ft__br"><div class="ft__b"><span class="ft__s"><span class="chip off">停用</span></span><div class="ft__r stop">該子渠道不可見</div></div><div class="ft__b"><span class="ft__s"><span class="chip mt">维护</span></span><div class="ft__r mt">該子渠道顯示維護、不可點</div></div><div class="ft__b"><span class="ft__s"><span class="chip ok">正常</span></span><div class="ft__r mt">該子渠道顯示維護、不可點（商戶維護）</div></div></div></div></div></div><div class="ft__b"><span class="ft__s"><span class="chip ok">正常</span></span><div class="ft__n"><div class="ft__lane" style="min-width:0"><div class="ft__q nw" style="background:#3b82f6">子渠道状态？<small>充值展示配置（新）</small></div><div class="ft__br"><div class="ft__b"><span class="ft__s"><span class="chip off">停用</span></span><div class="ft__r stop">該子渠道不可見</div></div><div class="ft__b"><span class="ft__s"><span class="chip mt">维护</span></span><div class="ft__r mt">該子渠道顯示維護、不可點</div></div><div class="ft__b"><span class="ft__s"><span class="chip ok">正常</span></span><div class="ft__r ok">該子渠道可見、正常</div></div></div></div></div></div></div></div></div></div></div></div></div>
+        <div class="hintG" style="margin:14px 0 6px">圖二：入口的最終呈現（最後判斷「前台是否显示」，再以可見子渠道結果綜合判斷入口，正常 > 維護 > 不可見；1 個正常時依「子渠道前台展示」）</div>
+        <div class="ft"><div class="ft__lane"><div class="ft__q nw" style="background:#0f172a">前台是否显示？<small>充值展示配置（新）入口<br>三態判斷完成後的最後判斷</small></div><div class="ft__br"><div class="ft__b"><span class="ft__s"><span class="chip off">否</span></span><div class="ft__r stop">不論三態結果，此入口與其子渠道一律不顯示</div></div><div class="ft__b"><span class="ft__s"><span class="chip ok">是</span></span><div class="ft__n"><div class="ft__lane" style="min-width:0"><div class="ft__q nw" style="background:#1d4ed8">該會員可見的子渠道？<small>依上方三態結果</small></div><div class="ft__br"><div class="ft__b"><span class="ft__s">0 個</span><div class="ft__r stop">入口不顯示</div></div><div class="ft__b"><span class="ft__s">1 個、維護</span><div class="ft__r mt">入口顯示維護遮罩、不可點</div></div><div class="ft__b"><span class="ft__s">1 個、正常</span><div class="ft__n"><div class="ft__lane" style="min-width:0"><div class="ft__q nw" style="background:#3b82f6">子渠道前台展示？<small>可見子渠道只剩 1 個時</small></div><div class="ft__br"><div class="ft__b"><span class="ft__s"><span class="chip gy">否</span></span><div class="ft__r ok">點入口後默認使用該子渠道，直接進入該商戶後續流程</div></div><div class="ft__b"><span class="ft__s"><span class="chip ok">是</span></span><div class="ft__r ok">顯示 Payment Bank（一顆），點選後進入</div></div></div></div></div></div><div class="ft__b"><span class="ft__s">2 個以上<br>有正常</span><div class="ft__r ok">入口正常；點入口後顯示 Payment Bank（維護者標維護不可點），點選正常者後進入</div></div><div class="ft__b"><span class="ft__s">2 個以上<br>全部維護</span><div class="ft__r mt">入口顯示維護遮罩、不可點</div></div></div></div></div></div></div></div></div>
+        <div class="hintG" style="margin:12px 0 2px"><b>整體補充（跨所有入口，圖上不畫）</b></div>
+        <div class="nd" style="border:1px solid var(--bd);border-radius:6px;background:#fff;padding:8px 12px;font-size:12.5px;line-height:1.8;color:var(--fg2)">該會員經前置與圖一、圖二判斷後，<b>沒有任何一個入口可顯示</b>（含兌換碼入口）時，視同充值全部不顯示：會員點充值即被阻斷，提示沿用現行全渠道停用的阻斷提示。有任一入口可顯示（正常或維護遮罩）時，充值頁照常開啟，只顯示可顯示的入口。</div>
+      </div>
+
+      <div class="card"><h3><em>③</em>情境窮舉表（與圖一、圖二對應）</h3>
+        <div class="hintG" style="margin-bottom:8px">前提：充值方式≠兌換碼。</div>
+        <div class="hintG" style="margin:6px 0">表一：子渠道三態結果（對應圖一）</div>
+        <table class="st2">
+          <tr><th>渠道狀態</th><th>商戶生效狀態<br>（含預約維護）</th><th>子渠道状态</th><th>該子渠道結果</th></tr>
+          <tr><td><span class="chip off">停用</span></td><td>任意</td><td>任意</td><td>不可見（充值全部不顯示）</td></tr>
+          <tr><td><span class="chip mt">维护</span></td><td>任意</td><td>任意</td><td>不可見（入口一律維護、子渠道不顯示）</td></tr>
+          <tr><td><span class="chip ok">正常</span></td><td><span class="chip gy">已删除</span>／<span class="chip gy">方式不符</span>／<span class="chip gy">已不支援</span></td><td>任意</td><td>不可見</td></tr>
+          <tr><td><span class="chip ok">正常</span></td><td><span class="chip off">停用</span></td><td>任意</td><td>不可見</td></tr>
+          <tr><td><span class="chip ok">正常</span></td><td><span class="chip mt">维护</span></td><td><span class="chip off">停用</span></td><td>不可見</td></tr>
+          <tr><td><span class="chip ok">正常</span></td><td><span class="chip mt">维护</span></td><td><span class="chip mt">维护</span>／<span class="chip ok">正常</span></td><td>可見、維護</td></tr>
+                    <tr><td><span class="chip ok">正常</span></td><td><span class="chip ok">正常</span></td><td><span class="chip off">停用</span></td><td>不可見</td></tr>
+          <tr><td><span class="chip ok">正常</span></td><td><span class="chip ok">正常</span></td><td><span class="chip mt">维护</span></td><td>可見、維護</td></tr>
+          <tr><td><span class="chip ok">正常</span></td><td><span class="chip ok">正常</span></td><td><span class="chip ok">正常</span></td><td>可見、正常</td></tr>
+        </table>
+        <div class="hintG" style="margin:12px 0 6px">表二：入口最終呈現（對應圖二）</div>
+        <table class="st2">
+          <tr><th>前台是否显示<br>（最後判斷）</th><th>可見子渠道數</th><th>該子渠道結果</th><th>子渠道前台展示</th><th>入口</th><th>點入口後</th></tr>
+          <tr><td>否</td><td>任意</td><td>任意</td><td>任意</td><td>不顯示</td><td>—</td></tr>
+          <tr><td>是</td><td>0</td><td>—</td><td>任意</td><td>不顯示</td><td>—</td></tr>
+          <tr><td>是</td><td>1</td><td>維護</td><td>任意</td><td>維護遮罩、不可點</td><td>—</td></tr>
+          <tr><td>是</td><td>1</td><td>正常</td><td>否</td><td>正常</td><td>直接進入該商戶後續流程</td></tr>
+          <tr><td>是</td><td>1</td><td>正常</td><td>是</td><td>正常</td><td>Payment Bank 一顆，點選後進入</td></tr>
+          <tr><td>是</td><td>2 以上</td><td>至少一個正常</td><td>任意</td><td>正常</td><td>Payment Bank 多顆（維護者標維護不可點），點選正常者後進入</td></tr>
+          <tr><td>是</td><td>2 以上</td><td>全部維護</td><td>任意</td><td>維護遮罩、不可點</td><td>—</td></tr>
+        </table>
+      </div>
+
+      <div class="adj"><h4>本次調整</h4><ol>
+        <li><span class="mk">1</span><b>三態判斷沿用、新增前置、最後判斷與點入口後</b>：渠道與商戶（含 OKF-2269 的預約維護取嚴格者）維持現行規則；子渠道那層改為新頁籤設定的子渠道状态，入口由可見子渠道結果綜合判斷（正常 > 維護 > 不可見）；「前台是否显示」為三態判斷完成後的最後判斷；兌換碼入口只看前台是否显示，不參與三態判斷；「子渠道前台展示」只影響點入口後的呈現。可見數以該會員實際可見的子渠道計算，非後台設定筆數。</li>
+      </ol></div>
+    </section>
+
+    <!-- ══════════ 6 上線順序 ══════════ -->
+    <section class="pg" id="p6">
+      <div class="card"><h3><em>①</em>生產上線方式</h3>
+        <ul class="adj">
+          <li>・UAT 版本：11/19</li>
+          <li>・生產版本：11/26
+            <ul class="sub">
+              <li>・後端：推上生產與生產測試環境。</li>
+              <li>・前端：僅推至生產測試環境供營運測試，確認沒問題後再推上生產。</li>
+              <li>・APP：不隨週更，單獨出一包送審；待營運測試確認沒問題後再送審。</li>
+            </ul>
+          </li>
+          <li>・營運測試前，須於生產後台完成新頁籤全部入口與子渠道設定，並補齊商戶的充值方式、「充值」TAB 各筆的银行分类。</li>
+        </ul>
+      </div>
+      <div class="card"><h3><em>②</em>新舊版範圍</h3>
+        <table class="st2" style="max-width:720px"><tr><th>版本</th><th>前台充值讀取來源</th></tr><tr><td>初版</td><td class="l">未更新至 V2 的 APP 使用；不讀新頁籤，不受本單影響</td></tr><tr><td>V2</td><td class="l">舊版前端、以及已更新至 V2 但未更新至 V3 的 APP 的讀取來源：「充值展示配置」頁籤；WOWGames 維持此版，不在此次更新內</td></tr><tr><td>V3（本單新增）</td><td class="l">新版前端與新版 APP 的讀取來源：「充值展示配置（新）」頁籤</td></tr></table>
+      </div>
+      <div class="adj"><h4>本次調整</h4><ol>
+        <li><span class="mk">1</span><b>不做資料轉移</b>：舊頁籤的資料不轉入新頁籤，新頁籤由營運自行建立；舊頁籤保留不動。</li>
+      </ol></div>
+    </section>
+
+    <!-- ══════════ 7 版本更新紀錄 ══════════ -->
+    <section class="pg" id="p7">
+      <div class="card"><h3>版本更新紀錄</h3>
+        <table class="lt vlog">
+          <tr><th style="width:70px">版本</th><th style="width:70px">日期</th><th class="l">更新內容／原因</th></tr>
+          <tr><td>V2.2</td><td>11/10</td><td class="l">依時程調整<br><br>調整：<br>1. <a data-go="p6">生產上線方式補時程：UAT 版本 11/19；生產版本 11/26（後端推生產與生產測試環境、前端僅推生產測試環境供營運測試、APP 單獨出一包送審）</a></td></tr>
+          <tr><td>V2.1</td><td>11/10</td><td class="l">依 RD 回饋調整<br><br>調整：<br>1. <a data-go="p3">充值展示配置（新）子渠道表：標籤「已不支援」定義補回「商戶已不支援該銀行」（上游不再支援，由後端判斷），子渠道狀態對照表補回該列</a><br>2. <a data-go="p3">充值展示配置（新）子渠道表：商户欄、商户下拉與明細彈窗的商户欄明定顯示商戶的「支付名称」</a><br>3. <a data-go="p3">充值展示配置（新）子渠道表：商戶被刪除時，商戶名稱改顯示該商戶在在線商戶配置（新）充值 TAB 的「#」（例：#598（已删除）），商户下拉與明細彈窗同</a><br>4. <a data-go="p1">銀行字典表充值 TAB：「种类」刪除、原位置改放「支付类型」（唯讀，既有資料由 RD 補齊）；新增「新增」依支付类型匯入尚未在字典表的銀行，可同時設定银行分类</a><br>5. <a data-go="p1">銀行字典表：補配置順序（先充值展示配置再充值展示配置（新）不用匯入；先充值展示配置（新）須先匯入）</a><br>6. <a data-go="p3">充值展示配置（新）：商户下拉、已不支援、前台送單的商戶與字典銀行對應改以支付类型為準；「充值展示配置」頁籤帶入商戶時與字典表一致性檢查，缺少者自動補、多出者不刪</a><br>7. <a data-go="p3">充值展示配置（新）：入口的显示名改為單一欄位，多語系以「国际化列表」設定（列表显示名旁「+」）</a></td></tr>
+          <tr><td>V2</td><td>11/9</td><td class="l">依 RD 回饋，銀行字典表改為分類制<br><br>新增：<br>1. <a data-go="p1">銀行字典表新增「充值银行分类」TAB：可新增、編輯，狀態正常／停用，不提供刪除；停用的分類不出現在下拉，已設定者顯示「分類名稱（已停用）」，列表停用者排最下</a><br>2. <a data-go="p1">銀行字典表「充值」TAB 新增「银行分类」欄位與「删除」功能；刪除時先判斷充值展示配置、再判斷充值展示配置（新）有無子渠道綁定，有綁定即阻斷；已綁定者調整分類時跳警示</a><br>3. <a data-go="p3">充值展示配置（新）新增「子渠道狀態對照表」，並明定一列同時符合多種時只顯示一個標籤的順序</a><br>4. <a data-go="p3">「充值展示配置」頁籤（V2）子渠道標「商户已不支援」者，於排序欄右側新增紅色垃圾桶可刪除該子渠道</a><br><br>調整：<br>1. <a data-go="p1">銀行字典表「充值」TAB 的「银行名称」改為「三方银行名称」，刪除原「每家銀行唯一一筆」規則</a><br>2. <a data-go="p3">充值展示配置（新）子渠道的「银行」改為「银行分类」：下拉來源改為「充值银行分类」TAB，商户下拉依分類篩選（原待討論黃框移除）</a><br>3. <a data-go="p3">標籤「已不支援」定義改為分類口徑；分類停用者银行分类欄顯示「原分類名稱（已停用）」</a><br>4. <a data-go="p4">前台會員送單：Bank、Transfer 類改為由後端對應到該商戶在此分類下的銀行，帶三方銀行代碼</a><br>5. <a data-go="p6">新舊版範圍：初版、V2 的 APP 說法改為「未更新至 V2」「已更新至 V2 但未更新至 V3」</a><br>6. <a data-go="p1">本單所有刪除確認文案統一為「确认删除吗？」</a><br>7. <a data-go="p0">需求目的、②充值方式清單、④範圍與生產上線方式同步更新</a></td></tr>
+          <tr><td>V1</td><td>10/30</td><td class="l">初版發佈</td></tr>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ── 分頁切換 ── */
+document.querySelectorAll('.side a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    document.querySelectorAll('.side a').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));
+    a.classList.add('on');
+    document.getElementById(a.dataset.p).classList.add('on');
+    document.getElementById('crumbName').textContent=a.textContent.replace(/\d+$/,'').trim();
+    window.scrollTo(0,0);
+  });
+});
+
+/* ── 刪除提示 ── */
+const showDel=()=>{document.getElementById('delPrompt').style.display='block';};
+document.getElementById('btnDelDemo').onclick=showDel;
+document.getElementById('btnDelDemo2').onclick=showDel;
+document.getElementById('btnDelCancel').onclick=()=>{document.getElementById('delPrompt').style.display='none';};
+
+/* ── 唯讀彈窗 ── */
+document.getElementById('btnPop').onclick=()=>{document.getElementById('popWrap').style.display='block';};
+document.getElementById('btnPopClose').onclick=document.getElementById('btnPopClose2').onclick=()=>{document.getElementById('popWrap').style.display='none';};
+
+/* ── 子渠道表 可互動 ── */
+const BANKS=['BDO','BPI','Metrobank','UnionBank','RCBC'];
+const MERCH={
+  兌換碼:[],
+  Bank:[{n:'FortunePay支付',b:['BDO','BPI','Metrobank','UnionBank']},{n:'#598',b:['BDO','RCBC','Metrobank'],s:'已删除'},{n:'V5PAY充值',b:['BPI'],s:'已停用'},{n:'UnionPay-OKB',b:['UnionBank','BDO'],s:'维护中'},{n:'PayGo-网银',b:['RCBC'],s:'方式不符'},{n:'ABank支付',b:['Metrobank'],s:'已不支援'}],
+  GCash:[{n:'V5Pay充值 - GCash'},{n:'PayCools支付-GCash'},{n:'wow_GCASH'}],
+  Maya:[{n:'PayCools支付 - PAYMAYA'},{n:'maya-英文'}],
+  GrabPay:[{n:'GrabPaytest'}],
+  QRPH:[{n:'PayCools支付-QRPH'},{n:'coins-qrph-okbet'}],
+  Transfer:[{n:'PayCools支付-BankTrans',b:BANKS}],
+  Counter:[{n:'FortunePay-FPAY'}]
+};
+let dRows=[{bank:'BDO',merch:'FortunePay支付',st:'正常',sort:1},{bank:'BDO',merch:'#598',st:'正常',sort:2},{bank:'RCBC',merch:'PayGo-网银',st:'正常',sort:3},{bank:'Metrobank',merch:'ABank支付',st:'正常',sort:4},{bank:'BPI',merch:'V5PAY充值',st:'正常',sort:5},{bank:'UnionBank',merch:'UnionPay-OKB',st:'正常',sort:6}];
+const dMethod=document.getElementById('dMethod');
+function merchOptions(m,bank){const list=MERCH[m]||[];return (m==='Bank'||m==='Transfer')?list:list;}
+function renderD(){
+  const isRedeem=dMethod.value==='兌換碼';
+  document.getElementById('rowSingle').style.display=isRedeem?'none':'';
+  document.getElementById('blkSub').style.display=isRedeem?'none':'';
+  document.getElementById('blkRedeem').style.display=isRedeem?'':'none';
+  const m=dMethod.value, isBank=(m==='Bank'||m==='Transfer'), many=true;
+  let h='<tr>'+(isBank?'<th>银行分类</th>':'')+'<th>商户</th>'+(many?'<th>子渠道图示（日间）<br><span style="font-weight:400;font-size:11px;color:var(--fg3)">建议尺寸：232 × 76</span></th><th>子渠道图示（夜间）<br><span style="font-weight:400;font-size:11px;color:var(--fg3)">建议尺寸：232 × 76</span></th>':'')+'<th>状态</th><th>分页归属</th><th>排序</th><th>操作</th></tr>';
+  dRows.forEach((r,i)=>{
+    const all=merchOptions(m,r.bank);
+    const cur=all.find(o=>o.n===r.merch);
+    const opts=all.filter(o=>!o.s);
+    if(!cur){ r.merch=opts.length?opts[0].n:''; }
+    const curTag=(all.find(o=>o.n===r.merch)||{}).s;
+    h+='<tr>';
+    if(isBank) h+='<td><select data-i="'+i+'" data-k="bank">'+BANKS.map(b=>'<option'+(b===r.bank?' selected':'')+'>'+b+'</option>').join('')+'</select></td>';
+    h+='<td><select data-i="'+i+'" data-k="merch">'+(r.merch&&!opts.find(o=>o.n===r.merch)?'<option selected>'+r.merch+'</option>':'')+(opts.length?opts.map(o=>'<option'+(o.n===r.merch?' selected':'')+'>'+o.n+'</option>').join(''):(r.merch?'':'<option>（無可選商戶）</option>'))+'</select>'+(curTag?'<span class="tagd'+(curTag==='维护中'?' mt':'')+'">'+curTag+'</span>':'')+'</td>';
+    if(many) h+='<td><span class="up sm">选择文件</span><div class="hintR" style="font-size:10.5px">必填</div></td><td><span class="up sm">选择文件</span><div class="hintR" style="font-size:10.5px">必填</div></td>';
+    h+='<td><select data-i="'+i+'" data-k="st">'+['正常','维护','停用'].map(s=>'<option'+(s===r.st?' selected':'')+'>'+s+'</option>').join('')+'</select></td>';
+    h+='<td><div class="ckl" style="justify-content:center"><span><i></i>All</span><span><i></i>E-Wallets</span><span><i></i>Banks</span></div></td>';
+    h+='<td><input type="number" value="'+r.sort+'"></td>';
+    h+='<td><span class="lnk red" data-del="'+i+'">删除</span></td></tr>';
+  });
+  document.getElementById('dTable').innerHTML=h;
+  document.getElementById('dHint').textContent=dRows.length===0?'　至少一筆子渠道才能保存。':'　每筆子渠道圖示必填。';
+  document.querySelectorAll('#dTable select[data-k]').forEach(s=>s.onchange=e=>{dRows[e.target.dataset.i][e.target.dataset.k]=e.target.value;renderD();});
+  document.querySelectorAll('#dTable [data-del]').forEach(x=>x.onclick=()=>{dRows.splice(+x.dataset.del,1);renderD();});
+}
+dMethod.onchange=()=>{const m=dMethod.value;const hasBank=(m==='Bank'||m==='Transfer');dRows=dRows.map(r=>({bank:hasBank?(r.bank||'BDO'):'',merch:'',st:r.st,sort:r.sort}));renderD();};
+document.getElementById('dAdd').onclick=()=>{const m=dMethod.value;dRows.push({bank:(m==='Bank'||m==='Transfer')?'BDO':'',merch:'',st:'正常',sort:dRows.length+1});renderD();};
+renderD();
+
+/* ── 後台 ↔ 前台 連動 ── */
+const ENT=[
+  {id:'gcash',name:'GCash',show:true,single:'skip',subs:[
+    {label:'GCash1／V5Pay充值 - GCash',tile:'GCash1',st:'正常',mst:'正常',ok:true},
+    {label:'GCash2／PayCools支付-GCash',tile:'GCash2',st:'正常',mst:'正常',ok:true},
+    {label:'GCash3／wow_GCASH',tile:'GCash3',st:'正常',mst:'正常',ok:true}]},
+  {id:'gcash2',name:'GCash VIP',show:true,single:'show',subs:[
+    {label:'GCash VIP／V5Pay充值 - GCash（與 GCash1 同一商戶）',tile:'GCash VIP',st:'正常',mst:'正常',ok:true}]},
+  {id:'bank',name:'Bank',show:true,single:'skip',subs:[
+    {label:'BDO／FortunePay支付',tile:'BDO',st:'正常',mst:'正常',ok:true},
+    {label:'BPI／FortunePay支付',tile:'BPI',st:'正常',mst:'正常',ok:true},
+    {label:'Metrobank／ARX-2143-储值',tile:'Metrobank',st:'正常',mst:'正常',ok:true}]},
+  {id:'redeem',name:'Redeem Code',show:true,redeem:true,subs:[]},
+  {id:'transfer',name:'Transfer',show:true,single:'show',subs:[
+    {label:'InstaPay／PayCools支付-BankTrans',tile:'InstaPay',type:'transfer',st:'正常',mst:'正常',ok:true},
+    {label:'ABC Pay／（假設）跳轉至第三方頁面付款的商戶',tile:'ABC Pay',type:'redirect',st:'正常',mst:'正常',ok:true}]}
+];
+const STATIC=[{name:'Maya',cls:'g'},{name:'GrabPay',cls:'g'},{name:'QRPH',cls:'b'}];
+let fView='pc', fSel=null, fSub=null, fPrompt=false;
+function evalEnt(e){
+  if(e.redeem) return {subs:[],vis:[],state:e.show?'ok':'hide'};
+  const subs=e.subs.map((s,i)=>{const vis=s.st!=='停用'&&!['停用','已删除','方式不符','已不支援'].includes(s.mst)&&s.ok;const mt=vis&&(s.st==='维护'||s.mst==='维护');return Object.assign({},s,{vis,mt,idx:i});});
+  const vis=subs.filter(s=>s.vis);
+  const state=!e.show?'hide':(vis.length===0?'hide':(vis.every(s=>s.mt)?'mt':'ok'));
+  return {subs,vis,state};
+}
+function renderCfg(){
+  let h='';
+  ENT.forEach((e,ei)=>{
+    h+='<div class="cfgbox"><div class="ch">入口：'+e.name+(e.redeem?'（充值方式＝兌換碼）':'')+'　<label class="sw" title="前台是否显示">前台是否显示 <i class="'+(e.show?'on':'')+'" data-sw="'+ei+'"></i> '+(e.show?'是':'否')+'</label></div>';
+    if(e.redeem){h+='<div class="hintG">無子渠道，只看前台是否显示。</div></div>';return;}
+    h+='<div style="font-size:12px;color:var(--fg2);margin:0 0 6px">子渠道前台展示：<select data-single="'+ei+'"><option value="show"'+(e.single==='show'?' selected':'')+'>是</option><option value="skip"'+(e.single==='skip'?' selected':'')+'>否</option></select></div>';
+    h+='<table class="lt"><tr><th style="width:36%">子渠道（圖示／商戶）</th><th>子渠道状态</th><th>商户状态</th><th>會員符合層級／VIP／GLife</th></tr>';
+    e.subs.forEach((s,si)=>{
+      h+='<tr><td style="text-align:left">'+s.label+'</td>';
+      h+='<td><select data-e="'+ei+'" data-s="'+si+'" data-k="st">'+['正常','维护','停用'].map(x=>'<option'+(x===s.st?' selected':'')+'>'+x+'</option>').join('')+'</select></td>';
+      h+='<td><select data-e="'+ei+'" data-s="'+si+'" data-k="mst">'+['正常','维护','停用','已删除','方式不符','已不支援'].map(x=>'<option'+(x===s.mst?' selected':'')+'>'+x+'</option>').join('')+'</select></td>';
+      h+='<td><div class="ckl" style="justify-content:center"><span><i class="'+(s.ok?'on':'')+'" data-e="'+ei+'" data-s="'+si+'" data-k="ok"></i>'+(s.ok?'符合':'不符合')+'</span></div></td></tr>';
+    });
+    h+='</table></div>';
+  });
+  document.getElementById('cfgPanel').innerHTML=h;
+  document.querySelectorAll('#cfgPanel [data-sw]').forEach(x=>x.onclick=()=>{ENT[+x.dataset.sw].show=!ENT[+x.dataset.sw].show;renderAll();});
+  document.querySelectorAll('#cfgPanel select[data-single]').forEach(s=>s.onchange=e=>{ENT[+e.target.dataset.single].single=e.target.value;renderAll();});
+  document.querySelectorAll('#cfgPanel select[data-k]').forEach(s=>s.onchange=e=>{ENT[+e.target.dataset.e].subs[+e.target.dataset.s][e.target.dataset.k]=e.target.value;renderAll();});
+  document.querySelectorAll('#cfgPanel i[data-k=ok]').forEach(x=>x.onclick=()=>{const s=ENT[+x.dataset.e].subs[+x.dataset.s];s.ok=!s.ok;renderAll();});
+}
+function tile(txt,cls,extra,attr){return '<div class="tile '+(extra||'')+'" '+(attr||'')+'><span class="lg img '+(cls||'')+'"></span>'+txt+(extra&&extra.includes('mt')?'<span class="veil">✕ 维护中</span>':'')+'</div>';}
+const AMT='<div class="fbox"><div class="ft">Payment Amount</div><div class="famt"><span>+ 10</span><span>+ 50</span><span>+ 100</span><span>+ 500</span><span>+ 1000</span><span>+ 10000</span></div><div class="fsub" data-submit="1">Submit</div></div>';
+function subFlow(s){
+  if(s.type==='transfer'){
+    return '<div class="fempty" style="padding:14px 10px;line-height:1.8">（進入 PayCools-BankTrans 現行流程：InstaPay Transfer Guide、Transfer Details、How To Transfer<br>比照現有方式呈現，本單不動，示意圖不畫）</div>';
+  }
+  if(s.type==='redirect'){
+    return '<div class="fbox"><div class="fsub" data-submit="1" style="margin-top:0">Submit</div></div><div class="fempty" style="padding:4px 0">（假設的跳轉類商戶：按 Submit 後跳轉至第三方頁面）</div>';
+  }
+  return AMT+'<div class="fempty" style="padding:4px 0">（此區為該商戶現行後續流程，沿用現狀）</div>';
+}
+function wrapFront(body,prompt){
+  if(fView==='pc') return '<div class="fe pc" style="position:relative"><div class="fhead">Wallet<i>×</i></div><div class="fnav"><div class="on">Deposit</div><div>Withdraw</div></div><div>'+body+'</div>'+prompt+'</div>';
+  return '<div class="fe h5" style="position:relative"><div class="fhead"><i>‹</i>Wallet<i>Record</i></div>'+body+prompt+'</div>';
+}
+function renderFront(){
+  const notes=[];
+  let entries='';
+  ENT.forEach(e=>{
+    const r=evalEnt(e);
+    if(r.state==='hide'){notes.push('<b>'+e.name+'</b> 入口不顯示：'+(!e.show?'前台是否显示為否':'該會員可見子渠道 0 個'));return;}
+    const on=fSel===e.id?' on':'';
+    if(r.state==='mt') notes.push('<b>'+e.name+'</b> 入口維護遮罩：可見子渠道沒有正常、只有維護');
+    entries+='<div class="tile'+(r.state==='mt'?' mt':'')+on+'" data-ent="'+e.id+'"><span class="lg img '+(e.id==='bank'?'':(e.id==='transfer'?'g':'b'))+'"'+(e.redeem?' style="background:linear-gradient(135deg,#c48cf0,#8e44ad)"':'')+'></span>'+e.name+(r.state==='mt'?'<span class="veil">✕ 维护中</span>':'')+'</div>';
+  });
+  STATIC.forEach(s=>{entries+='<div class="tile" style="color:#9aa3b2"><span class="lg img '+s.cls+'"></span>'+s.name+'</div>';});
+  let bank='';let after='';
+  const se=ENT.find(e=>e.id===fSel);
+  if(se&&se.redeem){
+    notes.push('<b>Redeem Code</b>：兌換碼入口，不看子渠道與商戶 → 下方展示兌換功能（沿用既有兌換碼活動）');
+    after='<div class="fbox"><div class="ft">Redeem Code</div><div style="height:32px;border:1px solid #e1e5ec;border-radius:7px;display:flex;align-items:center;padding:0 10px;color:#9aa3b2;font-size:12px">請輸入兌換碼</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><span class="famt" style="display:block"><span style="width:100%">重置</span></span><div class="fsub" style="margin-top:0">提交</div></div></div><div class="fempty" style="padding:4px 0">（兌換行為與提示彈窗沿用既有兌換碼活動，本單不畫）</div>';
+  }else if(se){
+    const r=evalEnt(se);
+    if(r.state==='ok'){
+      const showBank=r.vis.length>=2||(r.vis.length===1&&se.single==='show');
+      if(showBank){
+        bank='<div class="fbox"><div class="ft">Payment Bank</div><div class="fgrid">'+r.vis.map(s=>tile(s.tile,'b','sub'+(s.mt?' mt':'')+(fSub===s.idx?' on':''),s.mt?'':'data-sub="'+s.idx+'"')).join('')+'</div></div>';
+        const cur=r.vis.find(s=>s.idx===fSub);
+        const why=r.vis.length>=2?('可見子渠道 '+r.vis.length+' 個'):'可見子渠道 1 個、子渠道前台展示＝是';
+        if(cur){notes.push('<b>'+se.name+'</b>：'+why+' → 顯示 Payment Bank；已點選 '+cur.tile+' → 進入該商戶現行後續流程');after=subFlow(cur);}
+        else{notes.push('<b>'+se.name+'</b>：'+why+' → 顯示 Payment Bank，會員點選後才進入該商戶的現行後續流程');after='<div class="fempty">（點選 Payment Bank 磁貼後才出現該商戶的現行後續流程）</div>';}
+      }else{
+        const cur=r.vis[0];
+        notes.push('<b>'+se.name+'</b>：可見子渠道 1 個（'+cur.tile+'）、子渠道前台展示＝否 → 不出 Payment Bank，直接進入該商戶的現行後續流程');
+        after=subFlow(cur);
+      }
+    }
+  }else{after='<div class="fempty">（點上方入口）</div>';}
+  const prompt=fPrompt?'<div style="position:absolute;inset:0;background:rgba(30,40,60,.45);display:flex;align-items:center;justify-content:center;border-radius:12px"><div style="background:#fff;border-radius:12px;padding:16px 18px;width:260px;text-align:center"><div style="font-weight:700;font-size:14px;color:#1f2d3d;margin-bottom:8px">Payment Information</div><div style="font-size:12px;color:#4a5568;line-height:1.8">此時已跳轉至該支付的頁面<br><span style="color:#9aa3b2">（示意：實際為開啟第三方付款頁）</span></div><div class="fsub" data-prompt-close="1" style="margin-top:12px">OK</div></div></div>':'';
+  const body='<div class="fbal">₱ 197,128.95<span>Fund Accounts</span></div><div class="fbox"><div class="ft">Payment Methods</div><div class="fgrid">'+entries+'</div></div>'+bank+after;
+  document.getElementById('frontPanel').innerHTML=wrapFront(body,prompt);
+  document.getElementById('frontNote').innerHTML=notes.length?notes.join('<br>'):'目前五個入口皆正常顯示。點入口看 Payment Bank 規則；GCash VIP 與 GCash 的差別在「子渠道前台展示」的設定；Redeem Code 為兌換碼入口。';
+  document.querySelectorAll('#frontPanel [data-ent]').forEach(t=>t.onclick=()=>{if(t.classList.contains('mt'))return;fSel=t.dataset.ent;fSub=null;renderFront();});
+  document.querySelectorAll('#frontPanel [data-sub]').forEach(t=>t.onclick=()=>{fSub=+t.dataset.sub;renderFront();});
+  document.querySelectorAll('#frontPanel [data-submit]').forEach(t=>t.onclick=()=>{const e=ENT.find(x=>x.id===fSel);if(!e)return;const r=evalEnt(e);const showBank=r.vis.length>=2||(r.vis.length===1&&e.single==='show');const cur=showBank?r.vis.find(s=>s.idx===fSub):r.vis[0];if(cur&&cur.type==='redirect'){fPrompt=true;renderFront();}});
+  document.querySelectorAll('#frontPanel [data-prompt-close]').forEach(t=>t.onclick=()=>{fPrompt=false;renderFront();});
+}
+function renderAll(){renderCfg();if(fSel){const e=ENT.find(x=>x.id===fSel);if(!e||evalEnt(e).state!=='ok'){fSel=null;fSub=null;}else{const r=evalEnt(e);if(fSub!==null&&!r.vis.find(s=>s.idx===fSub&&!s.mt))fSub=null;}}fPrompt=false;renderFront();}
+document.querySelectorAll('.ftabs span').forEach(s=>s.onclick=()=>{document.querySelectorAll('.ftabs span').forEach(x=>x.classList.remove('on'));s.classList.add('on');fView=s.dataset.v;renderFront();});
+renderAll();
+document.querySelectorAll('[data-go]').forEach(l=>l.addEventListener('click',()=>{const a=document.querySelector('.side a[data-p="'+l.dataset.go+'"]');if(a)a.click();window.scrollTo(0,0);}));
+</script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- 让页面在手机上以真实宽度显示（H5 必备） -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一番赏商店街 江户版 拟真</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Noto Serif SC：价格与界面标题；Yuji Syuku：毛笔字，用在店铺招牌（江户看板感） -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+/* VOICE  江户时代的町人街：热闹、手工、木与土的质感
+   IDEA   像一张浮世绘「名所江户百景」里的日本桥町：木户进门，运河横穿，拱桥相连
+   PICTURE 等距俯视地图：普鲁士蓝天空与富士山、黄土路、运河与拱桥、町家/大店/土藏/茶屋、火见橹
+   COLOUR 黄土地 / 浮世绘普鲁士蓝（天空与河）/ 黑瓦 / 白灰墙 / 朱红点缀
+   TYPE   毛笔字 Yuji Syuku（招牌）+ 思源宋体 900（价格、标题）+ 系统黑体（界面）
+   LAYOUT 手机单栏：顶栏 → 街名说明 → 分类标签（固定）→ 可上下滑动的地图；桌面居中 480px */
+
+/* === Design Token === */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f7f1e4,#0e1529);
+  --card:light-dark(#ffffff,#18223f);
+  --ink:light-dark(#1d1a17,#f3ede2);
+  --sub:light-dark(#5c544b,#b9b2a6);
+  --line:light-dark(#e2d6bf,#2b3759);
+  --ai:#1d3f6e; --shu:#c8322b; --kin:#b8892d;
+  --space-2:8px;--space-3:16px;--space-4:24px;--space-5:32px;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* === 基础 === */
+html{font-size:18px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:0.89rem/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--kin);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100svh;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+
+/* === Topbar 顶栏 === */
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:var(--space-2);height:60px;padding:0 var(--space-3);background:var(--ai);color:#fff}
+.topbar__back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.topbar__back:hover{background:rgba(255,255,255,.12)}
+.topbar__title{flex:1;margin:0;font:900 1rem/1.2 "Noto Serif SC",serif;letter-spacing:.08em}
+.topbar__coin{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.12);font-size:.78rem;white-space:nowrap}
+
+/* === Intro 街名说明 === */
+.intro{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-2);flex-wrap:wrap;padding:var(--space-3) var(--space-3) 0}
+.intro__title{margin:0;font:900 1.25rem/1.2 "Noto Serif SC",serif}
+.intro__title small{margin-left:8px;font-size:.75rem;font-weight:700;color:var(--sub)}
+.intro__note{margin:0;font-size:.75rem;color:var(--sub)}
+
+/* === Tabs 分类标签 === */
+.tabs{position:sticky;top:60px;z-index:9;background:var(--bg)}
+.tabs__list{display:flex;gap:var(--space-2);margin:0;padding:12px var(--space-3);list-style:none;overflow-x:auto;scrollbar-width:none}
+.tabs__list li{flex:none}
+.chip{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.8rem;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--shu)}
+.chip[aria-pressed=true]{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:700}
+.chip__count{margin-left:4px;opacity:.8}
+
+/* === Map 地图 === */
+.map{background:#e9dab4}
+.map svg{display:block;width:100%;height:auto}
+.map text{font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;text-anchor:middle}
+.t-sign,.t-plaque,.t-sold{font-family:"Yuji Syuku","Noto Serif SC",serif!important;font-weight:400!important}
+.t-sign{font-size:14px;fill:#f6e7c1}
+.t-plaque{font-size:15px;fill:#1d1a17}
+.t-price{font-size:17px;fill:#c8322b}
+.t-unit,.t-left{font-size:13px;fill:#6b4a26;font-weight:700}
+.t-badge{font-size:13px}
+.t-sold{font-size:20px;fill:#c8322b}
+.shop,.tag{cursor:pointer;transition:opacity .25s}
+.shop:active{opacity:.85}
+.is-soldout{filter:saturate(.3)}
+.glow{mix-blend-mode:screen}
+.is-dim{opacity:.25}
+.tag:focus{outline:none}
+.tag:focus-visible .ema,.tag:hover .ema{stroke:#f2b705;stroke-width:3.5}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* === Footer / Toast === */
+.footer{padding:var(--space-4) var(--space-3) calc(var(--space-5) + env(safe-area-inset-bottom));text-align:center;font-size:.72rem;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:min(90vw,420px);padding:12px 18px;border-radius:8px;background:#1d1a17;color:#fff;font-size:.8rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== 顶栏 ========== -->
+  <header class="topbar">
+    <button class="topbar__back" type="button" aria-label="返回">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 class="topbar__title">一番赏商店街</h1>
+    <span class="topbar__coin" aria-label="我的点数 1280">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#b8892d"/><rect x="6" y="6" width="4" height="4" fill="#1d3f6e"/></svg>
+      1,280 点
+    </span>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="streetName">
+      <h2 class="intro__title" id="streetName">福来横丁<small>江户町</small></h2>
+      <p class="intro__note" id="introNote">开抽中 0 款 · 点击店铺进入抽奖</p>
+    </section>
+
+    <nav class="tabs" aria-label="商品分类">
+      <ul class="tabs__list" id="tabs"></ul>
+    </nav>
+
+    <!-- ========== 商店街地图（由下方程式画出） ========== -->
+    <section class="map" aria-label="商店街地图">
+      <svg id="map" viewBox="0 0 400 884" role="group" aria-label="江户风格的福来横丁商店街，每栋店铺是一款一番赏"></svg>
+    </section>
+  </main>
+
+  <footer class="footer">商品、价格与库存均为原型示例数据 · 建筑与商品图案为原创示意插画</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  /* ================================================================
+     1. 商品资料（示例）
+       short：招牌上的字（用日文汉字，更有江户看板味道）
+       type：建筑样式 —— machiya 町家 / ootana 大店 / kura 土藏 / chaya 茶屋
+       tint：暖帘颜色
+     ================================================================ */
+  const products = [
+    { id:'fox-night', short:'狐面屋', type:'machiya', art:'fox',     tint:'#c8322b', tag:'hot', price:69, left:42, total:80,  name:'稻荷狐面·夜祭限定 第二弹' },
+    { id:'lucky-cat', short:'招福屋', type:'ootana',  art:'cat',     tint:'#1d3f6e', tag:'',    price:59, left:9,  total:70,  name:'招福猫町商店会' },
+    { id:'daruma',    short:'達摩堂', type:'kura',    art:'daruma',  tint:'#c8322b', tag:'new', price:49, left:60, total:60,  name:'达摩·七转八起' },
+    { id:'fuji',      short:'富士見', type:'ootana',  art:'fuji',    tint:'#8a4b2a', tag:'',    price:79, left:33, total:90,  name:'富士百景·浮世绘系列' },
+    { id:'yokocho',   short:'提灯屋', type:'chaya',   art:'lantern', tint:'#c8322b', tag:'',    price:49, left:18, total:75,  name:'提灯横丁·深夜食堂' },
+    { id:'sakura',    short:'夜桜亭', type:'machiya', art:'sakura',  tint:'#b0436a', tag:'new', price:69, left:51, total:80,  name:'夜樱物语·春之宴' },
+    { id:'koi',       short:'錦鯉庵', type:'kura',    art:'koi',     tint:'#1d3f6e', tag:'hot', price:59, left:0,  total:60,  name:'锦鲤跃龙门' },
+    { id:'kokeshi',   short:'木芥子', type:'machiya', art:'kokeshi', tint:'#2d5e3a', tag:'',    price:39, left:66, total:100, name:'木芥子娃娃·东北之旅' },
+    { id:'dango',     short:'団子屋', type:'chaya',   art:'dango',   tint:'#3f7a4a', tag:'new', price:39, left:70, total:80,  name:'三色团子·茶屋小憩' },
+    { id:'furin',     short:'風鈴屋', type:'ootana',  art:'furin',   tint:'#1d3f6e', tag:'',    price:59, left:12, total:75,  name:'江户风铃·夏日清音' }
+  ];
+
+  /* 2. 地图上每一格放什么：[第几排, 左右位置(-1 左 / 0 中 / 1 右), 内容]
+        装饰：kido 木户町门 / riverside 河岸茶摊 / tower 火见橹 / well 水井与高札 / shrine 稻荷小社 */
+  const slots = [
+    [0,0,'kido'], [1,-1,'fox-night'], [1,1,'lucky-cat'], [2,0,'well'],
+    [3,-1,'fuji'], [3,1,'riverside'], [4,0,'shrine'], [5,-1,'tower'], [5,1,'sakura'],
+    [6,0,'koi'], [7,-1,'kokeshi'], [7,1,'yokocho'], [8,0,'daruma'],
+    [9,-1,'dango'], [9,1,'furin']
+  ];
+  const strings = [['fox-night','lucky-cat'],['koi','sakura'],['kokeshi','koi'],['dango','daruma'],['daruma','furin']];
+
+  const statusOf = p => p.left === 0 ? 'soldout' : (p.left / p.total <= 0.2 ? 'few' : p.tag);
+  const tabs = [
+    { key:'all',     label:'全部',     test:() => true },
+    { key:'hot',     label:'人气热卖', test:p => p.tag === 'hot' && p.left > 0 },
+    { key:'new',     label:'新品上架', test:p => p.tag === 'new' && p.left > 0 },
+    { key:'few',     label:'即将完售', test:p => statusOf(p) === 'few' },
+    { key:'soldout', label:'已售罄',   test:p => p.left === 0 }
+  ];
+  let current = 'all';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* ================================================================
+     3. 等距画图工具：把「格子坐标 x、y + 高度 z」换算成画面上的点
+     ================================================================ */
+  const T = 28, TOP = 130, CX = 200;
+  const P = (x, y, z = 0) => [CX + (x - y) * T, TOP + (x + y) * T / 2 - z];
+  const r1 = n => Math.round(n * 10) / 10;
+  const pts = a => a.map(p => P(...p).map(r1).join(',')).join(' ');
+  const poly = (a, fill, more = '') => `<polygon points="${pts(a)}" fill="${fill}"${more}/>`;
+  const seg = (a, b, stroke, w = 1, more = '') => { const [x1,y1] = P(...a), [x2,y2] = P(...b); return `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round"${more}/>`; };
+  const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+  /* ===== 拟真材质：每种颜色自动生成渐层，模拟光照与「越接近地面越暗」的环境光遮蔽 ===== */
+  const defs = new Map();
+  const mixHex = (c, to, t) => '#' + [1,3,5].map(i => Math.round(parseInt(c.slice(i,i+2),16)*(1-t) + parseInt(to.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+  const shade = (c, k) => k >= 0 ? mixHex(c, '#ffe6c4', k) : mixHex(c, '#1a1424', -k);   // 亮部偏暖（夕阳），暗部偏冷紫
+  const mat = (c, lit = .14, dark = .32) => {          // 竖向渐层：上亮下暗
+    if (!/^#[0-9a-f]{6}$/i.test(c)) return c;
+    const id = `m${c.slice(1)}${Math.round(lit*100)}${Math.round(dark*100)}`;
+    if (!defs.has(id)) defs.set(id, `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,lit)}"/><stop offset=".6" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-dark)}"/></linearGradient>`);
+    return `url(#${id})`;
+  };
+  const rad = c => {                                     // 球状渐层：树冠、灯笼的立体感
+    const id = `r${c.slice(1)}`;
+    if (!defs.has(id)) defs.set(id, `<radialGradient id="${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.45)}"/></radialGradient>`);
+    return `url(#${id})`;
+  };
+  const box = (x0,y0,x1,y1,z0,z1,c) =>
+    poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], mat(c[0], .16, .3)) +
+    poly([[x1,y1,z0],[x1,y0,z0],[x1,y0,z1],[x1,y1,z1]], mat(c[1], .04, .42)) +
+    poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], c[2] || c[0]);
+  const qL = (Y,xa,xb,za,zb,fill,more='') => poly([[xa,Y,za],[xb,Y,za],[xb,Y,zb],[xa,Y,zb]], fill, more);
+  const qR = (X,ya,yb,za,zb,fill,more='') => poly([[X,ya,za],[X,yb,za],[X,yb,zb],[X,ya,zb]], fill, more);
+
+  // 颜色组
+  const WOOD = ['#5a3a28','#43291b','#6b4630'], PLASTER = ['#f4efe4','#d8cfbf','#e8e1d4'], TILE = ['#4a4e5a','#30333c'], DARK = '#241811';
+
+  // 江户「切妻」屋顶：屋脊与街道平行，正面一大片黑瓦，右端看得到山墙三角
+  function gable(x0,y0,x1,y1,z,rh,e,end){
+    const A=[x0-e,y0-e,z], B=[x1+e,y0-e,z], C=[x1+e,y1+e,z], D=[x0-e,y1+e,z], ym=(y0+y1)/2;
+    const R1=[x0-e,ym,z+rh], R2=[x1+e,ym,z+rh];
+    let s = poly([A,B,R2,R1], 'url(#roofB)') + poly([[x1,y0,z],[x1,y1,z],[x1,ym,z+rh]], mat(end, .02, .4)) + poly([D,C,R2,R1], 'url(#roofF)');
+    const n = Math.round((x1-x0+2*e)*7);
+    for (let k=1;k<n;k++){ const t=k/n, t2=t+.35/n; s += seg(lerp(D,C,t), lerp(R1,R2,t), 'rgba(10,8,20,.45)', 1.2) + seg(lerp(D,C,t2), lerp(R1,R2,t2), 'rgba(255,214,170,.16)', .8); }   // 瓦片直纹：暗缝 + 受光的瓦脊
+    s += seg(D,C,'rgba(255,255,255,.35)',1.5) + seg(C,R2,'#1b1c20',3) + seg(R2,B,'#1b1c20',3) + seg(R1,R2,'#1b1c20',5);
+    const [ox,oy] = P(...R2); s += `<circle cx="${r1(ox)}" cy="${r1(oy)}" r="4" fill="#1b1c20"/>`;          // 鬼瓦
+    return { svg:s, apex:P((x0+x1)/2, ym, z+rh) };
+  }
+  // 「庇」：一楼与二楼之间伸出的小瓦檐
+  const hisashi = (x0,y0,x1,y1,z) => {
+    let s = poly([[x1,y0-.05,z+4],[x1,y1,z+4],[x1+.35,y1+.35,z],[x1+.35,y0-.05,z]], 'url(#roofB)') + poly([[x0-.05,y1,z+4],[x1,y1,z+4],[x1+.35,y1+.35,z],[x0-.05,y1+.35,z]], 'url(#roofF)');
+    for (let k=1;k<12;k++){ const t=k/12; s += seg(lerp([x0-.05,y1,z+4],[x1,y1,z+4],t), lerp([x0-.05,y1+.35,z],[x1+.35,y1+.35,z],t), 'rgba(0,0,0,.3)', 1); }
+    return s + seg([x0-.05,y1+.35,z],[x1+.35,y1+.35,z],'rgba(255,255,255,.35)',1.5);
+  };
+  // 海鼠壁：土藏下半部的黑底白色斜格纹（mapUV 把墙面坐标 u、z 换成 3D 点）
+  function namako(mapUV, z0, z1){
+    let s = poly([mapUV(0,z0),mapUV(2,z0),mapUV(2,z1),mapUV(0,z1)], '#2b2b2e');
+    const du = (z1-z0)/31, clip = (ua,za,ub,zb) => { const lo=.05, hi=1.95; const f=u=>za+(zb-za)*(u-ua)/(ub-ua); const a=Math.max(ua,lo), b=Math.min(ub,hi); return a<b ? [a,f(a),b,f(b)] : null; };
+    for (let a=-du; a<2; a+=.26) for (const [za,zb] of [[z0,z1],[z1,z0]]) { const c = clip(a,za,a+du,zb); if (c) s += seg(mapUV(c[0],c[1]), mapUV(c[2],c[3]), '#f1ece2', 1.6); }
+    return s;
+  }
+  const lantern = ([x,y], c='#d93a2b') => `<g transform="translate(${r1(x)},${r1(y)})"><circle cy="11" r="17" fill="url(#lglow)" class="glow"/><line y2="5" stroke="#2a2a2a"/><rect x="-2.5" y="4" width="5" height="2" fill="#2a2a2a"/><ellipse cy="11" rx="4.5" ry="6" fill="${c === '#fff3df' ? 'url(#lanW)' : 'url(#lanR)'}"/><path d="M-4.3 9h8.6M-4.3 13h8.6" stroke="rgba(90,30,10,.35)" stroke-width=".6"/><rect x="-2.5" y="16" width="5" height="2" fill="#2a2a2a"/></g>`;
+  const shadow = (x,y,rx,ry) => `<ellipse cx="${r1(x+rx*.45)}" cy="${r1(y-ry*.2)}" rx="${r1(rx*1.4)}" ry="${ry}" fill="rgba(40,24,40,.34)" filter="url(#soft)"/>`;
+
+  // 树：松 / 樱 / 垂柳
+  function tree([x,y], kind='pine', k=1){
+    let s = shadow(x+4*k, y, 15*k, 6*k) + `<rect x="${r1(x-2.5*k)}" y="${r1(y-20*k)}" width="${5*k}" height="${20*k}" rx="2" fill="${mat('#6b4630', .2, .4)}"/>`;
+    if (kind === 'pine') return s + [[22,18,6,'#4a8a45'],[29,14,5,'#3d7a3c'],[36,9,4,'#2f6634'],[19,9,4,'#5d9c52']].map(([dy,rx,ry,c],i) => `<ellipse cx="${r1(x+(i===3?-10*k:0))}" cy="${r1(y-dy*k)}" rx="${rx*k}" ry="${ry*k}" fill="${rad(c)}"/>`).join('');
+    if (kind === 'sakura') return s + [[0,28,14,'#f2a6bd'],[-9,22,10,'#f9d0dc'],[9,23,10,'#e2879f'],[-3,33,8,'#f9d0dc']].map(([dx,dy,r,c]) => `<circle cx="${r1(x+dx*k)}" cy="${r1(y-dy*k)}" r="${r*k}" fill="${rad(c)}"/>`).join('');
+    // 垂柳：一丛往下垂的细枝
+    s += `<ellipse cx="${r1(x)}" cy="${r1(y-30*k)}" rx="${13*k}" ry="${8*k}" fill="${rad('#6f9e45')}"/>`;
+    for (let i=-5;i<=5;i++) s += `<path d="M${r1(x+i*2.4*k)} ${r1(y-34*k)}q${r1(i*3*k)} ${r1(8*k)} ${r1(i*3.6*k)} ${r1((22+Math.abs(i))*k)}" fill="none" stroke="${i%2?'#8fc45a':'#7bb24c'}" stroke-width="${2*k}" stroke-linecap="round"/>`;
+    return s;
+  }
+  // 天水桶：店门口的防火水桶，上面叠着小桶
+  const barrel = ([x,y]) => shadow(x+3,y,12,4) + `<rect x="${x-9}" y="${y-18}" width="18" height="18" fill="#6b4630"/><ellipse cx="${x}" cy="${y-18}" rx="9" ry="3.5" fill="#3f7fb8"/><path d="M${x-9} ${y-12}h18M${x-9} ${y-5}h18" stroke="#2b1c12" stroke-width="1.5"/>` +
+    [[-5,-22],[5,-22],[0,-28]].map(([dx,dy]) => `<rect x="${x+dx-3.5}" y="${y+dy-4}" width="7" height="6" fill="#8a5a36" stroke="#2b1c12" stroke-width=".8"/>`).join('');
+
+  /* ================================================================
+     4. 商品插画（放进屋顶上的木框看板），viewBox 0~100
+     ================================================================ */
+  const art = {
+    fox: () => `<path d="M22 22 38 42h24l16-20-4 36Q50 88 26 58Z" fill="#fff" stroke="#1d1a17" stroke-width="2.5"/><path d="M27 30 36 42 30 45Z M73 30 64 42 70 45Z" fill="#c8322b"/><path d="M34 55q7-6 13 0 M53 55q7-6 13 0" stroke="#c8322b" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M44 34q6-6 12 0" stroke="#c8322b" stroke-width="3" fill="none"/><circle cx="50" cy="68" r="3.5" fill="#1d1a17"/>`,
+    cat: () => `<ellipse cx="50" cy="70" rx="25" ry="20" fill="#fff" stroke="#1d1a17" stroke-width="2.5"/><ellipse cx="74" cy="34" rx="8" ry="11" fill="#fff" stroke="#1d1a17" stroke-width="2.5"/><path d="M34 34 36 18 46 28Z M66 34 64 18 54 28Z" fill="#fff" stroke="#1d1a17" stroke-width="2.5"/><circle cx="50" cy="42" r="19" fill="#fff" stroke="#1d1a17" stroke-width="2.5"/><path d="M40 40q3-3 6 0 M54 40q3-3 6 0" stroke="#1d1a17" stroke-width="2.5" fill="none"/><path d="M33 58q17 8 34 0" stroke="#c8322b" stroke-width="5" fill="none"/><circle cx="50" cy="64" r="5" fill="#d8b04f" stroke="#7a5a12"/>`,
+    daruma: () => `<ellipse cx="50" cy="56" rx="30" ry="33" fill="#c8322b" stroke="#7a1d18" stroke-width="2"/><ellipse cx="50" cy="47" rx="18" ry="15" fill="#fbeedd"/><circle cx="43" cy="46" r="4" fill="#1d1a17"/><circle cx="57" cy="46" r="4" fill="none" stroke="#1d1a17" stroke-width="1.5"/><path d="M36 40q7-5 12 0 M52 40q7-5 12 0" stroke="#1d1a17" stroke-width="2.5" fill="none"/><rect x="40" y="68" width="20" height="10" rx="2" fill="#d8b04f"/>`,
+    fuji: () => `<circle cx="72" cy="30" r="10" fill="#c8322b"/><path d="M8 84 42 32q8-8 16 0l34 52Z" fill="#1d3f6e"/><path d="M34 44 42 32q8-8 16 0l8 12-8-4-8 6-8-6Z" fill="#fff"/><path d="M8 84q10-8 20 0t20 0 20 0 20 0" fill="none" stroke="#3f7fb8" stroke-width="3"/>`,
+    koi: () => `<g transform="rotate(-18 50 52)"><path d="M76 52 94 38 89 52 94 66Z" fill="#e2592c" stroke="#1d1a17" stroke-width="1.5"/><ellipse cx="50" cy="52" rx="30" ry="14" fill="#fff" stroke="#1d1a17" stroke-width="2"/><ellipse cx="44" cy="46" rx="10" ry="6" fill="#e2592c"/><ellipse cx="62" cy="55" rx="8" ry="5" fill="#e2592c"/><circle cx="28" cy="49" r="2.5" fill="#1d1a17"/></g>`,
+    sakura: () => `<g fill="#f4a7b9" stroke="#c8506d" stroke-width="1.5">${[0,72,144,216,288].map(r => `<path transform="rotate(${r} 50 50)" d="M50 50C36 36 38 16 46 20l4 5 4-5c8-4 10 16-4 30Z"/>`).join('')}</g><circle cx="50" cy="50" r="6" fill="#d8b04f"/>`,
+    lantern: () => `<line x1="50" y1="6" x2="50" y2="18" stroke="#1d1a17" stroke-width="2.5"/><rect x="38" y="16" width="24" height="7" rx="2" fill="#1d1a17"/><ellipse cx="50" cy="50" rx="27" ry="29" fill="#d93a2b" stroke="#7a1d18" stroke-width="2"/><path d="M24 40h52M23 50h54M24 60h52" stroke="#8f1d17" stroke-width="1.2"/><circle cx="50" cy="50" r="11" fill="#fbeedd"/><rect x="38" y="77" width="24" height="7" rx="2" fill="#1d1a17"/>`,
+    kokeshi: () => `<rect x="34" y="48" width="32" height="40" rx="12" fill="#c8322b" stroke="#7a1d18" stroke-width="2"/><circle cx="42" cy="62" r="4" fill="#d8b04f"/><circle cx="58" cy="72" r="4" fill="#d8b04f"/><circle cx="46" cy="80" r="3" fill="#fff"/><circle cx="50" cy="34" r="18" fill="#fbeedd" stroke="#1d1a17" stroke-width="1.5"/><path d="M32 32q0-16 18-16t18 16q-6-8-18-8t-18 8Z" fill="#1d1a17"/><path d="M43 36q2 2 4 0 M53 36q2 2 4 0" stroke="#1d1a17" stroke-width="1.5" fill="none"/><circle cx="40" cy="42" r="2.5" fill="#f4a7b9"/><circle cx="60" cy="42" r="2.5" fill="#f4a7b9"/>`
+  };
+  // 新增两款：三色团子、江户风铃
+  art.dango = () => `<path d="M28 90L74 12" stroke="#8a5a36" stroke-width="4" stroke-linecap="round"/><circle cx="63" cy="31" r="14" fill="#8cc36a" stroke="#1d1a17" stroke-width="2.5"/><circle cx="52" cy="50" r="14" fill="#fbf6ea" stroke="#1d1a17" stroke-width="2.5"/><circle cx="41" cy="69" r="14" fill="#f2a6bd" stroke="#1d1a17" stroke-width="2.5"/>`;
+  art.furin = () => `<path d="M50 6V24" stroke="#1d1a17" stroke-width="2"/><path d="M28 52Q28 22 50 22Q72 22 72 52Z" fill="#cfe8f5" stroke="#1d1a17" stroke-width="2.5"/><path d="M35 42q7-7 15 0t15 0" stroke="#c8322b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="31" r="3" fill="#c8322b"/><path d="M50 52V62" stroke="#1d1a17" stroke-width="2"/><rect x="43" y="62" width="14" height="30" fill="#fbeedd" stroke="#1d1a17" stroke-width="2"/><path d="M47 70h6M47 76h6" stroke="#1d3f6e" stroke-width="1.6"/>`;
+  // 屋顶看板：木框里放商品图案，上面加一条小瓦盖（江户看板常见做法）
+  const board = ([x,y], p) => `<g transform="translate(${r1(x)},${r1(y)})" filter="url(#drop)"><rect x="-27" y="-56" width="54" height="54" rx="2" fill="url(#woodD)"/><rect x="-23" y="-52" width="46" height="46" fill="url(#paper)"/><g transform="translate(-21,-50) scale(.42)">${art[p.art]()}</g><path d="M-32 -55L-26 -63H26L32 -55Z" fill="#30333c"/></g>`;
+
+  /* ================================================================
+     5. 画一栋店铺（i、j 是街区编号）
+     ================================================================ */
+  function building(p, i, j){
+    const x0 = 5*i+1, x1 = x0+2, y0 = 5*j+1, y1 = y0+2, xm = x0+1;
+    let s = poly([[x0,y0-.1,0],[x1+1.5,y0-.5,0],[x1+1.5,y1-.1,0],[x0,y1+.35,0]], 'rgba(36,22,44,.42)', ' filter="url(#soft)"') + poly([[x0-.1,y0-.1,0],[x1+.2,y0-.1,0],[x1+.2,y1+.2,0],[x0-.1,y1+.2,0]], 'rgba(30,18,30,.35)', ' filter="url(#soft)"');
+    let r, h;
+    const sign = (z0, z1, Y = y1+.01) => {
+      s += qL(Y, x0+.2, x1-.2, z0, z1, '#2b1c12', ' stroke="#c9a14a" stroke-width="1.2"');
+      const [tx, ty] = P(xm-.08, Y, (z0+z1)/2);
+      s += `<text class="t-sign" transform="matrix(1,.5,0,1,${r1(tx)},${r1(ty)})" y="5">${esc(p.short)}</text>`;
+    };
+    const lattice = (za, zb, n) => { s += qR(x1+.01, y0+.12, y1-.12, za, zb, DARK); for (let k=0;k<n;k++){ const y = y0+.12+(k+.5)*(1.76/n); s += seg([x1+.02,y,za],[x1+.02,y,zb],'#b48756',1.4); } };
+    const noren = (za, zb, ia, ib, crest) => {
+      s += qL(y1+.01, x0+ia, x1-ib, 2, zb, DARK) + qL(y1+.02, x0+ia, x1-ib, za, zb, p.tint);
+      const w = (2-ia-ib)/4; for (const k of [1,2,3]) s += seg([x0+ia+w*k,y1+.03,za],[x0+ia+w*k,y1+.03,zb-3],'rgba(255,255,255,.8)',1.4);
+      if (crest) { const [cx,cy] = P(x0+ia+w*2, y1+.03, (za+zb)/2); s += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="4.5" fill="none" stroke="#fff" stroke-width="1.8"/>`; }
+    };
+    const mushiko = (za, zb) => { s += qR(x1+.01, y0+.35, y1-.35, za, zb, DARK); for (let k=0;k<7;k++){ const y = y0+.35+(k+.5)*(1.3/7); s += seg([x1+.02,y,za],[x1+.02,y,zb],'#e9e2d4',2); } };
+
+    if (p.type === 'machiya') {                 // —— 町家：一楼木格子，二楼矮的白墙虫笼窗 ——
+      h = 52;
+      s += box(x0,y0,x1,y1,0,30,WOOD) + box(x0,y0,x1,y1,30,h,PLASTER);
+      lattice(4, 26, 12);
+      s += qL(y1+.01, x0+.1, x0+.6, 4, 26, DARK); for (let k=0;k<4;k++) s += seg([x0+.16+k*.12,y1+.02,4],[x0+.16+k*.12,y1+.02,26],'#b48756',1.4);
+      noren(13, 27, .75, .2, true);
+      s += hisashi(x0,y0,x1,y1,30);
+      mushiko(37, 48);
+      sign(35, 47);
+      s += box(x1, y1-.6, x1+.1, y1-.05, 30, h+4, PLASTER) + box(x1-.03, y1-.65, x1+.15, y1, h+4, h+7, TILE);   // 卯建（防火墙）
+      s += lantern(P(x1+.3,y1+.3,30));
+      r = gable(x0,y0,x1,y1,h,24,.2,PLASTER[1]);
+    } else if (p.type === 'ootana') {           // —— 大店：整面长暖帘 + 站在庇上的大屋根看板 ——
+      h = 60;
+      s += box(x0,y0,x1,y1,0,30,WOOD) + box(x0,y0,x1,y1,30,h,PLASTER);
+      lattice(4, 26, 12);
+      noren(12, 28, .1, .1, true);
+      s += hisashi(x0,y0,x1,y1,30);
+      mushiko(40, 54);
+      s += qL(y1+.01, x0+.25, x0+.75, 40, 54, DARK) + qL(y1+.01, x1-.75, x1-.25, 40, 54, DARK);
+      sign(36, 52, y1+.22);
+      s += lantern(P(x1+.3,y1+.3,30)) + lantern(P(x0,y1+.32,30));
+      r = gable(x0,y0,x1,y1,h,26,.22,PLASTER[1]);
+    } else if (p.type === 'kura') {             // —— 土藏：白灰墙 + 海鼠壁 + 厚重的门 ——
+      h = 58;
+      s += box(x0,y0,x1,y1,0,4,['#9a9488','#7d776c']) + box(x0,y0,x1,y1,4,h,PLASTER);
+      s += namako((u,z) => [x0+u,y1+.01,z], 4, 24) + namako((v,z) => [x1+.01,y0+v,z], 4, 24);
+      s += seg([x0,y1+.02,24],[x1,y1+.02,24],'#2b2b2e',2) + seg([x1+.02,y1,24],[x1+.02,y0,24],'#2b2b2e',2);
+      s += qL(y1+.02, x0+.55, x1-.55, 4, 34, '#cfc6b6') + qL(y1+.03, x0+.68, x1-.68, 4, 30, p.tint === '#1d3f6e' ? '#3a3a40' : DARK);
+      s += seg([xm,y1+.04,4],[xm,y1+.04,30],'#6b6b70',1.5);
+      s += qR(x1+.01, y0+.7, y1-.7, 36, 50, '#cfc6b6') + qR(x1+.02, y0+.8, y1-.8, 38, 48, '#2b2b2e');
+      sign(37, 50);
+      r = gable(x0,y0,x1,y1,h,24,.18,PLASTER[1]);
+    } else {                                     // —— 茶屋：二楼朱红栏杆、纸拉门，一排红灯笼 ——
+      h = 58;
+      const W2 = ['#9b6a42','#7a5032','#a87650'];
+      s += box(x0,y0,x1,y1,0,h,W2);
+      s += qL(y1+.01, x0+.15, x1-.15, 3, 27, '#f0b860') + qR(x1+.01, y0+.15, y1-.15, 3, 27, '#f0b860');
+      for (let k=1;k<6;k++) s += seg([x0+.15+k*.283,y1+.02,3],[x0+.15+k*.283,y1+.02,27],'#7a5032',1.2) + seg([x1+.02,y0+.15+k*.283,3],[x1+.02,y0+.15+k*.283,27],'#7a5032',1.2);
+      noren(16, 27, .4, .4, false);
+      s += hisashi(x0,y0,x1,y1,30);
+      s += qR(x1+.01, y0+.15, y1-.15, 37, 52, '#f6ecd6'); for (let k=1;k<6;k++) s += seg([x1+.02,y0+.15+k*.283,37],[x1+.02,y0+.15+k*.283,52],'#9b6a42',1);
+      s += seg([x1+.02,y1-.15,44],[x1+.02,y0+.15,44],'#9b6a42',1);
+      sign(41, 54);
+      s += seg([x0,y1+.15,40],[x1+.15,y1+.15,40],'#c8322b',2.5) + seg([x1+.15,y1+.15,40],[x1+.15,y0,40],'#c8322b',2.5);
+      for (let k=0;k<=4;k++) s += seg([x0+k*.5,y1+.15,34],[x0+k*.5,y1+.15,40],'#c8322b',2);
+      for (const u of [.3,.75,1.25,1.7]) s += lantern(P(x0+u,y1+.36,30), u===.75||u===1.7 ? '#fff3df' : '#d93a2b');
+      r = gable(x0,y0,x1,y1,h,24,.22,W2[1]);
+    }
+    s += r.svg + board(r.apex, p);
+    const [tx, ty] = r.apex;
+    return { svg:s, tag:[tx, ty-66], L:P(x0,y1,22), R:P(x1,y0,22) };
+  }
+
+  /* 6. 绘马吊牌：只显示每抽价格 */
+  function tagSVG(p, [x, y], k){
+    const st = statusOf(p);
+    const b = {hot:['人气','#c8322b','#fff'], new:['新品','#1d3f6e','#fff'], few:['即将完售','#e0b040','#2a1d00']}[st];
+    let s = `<g class="bob" style="animation-delay:${-k*.45}s">`;
+    if (b) { const w = b[0].length*13.5+18; s += `<rect x="${-w/2}" y="-72" width="${w}" height="20" rx="10" fill="${b[1]}"/><text class="t-badge" y="-57.5" fill="${b[2]}">${b[0]}</text>`; }
+    s += `<path class="ema" d="M-32 -36L0 -50L32 -36V0H-32Z" fill="${st==='soldout'?'#e4ddd0':'url(#emaG)'}" stroke="#7a4a22" stroke-width="2" stroke-linejoin="round" filter="url(#drop)"/><path d="M-26 -30h52M-26 -22h52M-26 -8h52" stroke="rgba(120,70,30,.12)" stroke-width="1"/>`;
+    s += `<path d="M-32 -36L0 -50L32 -36" fill="none" stroke="#c8322b" stroke-width="3" stroke-linejoin="round"/><circle cy="-39" r="2.5" fill="#c8322b"/>`;
+    s += st === 'soldout'
+      ? `<text class="t-sold" y="-10">完売</text>`
+      : `<text class="t-price" y="-11">¥${p.price}<tspan class="t-unit">/抽</tspan></text>`;
+    return `<g class="tag" data-id="${esc(p.id)}" role="link" tabindex="0" transform="translate(${r1(x)},${r1(y)})" aria-label="${esc(p.name)}，每抽 ${p.price} 元${st==='soldout'?'，已售罄':''}">${s}</g></g>`;
+  }
+
+  /* 7. 装饰街区 */
+  function decor(kind, i, j){
+    const gx = 5*i+2, gy = 5*j+2, G = (dx, dy) => P(gx+dx, gy+dy), [cx, cy] = G(0,0);
+    if (kind === 'kido') {                       // 木户：江户町与町之间的木造町门
+      const W = '#5a3a28';
+      return tree(G(-1.4,-1.2),'pine',1) + shadow(cx+6,cy+16,72,9) +
+        `<path d="M${cx-82} ${cy+12}V${cy-14}M${cx-70} ${cy+14}V${cy-12}M${cx-58} ${cy+15}V${cy-10}M${cx+58} ${cy+15}V${cy-10}M${cx+70} ${cy+14}V${cy-12}M${cx+82} ${cy+12}V${cy-14}" stroke="#9c7a4a" stroke-width="3"/>` +
+        `<path d="M${cx-86} ${cy-8}H${cx-50}M${cx+50} ${cy-8}H${cx+86}" stroke="#7a5a32" stroke-width="2.5"/>` +
+        `<polygon points="${cx-36},${cy-60} ${cx-20},${cy-52} ${cx-20},${cy+10} ${cx-36},${cy+14}" fill="#8a5a36"/><polygon points="${cx+36},${cy-60} ${cx+20},${cy-52} ${cx+20},${cy+10} ${cx+36},${cy+14}" fill="#7a5032"/>` +
+        `<path d="M${cx-28} ${cy-56}V${cy+12}M${cx+28} ${cy-56}V${cy+12}M${cx-36} ${cy-24}L${cx-20} ${cy-20}M${cx+36} ${cy-24}L${cx+20} ${cy-20}" stroke="#5a3a28" stroke-width="1.5"/>` +
+        `<rect x="${cx-48}" y="${cy-72}" width="12" height="88" fill="${W}"/><rect x="${cx+36}" y="${cy-72}" width="12" height="88" fill="${W}"/>` +
+        `<rect x="${cx-58}" y="${cy-80}" width="116" height="9" fill="${W}"/>` +
+        `<path d="M${cx-70} ${cy-79}L${cx-56} ${cy-96}H${cx+56}L${cx+70} ${cy-79}Z" fill="#30333c"/><path d="M${cx-56} ${cy-96}H${cx+56}" stroke="#1b1c20" stroke-width="4"/>` +
+        Array.from({length:13},(_,k)=>`<path d="M${cx-60+k*10} ${cy-79}L${cx-50+k*8.3} ${cy-95}" stroke="rgba(0,0,0,.3)"/>`).join('') +
+        `<rect x="${cx-36}" y="${cy-70}" width="72" height="22" fill="#f3e6c8" stroke="#3b2618" stroke-width="2"/><text class="t-plaque" y="${cy-53.5}" x="${cx}">福来横丁</text>` +
+        lantern([cx-42,cy-71]) + lantern([cx+42,cy-71]) + barrel([cx+72,cy+24]);
+    }
+    if (kind === 'riverside') {                  // 河岸：垂柳 + 野点伞 + 红毛毡长凳 + 荞麦面屋台
+      const a = gx+.2, b = gy-1.4;
+      let s = tree(G(-1.6,-.9),'willow',1.05) + tree(G(1.3,-1.3),'sakura',.9);
+      // 屋台（小摊车）
+      s += box(a,b,a+.9,b+.55,0,14,['#9b6a42','#7a5032','#a87650']) + qL(b+.56,a+.1,a+.8,6,14,'#1d3f6e');
+      s += seg([a,b+.55,14],[a,b+.55,30],'#5a3a28',2) + seg([a+.9,b+.55,14],[a+.9,b+.55,30],'#5a3a28',2) + seg([a+.9,b,14],[a+.9,b,30],'#5a3a28',2);
+      s += gable(a,b,a+.9,b+.55,30,8,.12,'#7a5032').svg + lantern(P(a+.95,b+.6,30));
+      // 长凳与伞
+      s += box(gx+.2,gy+.1,gx+1.1,gy+.45,0,7,['#c8322b','#a12822','#d9463b']);
+      const [px,py] = G(.9,-.1);
+      s += shadow(px+4,py+2,22,6) + `<line x1="${r1(px)}" y1="${r1(py)}" x2="${r1(px)}" y2="${r1(py-44)}" stroke="#5a3a28" stroke-width="2"/><path d="M${r1(px-26)} ${r1(py-38)}Q${r1(px)} ${r1(py-62)} ${r1(px+26)} ${r1(py-38)}Z" fill="#c8322b"/><path d="M${r1(px-13)} ${r1(py-41)}L${r1(px)} ${r1(py-53)}L${r1(px+13)} ${r1(py-41)}" stroke="#e86a5f" fill="none"/>`;
+      return s + tree(G(-1.6,.9),'willow',.95);
+    }
+    if (kind === 'tower') {                      // 火见橹：消防瞭望塔，顶上挂着警钟
+      const leg = (sx, sy, z) => [gx+sx*(.6-.3*z/110), gy+sy*(.6-.3*z/110), z];
+      const legLine = (sx, sy) => seg(leg(sx,sy,0), leg(sx,sy,110), '#4a3222', 3.2);
+      let s = tree(G(-1.4,-1.3),'pine',1.1) + shadow(...G(.5,.5),34,10) + legLine(-1,-1) + legLine(-1,1) + legLine(1,-1);
+      for (const [a,b] of [[0,36],[36,72],[72,110]]) {       // 交叉斜撑
+        s += seg(leg(-1,1,a),leg(1,1,b),'#6b4630',1.6) + seg(leg(1,1,a),leg(-1,1,b),'#6b4630',1.6) + seg(leg(1,-1,a),leg(1,1,b),'#6b4630',1.6) + seg(leg(1,1,a),leg(1,-1,b),'#6b4630',1.6);
+        s += seg(leg(-1,1,b),leg(1,1,b),'#4a3222',2) + seg(leg(1,1,b),leg(1,-1,b),'#4a3222',2);
+      }
+      s += legLine(1,1);
+      for (let z=6; z<110; z+=9) s += seg([gx+.05,gy+.6-.3*z/110,z],[gx+.25,gy+.6-.3*z/110,z],'#9c7a4a',1.4);   // 梯子
+      s += box(gx-.45,gy-.45,gx+.45,gy+.45,110,114,WOOD);
+      for (const [a,b] of [[-.3,.3],[.3,.3],[.3,-.3]]) s += seg([gx+a,gy+b,114],[gx+a,gy+b,126],'#4a3222',2);
+      const [bx,by] = P(gx,gy,124); s += `<line x1="${r1(bx)}" y1="${r1(by)}" x2="${r1(bx)}" y2="${r1(by+5)}" stroke="#2a2a2a"/><path d="M${r1(bx-5)} ${r1(by+13)}Q${r1(bx-5)} ${r1(by+4)} ${r1(bx)} ${r1(by+4)}Q${r1(bx+5)} ${r1(by+4)} ${r1(bx+5)} ${r1(by+13)}Z" fill="#c9a14a" stroke="#7a5a12"/>`;
+      const [hx,hy] = P(gx,gy,126);
+      return s + `<path d="M${r1(hx-24)} ${r1(hy+6)}L${r1(hx)} ${r1(hy-12)}L${r1(hx+24)} ${r1(hy+6)}L${r1(hx)} ${r1(hy+14)}Z" fill="#30333c"/><path d="M${r1(hx-24)} ${r1(hy+6)}L${r1(hx)} ${r1(hy+14)}L${r1(hx+24)} ${r1(hy+6)}" stroke="#4a4e5a" stroke-width="2" fill="none"/>` + tree(G(1.4,-1),'willow',.9);
+    }
+    if (kind === 'well') {                       // 水井 + 高札（告示板）+ 天水桶
+      const [nx,ny] = G(-.7,-.6), [wx,wy] = G(.5,.4);
+      let s = tree(G(-1.3,1.2),'pine',.95) + shadow(nx+4,ny,26,6) +
+        `<path d="M${r1(nx-20)} ${r1(ny)}V${r1(ny-40)}M${r1(nx+20)} ${r1(ny)}V${r1(ny-40)}" stroke="#5a3a28" stroke-width="3"/><rect x="${r1(nx-24)}" y="${r1(ny-42)}" width="48" height="24" fill="#f3e6c8" stroke="#3b2618" stroke-width="2"/>` +
+        [0,1,2,3].map(k => `<path d="M${r1(nx+14-k*9)} ${r1(ny-38)}v16" stroke="#3b2618" stroke-width="1.6" stroke-dasharray="3 2"/>`).join('') +
+        `<path d="M${r1(nx-30)} ${r1(ny-42)}L${r1(nx-22)} ${r1(ny-52)}H${r1(nx+22)}L${r1(nx+30)} ${r1(ny-42)}Z" fill="#30333c"/>`;
+      s += shadow(wx+3,wy+3,22,8) + `<ellipse cx="${r1(wx)}" cy="${r1(wy)}" rx="18" ry="9" fill="#8d877c"/><rect x="${r1(wx-18)}" y="${r1(wy-12)}" width="36" height="12" fill="#a7a197"/><ellipse cx="${r1(wx)}" cy="${r1(wy-12)}" rx="18" ry="9" fill="#bdb7ac"/><ellipse cx="${r1(wx)}" cy="${r1(wy-12)}" rx="12" ry="5.5" fill="#1e3a5c"/>` +
+        `<path d="M${r1(wx-16)} ${r1(wy-10)}V${r1(wy-42)}M${r1(wx+16)} ${r1(wy-10)}V${r1(wy-42)}M${r1(wx-19)} ${r1(wy-42)}H${r1(wx+19)}" stroke="#5a3a28" stroke-width="3"/><circle cx="${r1(wx)}" cy="${r1(wy-37)}" r="3.5" fill="#3b2618"/><path d="M${r1(wx)} ${r1(wy-37)}V${r1(wy-20)}" stroke="#7a5a32"/><rect x="${r1(wx-4)}" y="${r1(wy-21)}" width="8" height="7" fill="#8a5a36"/>`;
+      return s + barrel(G(1.3,-.8)) + tree(G(1.4,1.1),'sakura',.85);
+    }
+    if (kind === 'shrine') {                     // 稻荷小社 + 朱红小鸟居
+      const x0=gx-.6, x1=gx+.6, y0=gy-.6, y1=gy+.6;
+      const [tx,ty] = G(1.3,1.3);
+      return tree(G(-1.3,-1.2),'pine',1.2) + box(x0,y0,x1,y1,0,26,['#c58b4d','#a0703a','#b88148']) + qL(y1+.01,x0+.3,x1-.3,2,20,'#c8322b') + gable(x0,y0,x1,y1,26,14,.2,'#a0703a').svg + tree(G(1.4,-1),'sakura',.95) +
+        `<g transform="translate(${r1(tx)},${r1(ty)}) scale(.45)"><rect x="-50" y="-74" width="9" height="90" fill="#d0342c"/><rect x="41" y="-74" width="9" height="90" fill="#d0342c"/><rect x="-64" y="-55" width="128" height="7" fill="#d0342c"/><rect x="-66" y="-82" width="132" height="7" fill="#d0342c"/><path d="M-76 -94Q0 -84 76 -94L70 -82Q0 -76 -70 -82Z" fill="#1d1a17"/></g>`;
+    }
+    return '';
+  }
+
+  /* 8. 运河、拱桥、小船（河沿着 x = 8.7~10.3 由右上流向左下，斜穿整条街） */
+  const RIVER = 9.5;
+  function river(){
+    let s = poly([[RIVER-.8,-12],[RIVER+.8,-12],[RIVER+.8,60],[RIVER-.8,60]], 'url(#waterG)');
+    s += poly([[RIVER-.8,-12],[RIVER-.45,-12],[RIVER-.45,60],[RIVER-.8,60]], 'rgba(20,24,50,.35)');
+    s += seg([RIVER-.8,-12],[RIVER-.8,60],'#b9b2a3',3.5) + seg([RIVER+.8,-12],[RIVER+.8,60],'#b9b2a3',3.5);
+    for (let k=0;k<26;k++) { const y = -4 + k*1.3, x = RIVER-.4 + ((k*37)%7)/9; s += seg([x,y],[x,y+.35],'#ffd3a6',1.4,' opacity=".55"'); }   // 水波纹：映着夕阳的波光
+    // 小船（猪牙舟）与船夫
+    const boat = (y, cargo) => {
+      let b = poly([[RIVER,y-1,2],[RIVER-.25,y-.55,1],[RIVER-.25,y+.75,1],[RIVER+.25,y+.75,1],[RIVER+.25,y-.55,1]], '#9b6a42') + poly([[RIVER+.25,y-.55,1],[RIVER+.25,y+.75,1],[RIVER+.25,y+.75,-2],[RIVER+.25,y-.55,-2]], '#6b4630');
+      if (cargo) b += box(RIVER-.15,y-.3,RIVER+.15,y+.1,1,8,['#e8d9a8','#cdbb86','#f2e6bd']) + box(RIVER-.15,y+.15,RIVER+.15,y+.5,1,8,['#e8d9a8','#cdbb86','#f2e6bd']);
+      const [mx,my] = P(RIVER,y+.6,1);
+      return b + `<line x1="${r1(mx-4)}" y1="${r1(my-22)}" x2="${r1(mx-16)}" y2="${r1(my+10)}" stroke="#5a3a28" stroke-width="1.5"/><rect x="${r1(mx-2.5)}" y="${r1(my-14)}" width="5" height="12" fill="#1d3f6e"/><circle cx="${r1(mx)}" cy="${r1(my-16)}" r="2.6" fill="#f0d2b0"/><path d="M${r1(mx-6)} ${r1(my-16)}L${r1(mx)} ${r1(my-22)}L${r1(mx+6)} ${r1(my-16)}Z" fill="#c9a86a"/>`;
+    };
+    s += boat(6.9, true) + boat(12.1, false);
+    // 拱桥：每条横向马路跨河处各一座，中间那座最大（日本桥）
+    for (const m of [0,1,2]) {
+      const ya = 5*m+4.1, yb = 5*m+4.9, xa = RIVER-1, xb = RIVER+1, H = m === 1 ? 11 : 8, n = 10;
+      const zAt = x => H * Math.sin(Math.PI * (x-xa)/(xb-xa));
+      let back = '', deck = '', front = '';
+      for (let k=0;k<n;k++){
+        const x1 = xa+(xb-xa)*k/n, x2 = xa+(xb-xa)*(k+1)/n, z1 = zAt(x1), z2 = zAt(x2);
+        deck += poly([[x1,ya,z1],[x2,ya,z2],[x2,yb,z2],[x1,yb,z1]], '#b07a48') + poly([[x1,yb,z1],[x2,yb,z2],[x2,yb,z2-4],[x1,yb,z1-4]], '#7a5032');
+        back += seg([x1,ya,z1+8],[x2,ya,z2+8],'#8a5a36',2);
+        front += seg([x1,yb,z1+8],[x2,yb,z2+8],'#8a5a36',2.2);
+        if (k%2===0) { back += seg([x1,ya,z1],[x1,ya,z1+8],'#6b4630',1.6); front += seg([x1,yb,z1],[x1,yb,z1+8],'#6b4630',1.8); }
+      }
+      for (const x of [xa+.4, RIVER, xb-.4]) deck = seg([x,yb-.1,-6],[x,yb-.1,zAt(x)-3],'#5a3a28',2.5) + deck;   // 桥墩
+      for (const [x,y] of [[xa,yb],[xb,yb],[xa,ya],[xb,ya]]) { const [gx_,gy_] = P(x,y,10); front += `<circle cx="${r1(gx_)}" cy="${r1(gy_-1)}" r="2.6" fill="#c9a14a"/>`; }   // 擬宝珠
+      s += back + deck + front;
+    }
+    return s;
+  }
+
+  /* 9. 天空：浮世绘的普鲁士蓝渐层 + 富士山 + 红日 + 霞云 */
+  const sky = () => `<defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#263a66"/><stop offset=".45" stop-color="#8a6a96"/><stop offset=".8" stop-color="#f0a46e"/><stop offset="1" stop-color="#f7c992"/></linearGradient>
+      <radialGradient id="sunG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2d6"/><stop offset=".25" stop-color="#ffc98a" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fujiG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f7a"/><stop offset="1" stop-color="#7a6f94"/></linearGradient>
+      <linearGradient id="cloudG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98aa6"/><stop offset="1" stop-color="#ffcf9e"/></linearGradient></defs>
+    <rect width="400" height="122" fill="url(#skyG)"/><circle cx="92" cy="96" r="60" fill="url(#sunG)"/><circle cx="92" cy="96" r="11" fill="#fff4dc"/>
+    <path d="M196 122L262 52Q276 42 290 52L370 122Z" fill="url(#fujiG)"/><path d="M247 67L262 52Q276 42 290 52L306 67L294 62L284 70L274 61L262 69Z" fill="#f6dcd2"/><path d="M262 52Q276 42 290 52L306 67L294 62Z" fill="#c9a9bd" opacity=".6"/>
+    <path d="M128 30l6 4 6-4M146 22l5 3 5-3M112 40l5 3 5-3" stroke="#2a2440" stroke-width="1.4" fill="none"/>
+    <g filter="url(#soft)"><ellipse cx="60" cy="40" rx="70" ry="7" fill="url(#cloudG)" opacity=".7"/><ellipse cx="300" cy="30" rx="90" ry="8" fill="url(#cloudG)" opacity=".6"/><ellipse cx="200" cy="70" rx="120" ry="6" fill="url(#cloudG)" opacity=".5"/></g>
+    <rect y="96" width="400" height="40" fill="url(#hazeG)"/>`;
+
+  /* ================================================================
+     10. 组合整张地图：土路 → 街区 → 运河与桥 → 天空 → 建筑（后到前）→ 提灯串 → 绘马
+     ================================================================ */
+  function drawMap(){
+    let ground = '<rect width="400" height="884" fill="#d9c39a"/>', scene = '', ropes = '', tagsLayer = '';
+    let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i=-2;i<9;i++) for (let j=-2;j<9;j++) {
+      const [x,y] = P(5*i+2,5*j+2); if (x<-200||x>600||y<-60||y>1000) continue;
+      ground += poly([[5*i,5*j],[5*i+4,5*j],[5*i+4,5*j+4],[5*i,5*j+4]], '#c9b083', ' stroke="#8f7a56" stroke-width="1.5"') + poly([[5*i+.2,5*j+.2],[5*i+3.8,5*j+.2],[5*i+3.8,5*j+3.8],[5*i+.2,5*j+3.8]], 'url(#lotG)');
+      for (let k=0;k<6;k++) { const [px,py] = P(5*i+.4+rnd()*3.2, 5*j+.4+rnd()*3.2); ground += `<ellipse cx="${r1(px)}" cy="${r1(py)}" rx="3" ry="1.5" fill="#a8916a"/><ellipse cx="${r1(px-.6)}" cy="${r1(py-.6)}" rx="1.6" ry=".8" fill="#e9d7b0"/>`; }
+    }
+    ground += `<rect width="400" height="884" filter="url(#dirt)" opacity=".22" style="mix-blend-mode:multiply"/>` + river() + sky();
+
+    const edge = s => { const iL=(s-2)/2, jL=(s+2)/2, iR=(s+2)/2, jR=(s-2)/2, kinds=['pine','willow','sakura'];
+      return tree(P(5*iL+3.7,5*jL+.3),kinds[s%3],.95) + tree(P(5*iR+.3,5*jR+3.7),kinds[(s+1)%3],.95); };
+
+    const info = {};
+    slots.forEach(([s, d, what], n) => {
+      const i = (s+d)/2, j = (s-d)/2;
+      if (d === 0 && s % 2 === 0) scene += edge(s);
+      const p = products.find(x => x.id === what);
+      if (!p) { scene += decor(what, i, j); return; }
+      const b = building(p, i, j); info[p.id] = b;
+      const extra = d < 0 ? tree(P(5*i+3.5,5*j+.5),'pine',.9) : d > 0 ? tree(P(5*i+.5,5*j+3.5),'sakura',.9) : '';
+      scene += `<g class="shop${statusOf(p)==='soldout'?' is-soldout':''}" data-id="${esc(p.id)}">${b.svg}</g>` + extra;
+      tagsLayer += tagSVG(p, [b.tag[0] + (d > 0 ? 28 : 34), b.tag[1]], n);
+    });
+
+    scene += tree(P(25.4,25.6),'sakura',1) + tree(P(24.2,26.8),'pine',.9) + tree(P(5*6+3.7,5*4+.3),'willow',.95) + tree(P(5*4+.3,5*6+3.7),'pine',.95);   // 最下方补几棵树
+
+    strings.forEach(([a, b]) => {
+      let A = info[a], B = info[b]; if (!A || !B) return;
+      if (A.tag[0] > B.tag[0]) [A, B] = [B, A];
+      const [x1,y1] = A.R, [x2,y2] = B.L, mx = (x1+x2)/2, my = (y1+y2)/2 + 26;
+      ropes += `<path d="M${r1(x1)} ${r1(y1)}Q${r1(mx)} ${r1(my)} ${r1(x2)} ${r1(y2)}" fill="none" stroke="#2a2a2a" stroke-width="1.2"/>`;
+      for (let k=1;k<8;k++){ const t=k/8, u=1-t; ropes += lantern([u*u*x1+2*u*t*mx+t*t*x2, u*u*y1+2*u*t*my+t*t*y2-1], k%2 ? '#d93a2b' : '#fff3df'); }
+    });
+
+    // 光影与氛围层：整体颗粒、夕阳侧光、暗角、远处空气感
+    const mood = `<g pointer-events="none"><rect width="400" height="884" filter="url(#grain)" opacity=".16" style="mix-blend-mode:multiply"/>
+      <rect width="400" height="884" fill="url(#sunL)" style="mix-blend-mode:soft-light"/><rect width="400" height="884" fill="url(#warm)" style="mix-blend-mode:multiply" opacity=".35"/>
+      <rect width="400" height="884" fill="url(#vig)"/><rect y="110" width="400" height="120" fill="url(#hazeG)" opacity=".55"/></g>`;
+    const staticDefs = `<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
+      <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="2.5" dy="3" stdDeviation="2.2" flood-color="#1a1020" flood-opacity=".45"/></filter>
+      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 1.4 -.35"/></filter>
+      <filter id="dirt" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .15  0 0 0 1.6 -.5"/></filter>
+      <linearGradient id="roofF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6878"/><stop offset=".35" stop-color="#4a4a58"/><stop offset="1" stop-color="#262434"/></linearGradient>
+      <linearGradient id="roofB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3846"/><stop offset="1" stop-color="#1c1a26"/></linearGradient>
+      <linearGradient id="lotG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6cfa2" stop-opacity=".55"/><stop offset="1" stop-color="#9c8158" stop-opacity=".25"/></linearGradient>
+      <linearGradient id="waterG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55608c"/><stop offset=".5" stop-color="#8a7a9e"/><stop offset="1" stop-color="#3c4a78"/></linearGradient>
+      <linearGradient id="emaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dfae"/><stop offset="1" stop-color="#d9b47a"/></linearGradient>
+      <linearGradient id="woodD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3a24"/><stop offset="1" stop-color="#2a1a10"/></linearGradient>
+      <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf0d6"/><stop offset="1" stop-color="#e5d2ab"/></linearGradient>
+      <radialGradient id="lanR" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffd59a"/><stop offset=".45" stop-color="#ef5a35"/><stop offset="1" stop-color="#8e2318"/></radialGradient>
+      <radialGradient id="lanW" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset=".5" stop-color="#ffe2b0"/><stop offset="1" stop-color="#c9935a"/></radialGradient>
+      <radialGradient id="lglow"><stop offset="0" stop-color="#ffcf80" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a40" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sunL" cx="0" cy=".05" r="1.1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".6" stop-color="#ffb070" stop-opacity=".35"/><stop offset="1" stop-color="#3a2a5a" stop-opacity=".5"/></radialGradient>
+      <linearGradient id="warm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2b8"/><stop offset="1" stop-color="#8a7ab0"/></linearGradient>
+      <radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#1a1024" stop-opacity="0"/><stop offset="1" stop-color="#1a1024" stop-opacity=".45"/></radialGradient>
+      <linearGradient id="hazeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c896" stop-opacity="0"/><stop offset=".5" stop-color="#f3c79a" stop-opacity=".55"/><stop offset="1" stop-color="#e8c49c" stop-opacity="0"/></linearGradient>`;
+    document.getElementById('map').innerHTML = `<defs>${staticDefs}${[...defs.values()].join('')}</defs>` + ground + scene + ropes + mood + tagsLayer;
+  }
+
+  /* 11. 分类标签：不符合的店铺变淡 */
+  const tabsEl = document.getElementById('tabs');
+  function renderTabs(){
+    tabsEl.innerHTML = tabs.map(t => `<li><button class="chip" type="button" data-tab="${t.key}" aria-pressed="${t.key===current}">${t.label}<span class="chip__count">${products.filter(t.test).length}</span></button></li>`).join('');
+    const tab = tabs.find(t => t.key === current), hit = products.filter(tab.test);
+    document.querySelectorAll('#map [data-id]').forEach(el => el.classList.toggle('is-dim', !hit.some(p => p.id === el.dataset.id)));
+    const open = products.filter(p => p.left > 0).length;
+    document.getElementById('introNote').textContent = current === 'all'
+      ? `开抽中 ${open} 款 · 点击店铺进入抽奖`
+      : (hit.length ? `「${tab.label}」共 ${hit.length} 款，已为你点亮` : `「${tab.label}」暂时没有商品，换个分类看看`);
+  }
+
+  /* 12. 提示条与点击 */
+  const toastEl = document.getElementById('toast'); let timer;
+  function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('is-show'); clearTimeout(timer); timer = setTimeout(() => toastEl.classList.remove('is-show'), 2400); }
+  function go(id){
+    const p = products.find(x => x.id === id); if (!p) return;
+    if (p.left === 0) toast(`「${p.name}」已经全部抽完啦，敬请期待补货`);
+    else toast(`即将进入「${p.name}」抽奖页`);   // 正式版：这里改成跳转到抽奖页网址
+  }
+  tabsEl.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; current = b.dataset.tab; renderTabs(); });
+  const mapEl = document.getElementById('map');
+  mapEl.addEventListener('click', e => { const g = e.target.closest('[data-id]'); if (g) go(g.dataset.id); });
+  mapEl.addEventListener('keydown', e => { const g = e.target.closest('.tag'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(g.dataset.id); } });
+  document.querySelector('.topbar__back').addEventListener('click', () => toast('返回上一页'));
+
+  drawMap();
+  renderTabs();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>盲盒商店街 夜城版 拟真</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Chakra Petch：未来感英文与数字；ZCOOL QingKe HuangYou：霓虹中文招牌 -->
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<style>
+/* 拟真版：大楼有体积光影与玻璃反光、窗灯有光晕、湿街面倒映霓虹、建筑底部有柔和阴影、整体加上空气雾与胶片颗粒
+   版面：一屏放完不用滑动；高楼挤在四周当外框，中间只放 4 家盲盒店与少量矮房、广场
+   VOICE  从高空斜看下去的夜间大都会：密密麻麻亮着窗的摩天楼、发光的橘色街道、满城霓虹
+   IDEA   整座城就是商店街。盲盒店是楼顶挂着霓虹价格牌的大楼，点价格牌或大楼进入抽奖
+   PICTURE 等距视角（斜 45° 俯瞰）的城市方格：上方是高楼林立的市中心与绿色光束塔，
+           中段四家盲盒大楼左右错开，楼顶只挂一块小霓虹价格牌，之间穿插摩天轮、全息广场、发光圆顶，
+           底部是体育场、铁塔与「即将上架」的施工工地
+   COLOUR 暗红褐色夜色 #24101a / 街道橘光 #ff9a40 / 窗灯暖黄 #ffd98a，
+           霓虹点缀：粉 #ff4fd8、青 #3ff0ff、萤光绿 #b6ff4f、紫 #a97bff
+   TYPE   ZCOOL QingKe HuangYou（霓虹中文）+ Chakra Petch（英文、价格）+ 系统黑体（说明小字）
+   LAYOUT 手机单栏：顶栏 → 分类（固定）→ 一整张往下延伸的城市地图；商品越多，城市往下越长 */
+
+/* === Design Token（整页固定夜间配色） === */
+:root{
+  color-scheme:dark;
+  --bg:#1a0b12; --panel:rgba(26,11,18,.92); --ink:#fff4ea; --sub:#d9b9a8; --line:#4a2430;
+  --orange:#ff9a40; --pink:#ff4fd8;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* === 基础 === */
+html{font-size:18px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:0.89rem/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.app{display:flex;flex-direction:column;max-width:480px;height:100vh;height:100svh;margin:0 auto;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* === 顶栏 === */
+.hud{position:relative;z-index:10;flex:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;height:54px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.hud__back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border:0;background:transparent;cursor:pointer}
+.hud__title{margin:0;font:400 1.05rem/1.1 "ZCOOL QingKe HuangYou",sans-serif}
+.hud__title small{display:block;font:700 .66rem/1.3 "Chakra Petch",sans-serif;letter-spacing:.12em;color:var(--orange)}
+.hud__cr{padding:5px 10px;border:1px solid var(--orange);border-radius:3px;font:700 .72rem/1.3 "Chakra Petch",sans-serif;color:var(--orange);white-space:nowrap}
+
+/* === 分类（固定在顶栏下方） === */
+.nav{position:relative;z-index:9;flex:none;background:var(--panel);border-bottom:1px solid var(--line)}
+.nav__list{display:flex;gap:8px;margin:0;padding:10px 14px;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav__list li{flex:none}
+.chip{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:rgba(255,154,64,.05);font-size:.76rem;color:var(--sub);cursor:pointer;white-space:nowrap}
+.chip:hover{color:var(--ink);border-color:var(--orange)}
+.chip[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#2a1206;font-weight:700}
+
+/* === 城市地图 === */
+main{flex:1;min-height:0;display:flex}
+.city{flex:1;min-height:0;position:relative}
+/* 地图铺满剩余高度；不同手机比例时裁掉一点边缘，而不是出现卷轴 */
+.city svg{display:block;width:100%;height:100%}
+.city text{font-family:"Chakra Petch",sans-serif;font-weight:700}
+.city .t-neon{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-weight:400}
+.city .t-cn{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:500}
+/* 可点击的盲盒大楼与广告牌 */
+[data-id]{cursor:pointer;transition:opacity .25s}
+[data-id]:focus{outline:none}
+.sign:hover .sign__face,.sign:focus-visible .sign__face{stroke:#fff;stroke-width:3.5}
+.sign:active{opacity:.85}
+.is-dim{opacity:.22}
+/* 动态：红色航空灯闪烁、摩天轮转动、光束摆动、全息光环呼吸 */
+.blink{animation:blink 1.6s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.15}}
+.spin{animation:spin 26s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sway{animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* === 页尾 / 提示 === */
+.toast{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:max-content;max-width:min(90vw,420px);padding:12px 18px;border:1px solid var(--orange);border-radius:4px;background:rgba(26,11,18,.96);box-shadow:0 0 18px rgba(255,154,64,.4);color:#fff;font-size:.8rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <button class="hud__back" type="button" aria-label="返回">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 class="hud__title">盲盒商店街<small>NIGHT CITY</small></h1>
+    <span class="hud__cr" aria-label="我的点数 1280">1,280 CR</span>
+  </header>
+
+  <nav class="nav" aria-label="商品分类"><ul class="nav__list" id="tabs"></ul></nav>
+
+  <main>
+    <section class="city" aria-labelledby="cityTitle">
+      <h2 class="visually-hidden" id="cityTitle">夜城盲盒商店街</h2>
+      <p class="visually-hidden" id="cityNote"></p>
+      <!-- 整张城市地图由下方程式画出 -->
+      <svg id="city" preserveAspectRatio="xMidYMid slice" role="group" aria-label="夜间都市地图，楼顶挂着霓虹价格牌的大楼就是盲盒店，点击进入抽奖。商品与价格为原型示例数据"></svg>
+    </section>
+  </main>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  /* ================================================================
+     1. 盲盒商品资料（示例）
+     ★ 这一版是「一屏放完」的固定版面，刚好 4 个店位（中间 2×2）。
+       换商品：直接改这 4 笔的内容即可；超过 4 笔时，第 5 笔以后不会出现在地图上。
+       en：英文名　icon：广告牌上的角色（cat / ninja / idol / mech）　color：霓虹色
+     ================================================================ */
+  const products = [
+    { id:'neko',    name:'霓虹义体猫', en:'NEON CAT',    icon:'cat',   color:'#ff4fd8', series:'12款+1隐藏', tag:'hot', price:69, left:120, total:200 },
+    { id:'shinobi', name:'赛博忍者',   en:'CYBER NINJA', icon:'ninja', color:'#3ff0ff', series:'10款+1隐藏', tag:'new', price:79, left:88,  total:88 },
+    { id:'diva',    name:'电子歌姬',   en:'DIGI DIVA',   icon:'idol',  color:'#b6ff4f', series:'8款+2隐藏',  tag:'',    price:89, left:18,  total:150 },
+    { id:'mech',    name:'废土机甲',   en:'WASTE MECH',  icon:'mech',  color:'#ffb13b', series:'6款+1隐藏',  tag:'hot', price:59, left:0,   total:100 }
+  ];
+
+  /* 状态：售罄 / 即将完售（剩余 ≤20%）/ 热卖 / 新品 */
+  const statusOf = p => p.left === 0 ? 'soldout' : (p.left / p.total <= 0.2 ? 'few' : p.tag);
+  const tabs = [
+    { key:'all',     label:'全部',     test:() => true },
+    { key:'hot',     label:'人气热卖', test:p => p.tag === 'hot' && p.left > 0 },
+    { key:'new',     label:'新品上架', test:p => p.tag === 'new' && p.left > 0 },
+    { key:'few',     label:'即将完售', test:p => statusOf(p) === 'few' },
+    { key:'soldout', label:'已售罄',   test:p => p.left === 0 }
+  ];
+  let current = 'all';
+
+  /* ---------- 小工具 ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let seed = 7;                                                    // 固定种子：每次打开城市长得一样
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const f = n => Math.round(n * 10) / 10;
+
+  /* ================================================================
+     2. 等距投影：把「地面座标 (x, y) + 高度 z」换算成画面上的点
+        想像把棋盘转 45° 再压扁一半，x 往右下、y 往左下、z 往上
+     ================================================================ */
+  const T = 18, CX = 200, TOP = 40;                                // T：一格的宽度；CX：画面中线；TOP：地图起点
+  const P = (x, y, z = 0) => [CX + (x - y) * T, TOP + (x + y) * T / 2 - z];
+  const pts = a => a.map(p => `${f(p[0])},${f(p[1])}`).join(' ');
+  const poly = (a, fill, extra = '') => `<polygon points="${pts(a)}" fill="${fill}" ${extra}/>`;
+  const line = (a, b, stroke, w = 1, extra = '') => `<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;
+  /* 霓虹线：底下一条粗而淡的光晕 + 上面一条细而亮的灯管 */
+  const neon = (d, c, w = 1.4) => `<path d="${d}" stroke="${c}" stroke-width="${w * 4}" opacity=".22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  const pathOf = (...a) => 'M' + a.map(p => `${f(p[0])} ${f(p[1])}`).join('L');
+
+  /* 大楼配色（左面受街灯照得较亮，右面较暗；越接近地面越偏暖，像被街道橘光映照） */
+  const PAL = [
+    { L:['#4a3a58','#6a3f44'], R:['#2a2136','#3d2329'], top:'#5a4a66', rim:'#8a6f8e' },   // 紫
+    { L:['#3c4460','#5a4048'], R:['#222839','#34252d'], top:'#4c5470', rim:'#7d86a6' },   // 蓝灰
+    { L:['#56384a','#7a4238'], R:['#33212d','#4a2620'], top:'#664656', rim:'#a07080' },   // 酒红
+    { L:['#30424e','#58423e'], R:['#1c2832','#32262a'], top:'#3e5260', rim:'#6f8c98' }    // 青灰
+  ];
+  const NEON = ['#ff4fd8', '#3ff0ff', '#b6ff4f', '#ffb13b', '#a97bff', '#ff5a6e'];
+
+  /* 窗户花纹：用「斜切」的重复图样贴在墙面上，一次就能画满整面亮灯的窗户
+     四种：暖黄密集 / 暖黄稀疏 / 冷白办公楼 / 夹杂霓虹色 */
+  function windowPatterns(){
+    const kinds = [
+      { lit:.82, cols:['#ffd98a','#ffe9b8','#ffc46a'] },
+      { lit:.5,  cols:['#ffd98a','#ffc46a'] },
+      { lit:.72, cols:['#cfeaff','#eef6ff','#ffe9b8'] },
+      { lit:.7,  cols:['#ffd98a','#ff8fdc','#8ff5ff','#ffe9b8'] }
+    ];
+    let s = '';
+    kinds.forEach((k, v) => {
+      seed = 100 + v;
+      let tile = '';
+      for (let c = 0; c < 5; c++) for (let r = 0; r < 6; r++) {
+        const on = rnd() < k.lit;
+        const col = on ? pick(k.cols) : '#1c1420';
+        if (on) tile += `<rect x="${c * 6 + .6}" y="${r * 7 + .8}" width="4.8" height="6" rx="1.5" fill="${col}" opacity=".18"/>`;   // 光晕
+        tile += `<rect x="${c * 6 + 1.6}" y="${r * 7 + 1.8}" width="2.8" height="4" fill="${col}" opacity="${on ? f(.65 + rnd() * .35) : .9}"/>`;
+      }
+      // 左面往右下斜、右面往右上斜（斜率都是 1/2，对应 26.565°）
+      s += `<pattern id="wL${v}" width="30" height="42" patternUnits="userSpaceOnUse" patternTransform="skewY(26.565)">${tile}</pattern>`;
+      s += `<pattern id="wR${v}" width="30" height="42" patternUnits="userSpaceOnUse" patternTransform="skewY(-26.565)"><g opacity=".62">${tile}</g></pattern>`;
+    });
+    return s;
+  }
+
+  /* ================================================================
+     3. 建筑零件
+     ================================================================ */
+  /* 一栋方楼：从高度 z0 盖到 z1。o 里可选：pal 配色、win 窗型、edge 转角霓虹、band 屋顶霓虹框、strip 直立招牌、crown 屋顶造型 */
+  let aoBuf = '';                                                    // 收集每栋楼的地面阴影，统一画在地面上再模糊
+  function tower(x0, y0, x1, y1, z0, z1, o = {}){
+    const pl = PAL[o.pal ?? 0], h = z1 - z0;
+    let s = '';
+    if (z0 === 0) { const e = .35 + Math.min(h, 200) / 400; aoBuf += poly([P(x0-.2,y0-.2), P(x1+e,y0-.2), P(x1+e,y1+e), P(x0-.2,y1+e)], '#0a0306'); }
+    s += poly([P(x0,y1,z0), P(x1,y1,z0), P(x1,y1,z1), P(x0,y1,z1)], `url(#gL${o.pal ?? 0})`);   // 左面
+    s += poly([P(x1,y1,z0), P(x1,y0,z0), P(x1,y0,z1), P(x1,y1,z1)], `url(#gR${o.pal ?? 0})`);   // 右面
+    if (h > 22 && o.win !== false) {                                                       // 窗户（留出上下边）
+      const zb = z0 + Math.min(7, h * .12), zt = z1 - Math.min(6, h * .1), m = .14, v = o.win ?? 0;
+      s += poly([P(x0+m,y1,zb), P(x1-m,y1,zb), P(x1-m,y1,zt), P(x0+m,y1,zt)], `url(#wL${v})`);
+      s += poly([P(x1,y1-m,zb), P(x1,y0+m,zb), P(x1,y0+m,zt), P(x1,y1-m,zt)], `url(#wR${v})`);
+    }
+    // 玻璃反光：左面斜斜一道淡光、右面上亮下暗
+    s += poly([P(x0,y1,z0), P(x1,y1,z0), P(x1,y1,z1), P(x0,y1,z1)], 'url(#sheenL)');
+    s += poly([P(x1,y1,z0), P(x1,y0,z0), P(x1,y0,z1), P(x1,y1,z1)], 'url(#sheenR)');
+    s += poly([P(x0,y0,z1), P(x1,y0,z1), P(x1,y1,z1), P(x0,y1,z1)], pl.top);                 // 屋顶
+    s += poly([P(x0,y0,z1), P(x1,y0,z1), P(x1,y1,z1), P(x0,y1,z1)], 'url(#roofSheen)');      // 屋顶光泽
+    if (h > 30) s += `<path d="${pathOf(P(x1,y1,z0), P(x1,y1,z1))}" stroke="#ffd9b0" stroke-width=".7" opacity=".35"/>`;   // 转角边缘光
+    s += `<path d="${pathOf(P(x0,y1,z1), P(x1,y1,z1), P(x1,y0,z1))}" stroke="${pl.rim}" stroke-width=".9" fill="none"/>`;
+    if (o.edge) s += neon(pathOf(P(x1,y1,z0), P(x1,y1,z1)), o.edge, 1.3);                 // 转角直立霓虹灯管
+    if (o.band) s += neon(pathOf(P(x0,y1,z1-3), P(x1,y1,z1-3), P(x1,y0,z1-3)), o.band, 1.2); // 屋顶霓虹框
+    if (o.strip) {                                                                         // 左墙上的直立广告条
+      const a = x0 + (x1 - x0) * .18, b = a + .5, zs = z0 + h * .3, ze = z0 + h * .82;
+      s += poly([P(a,y1,zs), P(b,y1,zs), P(b,y1,ze), P(a,y1,ze)], o.strip, 'opacity=".9"');
+      s += poly([P(a,y1,zs), P(b,y1,zs), P(b,y1,ze), P(a,y1,ze)], 'none', `stroke="${o.strip}" stroke-width="4" opacity=".25"`);
+    }
+    if (o.screen) {                                                                        // 右墙上的大型广告屏
+      const a = y0 + (y1 - y0) * .2, b = y1 - (y1 - y0) * .2, zs = z0 + h * .55, ze = Math.min(z1 - 8, zs + 30);
+      s += poly([P(x1,b,zs), P(x1,a,zs), P(x1,a,ze), P(x1,b,ze)], `url(#ad${o.screen})`);
+      s += poly([P(x1,b,zs), P(x1,a,zs), P(x1,a,ze), P(x1,b,ze)], 'none', 'stroke="#fff" stroke-width=".6" opacity=".5"');
+    }
+    // 屋顶造型
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (o.crown === 'spike') {                                                             // 天线 + 红色航空灯
+      const t = P(cx, cy, z1 + 30);
+      s += line(P(cx,cy,z1), t, '#8a7a90', 1.2) + `<circle class="blink" cx="${f(t[0])}" cy="${f(t[1])}" r="2" fill="#ff4a4a"/>`;
+    } else if (o.crown === 'pyr') {                                                        // 金字塔尖顶，棱线发光
+      const ap = P(cx, cy, z1 + (x1 - x0) * 14), c = o.band || '#ffd98a';
+      s += poly([P(x0,y1,z1), P(x1,y1,z1), ap], pl.L[0]) + poly([P(x1,y1,z1), P(x1,y0,z1), ap], pl.R[0]);
+      s += neon(pathOf(P(x0,y1,z1), ap, P(x1,y0,z1)), c, .9) + neon(pathOf(P(x1,y1,z1), ap), c, .9);
+    } else if (o.crown === 'heli') {                                                       // 直升机停机坪
+      const c = P(cx, cy, z1);
+      s += `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="${f((x1-x0)*T*.55)}" ry="${f((x1-x0)*T*.28)}" fill="none" stroke="#ffd98a" stroke-width="1" opacity=".8"/><text x="${f(c[0])}" y="${f(c[1]+3)}" font-size="8" fill="#ffd98a" text-anchor="middle" transform="matrix(1,0,0,.5,0,${f(c[1]*.5)})">H</text>`;
+    } else if (o.crown === 'ac') {                                                         // 空调机组小方块
+      s += tower(x0 + .3, y0 + .3, x0 + .8, y0 + .8, z1, z1 + 5, { pal:o.pal, win:false });
+    }
+    return s;
+  }
+
+  /* 叠层退缩的摩天楼：一层比一层瘦 */
+  function skyscraper(x0, y0, x1, y1, h, o){
+    let s = '', z = 0, inset = 0;
+    const tiers = h > 150 ? 3 : h > 80 ? 2 : 1;
+    for (let t = 0; t < tiers; t++) {
+      const zt = t === tiers - 1 ? h : z + h * (t === 0 ? .55 : .3);
+      const last = t === tiers - 1;
+      s += tower(x0 + inset, y0 + inset, x1 - inset, y1 - inset, z, zt, { ...o, crown: last ? o.crown : null, strip: t === 0 ? o.strip : null, screen: t === 0 ? o.screen : null, band: last ? o.band : null });
+      z = zt; inset += (x1 - x0) * .14;
+    }
+    return s;
+  }
+
+  /* 随机属性的一栋楼 */
+  const randOpt = () => ({
+    pal: Math.floor(rnd() * 4), win: Math.floor(rnd() * 4),
+    edge: rnd() < .2 ? pick(NEON) : null, band: rnd() < .2 ? pick(NEON) : null,
+    strip: rnd() < .1 ? pick(NEON) : null, screen: rnd() < .1 ? 1 + Math.floor(rnd() * 3) : null,
+    crown: pick(['spike','pyr',null,null,null])
+  });
+
+  /* 行道树：深色树冠，底下有一盏小地灯把树照亮 */
+  function tree(x, y){
+    const g = P(x, y, 0), c = P(x, y, 9);
+    return `<ellipse cx="${f(g[0])}" cy="${f(g[1])}" rx="7" ry="3.5" fill="#ffb066" opacity=".25"/><circle cx="${f(c[0])}" cy="${f(c[1])}" r="6.5" fill="url(#treeG)"/>`;
+  }
+
+  /* 低矮店铺：一两层楼高，门口一条霓虹 */
+  function lowShop(x0, y0, x1, y1, h){
+    const c = pick(NEON);
+    return tower(x0, y0, x1, y1, 0, h, { pal: Math.floor(rnd() * 4), win: false, crown: rnd() < .5 ? 'ac' : null })
+      + neon(pathOf(P(x0 + .1, y1, h * .6), P(x1 - .1, y1, h * .6)), c, 1.1)
+      + poly([P(x0 + (x1-x0)*.35, y1, 0), P(x0 + (x1-x0)*.65, y1, 0), P(x0 + (x1-x0)*.65, y1, h*.45), P(x0 + (x1-x0)*.35, y1, h*.45)], '#ffe2a8', 'opacity=".85"');
+  }
+
+  /* ================================================================
+     4. 地标（全部为原创的通用造型）
+     ================================================================ */
+  /* 体育场：椭圆看台 + 绿色球场 + 四座照明灯塔 */
+  function stadium(cx, cy){
+    const R1 = 2.5, R2 = 2.1, h = 22, N = 36;
+    const ring = (r1, r2, z, a0 = 0, a1 = Math.PI * 2) => { const a = []; for (let i = 0; i <= N; i++) { const t = a0 + (a1 - a0) * i / N; a.push(P(cx + r1 * Math.cos(t), cy + r2 * Math.sin(t), z)); } return a; };
+    let s = '';
+    // 外墙（只画朝向我们的半圈）
+    const fr = ring(R1, R2, h, -Math.PI / 4, Math.PI * 3 / 4), fb = ring(R1, R2, 0, -Math.PI / 4, Math.PI * 3 / 4).reverse();
+    s += poly([...fr, ...fb], 'url(#stadW)');
+    s += `<polyline points="${pts(ring(R1, R2, h * .45, -Math.PI / 4, Math.PI * 3 / 4))}" fill="none" stroke="#ffd98a" stroke-width="1.6" stroke-dasharray="1 3" opacity=".9"/>`;
+    s += poly(ring(R1, R2, h), '#5a3a5e');                                                  // 看台顶
+    s += poly(ring(R1 * .86, R2 * .86, h), '#3a2840');
+    s += poly(ring(R1 * .62, R2 * .62, h - 2), 'url(#fieldG)');                              // 球场
+    s += `<polyline points="${pts(ring(R1 * .62, R2 * .62, h - 2))}" fill="none" stroke="#e8ffe8" stroke-width=".8" opacity=".7"/>` + line(P(cx, cy - R2 * .62, h - 2), P(cx, cy + R2 * .62, h - 2), '#e8ffe8', .8, 'opacity=".7"');
+    s += `<polyline points="${pts(ring(R1, R2, h))}" fill="none" stroke="#ff9a40" stroke-width="1.2" opacity=".8"/>`;
+    // 照明灯塔与光锥
+    for (const t of [-.6, .9, 2.4, 3.9]) {
+      const b = P(cx + R1 * .95 * Math.cos(t), cy + R2 * .95 * Math.sin(t), h), top = [b[0], b[1] - 26], fc = P(cx, cy, h);
+      s += `<polygon points="${f(top[0]-3)},${f(top[1])} ${f(top[0]+3)},${f(top[1])} ${f(fc[0]+12)},${f(fc[1])} ${f(fc[0]-12)},${f(fc[1])}" fill="#fffbe6" opacity=".09"/>`;
+      s += line(b, top, '#9a8aa0', 1.2) + `<rect x="${f(top[0]-4)}" y="${f(top[1]-3)}" width="8" height="4" fill="#fffbe6"/><circle cx="${f(top[0])}" cy="${f(top[1]-1)}" r="7" fill="#fffbe6" opacity=".25"/>`;
+    }
+    return s;
+  }
+
+  /* 摩天轮：彩色灯泡外圈 + 辐条 + 车厢，缓慢转动 */
+  function wheel(cx, cy){
+    const g = P(cx, cy, 0), r = 34, wc = [g[0], g[1] - r - 12];
+    let s = `<ellipse cx="${f(g[0])}" cy="${f(g[1])}" rx="34" ry="12" fill="#ff9a40" opacity=".18"/>`;
+    s += `<path d="M${f(g[0]-20)} ${f(g[1])}L${f(wc[0])} ${f(wc[1])}L${f(g[0]+20)} ${f(g[1])}" stroke="#b89ab8" stroke-width="2.4" fill="none"/>`;
+    let w = `<circle cx="${f(wc[0])}" cy="${f(wc[1])}" r="${r}" fill="none" stroke="#ff4fd8" stroke-width="6" opacity=".18"/><circle cx="${f(wc[0])}" cy="${f(wc[1])}" r="${r}" fill="none" stroke="#ffd98a" stroke-width="1.6" stroke-dasharray="2 2.5"/>`;
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6, ex = wc[0] + r * Math.cos(a), ey = wc[1] + r * Math.sin(a);
+      w += line(wc, [ex, ey], i % 2 ? '#3ff0ff' : '#ff4fd8', .7, 'opacity=".8"') + `<circle cx="${f(ex)}" cy="${f(ey)}" r="2.6" fill="${NEON[i % 5]}"/>`;
+    }
+    w += `<circle cx="${f(wc[0])}" cy="${f(wc[1])}" r="4" fill="#fff"/>`;
+    return s + `<g class="spin">${w}</g>`;
+  }
+
+  /* 铁塔：四脚收窄的格子铁塔，两层观景台，整座亮橘红灯 */
+  function lattice(cx, cy, H = 170){
+    const g = P(cx, cy, 0), b = 30, at = y => b * Math.pow(1 - y / H, 1.6) + 3;   // 塔身在高度 y 时的半宽
+    let s = `<ellipse cx="${f(g[0])}" cy="${f(g[1])}" rx="40" ry="14" fill="#ff6a3d" opacity=".2"/>`;
+    let L = 'M', R = 'M', x = '';
+    for (let i = 0; i <= 12; i++) { const y = H * .88 * i / 12, w = at(y); L += `${f(g[0]-w)} ${f(g[1]-y)}L`; R += `${f(g[0]+w)} ${f(g[1]-y)}L`; }
+    for (let i = 0; i < 9; i++) { const y1 = H * .88 * i / 9, y2 = H * .88 * (i + 1) / 9; x += `M${f(g[0]-at(y1))} ${f(g[1]-y1)}L${f(g[0]+at(y2))} ${f(g[1]-y2)}M${f(g[0]+at(y1))} ${f(g[1]-y1)}L${f(g[0]-at(y2))} ${f(g[1]-y2)}`; }
+    s += `<path d="${L.slice(0,-1)}" stroke="#ff6a3d" stroke-width="7" opacity=".2" fill="none"/><path d="${R.slice(0,-1)}" stroke="#ff6a3d" stroke-width="7" opacity=".2" fill="none"/>`;
+    s += `<path d="${x}" stroke="#ff8a4a" stroke-width=".7" opacity=".85"/><path d="${L.slice(0,-1)}" stroke="#ff7a40" stroke-width="2" fill="none"/><path d="${R.slice(0,-1)}" stroke="#ff7a40" stroke-width="2" fill="none"/>`;
+    for (const [y, w] of [[H * .38, 17], [H * .68, 9]]) s += `<rect x="${f(g[0]-w)}" y="${f(g[1]-y-5)}" width="${w*2}" height="7" fill="#3a1c24" stroke="#ffd98a" stroke-width="1"/><rect x="${f(g[0]-w+2)}" y="${f(g[1]-y-3)}" width="${w*2-4}" height="2.4" fill="#ffd98a"/>`;
+    s += line([g[0], g[1] - H * .88], [g[0], g[1] - H], '#ffe8d8', 1.4) + `<circle class="blink" cx="${f(g[0])}" cy="${f(g[1]-H)}" r="2.2" fill="#ff4a4a"/>`;
+    return s;
+  }
+
+  /* 发光圆顶：半透明的球顶，经纬线发光 */
+  function dome(cx, cy, c = '#3ff0ff'){
+    const g = P(cx, cy, 6), rx = 1.6 * T * 1.414, ry = rx / 2, hd = 40;
+    let s = tower(cx - 1.9, cy - 1.9, cx + 1.9, cy + 1.9, 0, 6, { pal: 0, win: false });     // 底座
+    s += `<path d="M${f(g[0]-rx)} ${f(g[1])}A${f(rx)} ${hd} 0 0 1 ${f(g[0]+rx)} ${f(g[1])}A${f(rx)} ${f(ry)} 0 0 1 ${f(g[0]-rx)} ${f(g[1])}Z" fill="url(#domeG)"/>`;
+    for (const k of [.35, .7]) s += `<path d="M${f(g[0]-rx*k)} ${f(g[1]+ry*Math.sqrt(1-k*k))}A${f(rx*k)} ${hd} 0 0 1 ${f(g[0]+rx*k)} ${f(g[1]+ry*Math.sqrt(1-k*k))}" fill="none" stroke="${c}" stroke-width=".8" opacity=".7"/>`;
+    s += `<path d="M${f(g[0])} ${f(g[1]+ry)}V${f(g[1]-hd+1)}" stroke="${c}" stroke-width=".8" opacity=".7"/>`;
+    s += `<path d="M${f(g[0]-rx)} ${f(g[1])}A${f(rx)} ${f(ry)} 0 0 0 ${f(g[0]+rx)} ${f(g[1])}" fill="none" stroke="${c}" stroke-width="5" opacity=".25"/><path d="M${f(g[0]-rx)} ${f(g[1])}A${f(rx)} ${f(ry)} 0 0 0 ${f(g[0]+rx)} ${f(g[1])}" fill="none" stroke="${c}" stroke-width="1.4"/>`;
+    s += `<path d="M${f(g[0]-rx)} ${f(g[1])}A${f(rx)} ${hd} 0 0 1 ${f(g[0]+rx)} ${f(g[1])}" fill="none" stroke="${c}" stroke-width="1" opacity=".8"/>`;
+    return s;
+  }
+
+  /* 全息广场：地上发光圆盘，中间一根光柱和上下浮动的光环 */
+  function holo(cx, cy, c = '#a97bff'){
+    const g = P(cx, cy, 0);
+    let s = '';
+    for (const [dx, dy] of [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]]) s += tree(cx + dx, cy + dy);
+    s += `<ellipse cx="${f(g[0])}" cy="${f(g[1])}" rx="30" ry="15" fill="${c}" opacity=".25"/><ellipse cx="${f(g[0])}" cy="${f(g[1])}" rx="22" ry="11" fill="none" stroke="${c}" stroke-width="1.4"/>`;
+    s += `<rect x="${f(g[0]-5)}" y="${f(g[1]-70)}" width="10" height="70" fill="url(#holoG)"/>`;
+    s += `<g class="pulse">` + [20, 40, 60].map((y, i) => `<ellipse cx="${f(g[0])}" cy="${f(g[1]-y)}" rx="${16 - i * 3}" ry="${(16 - i * 3) / 2}" fill="none" stroke="${c}" stroke-width="1.2"/>`).join('') + `</g>`;
+    s += `<g transform="translate(${f(g[0]-15)},${f(g[1]-108)}) scale(.3)" opacity=".9">${icons.cat(c)}</g>`;
+    return s;
+  }
+
+  /* 光束塔：城中最高的细长尖塔，塔顶射出三道绿色探照光束 */
+  function beamSpire(cx, cy){
+    const H = 196;
+    let s = skyscraper(cx - 1.2, cy - 1.2, cx + 1.2, cy + 1.2, H, { pal: 3, win: 2, edge: '#b6ff4f', band: '#b6ff4f' });
+    const t = P(cx, cy, H), tip = [t[0], t[1] - 46];
+    s += `<polygon points="${f(t[0]-8)},${f(t[1])} ${f(t[0]+8)},${f(t[1])} ${f(tip[0])},${f(tip[1])}" fill="#3e5260"/>` + neon(`M${f(t[0]-8)} ${f(t[1])}L${f(tip[0])} ${f(tip[1])}L${f(t[0]+8)} ${f(t[1])}`, '#b6ff4f', 1);
+    const o = `transform-origin:${f(tip[0])}px ${f(tip[1])}px`;
+    s += `<g class="sway" style="${o}"><polygon points="${f(tip[0])},${f(tip[1])} ${f(tip[0]-70)},-20 ${f(tip[0]-40)},-20" fill="url(#beamG)"/></g>`;
+    s += `<g class="sway" style="${o};animation-delay:-3s"><polygon points="${f(tip[0])},${f(tip[1])} ${f(tip[0]-12)},-20 ${f(tip[0]+14)},-20" fill="url(#beamG)"/></g>`;
+    s += `<g class="sway" style="${o};animation-delay:-5s"><polygon points="${f(tip[0])},${f(tip[1])} ${f(tip[0]+40)},-20 ${f(tip[0]+72)},-20" fill="url(#beamG)"/></g>`;
+    s += `<circle cx="${f(tip[0])}" cy="${f(tip[1])}" r="9" fill="#d8ff9a" opacity=".5"/><circle cx="${f(tip[0])}" cy="${f(tip[1])}" r="3" fill="#fff"/>`;
+    return s;
+  }
+
+  /* 施工工地：「下一家盲盒店」的位置，鹰架 + 塔吊 */
+  function construction(x0, y0){
+    let s = '';
+    const a = x0 + .8, b = y0 + .8, c = x0 + 3.2, d = y0 + 3.2, h = 46, col = '#ffb13b';
+    for (const z of [0, 15, 30, 46]) s += `<path d="${pathOf(P(a,d,z), P(c,d,z), P(c,b,z))}" stroke="${col}" stroke-width=".8" fill="none" opacity=".75"/>`;
+    for (const [x, y] of [[a,d],[c,d],[c,b]]) s += line(P(x,y,0), P(x,y,h), col, .8, 'opacity=".75"');
+    s += `<path d="${pathOf(P(a,d,0), P(c,d,h))}M${pathOf(P(c,d,0), P(c,b,h)).slice(1)}" stroke="${col}" stroke-width=".5" opacity=".5"/>`;
+    const m = P(a + .2, b + .2, 0), mt = [m[0], m[1] - 120];
+    s += line(m, mt, '#ffd98a', 2) + line([mt[0] - 30, mt[1] + 4], [mt[0] + 70, mt[1] + 4], '#ffd98a', 2) + line([mt[0] + 58, mt[1] + 4], [mt[0] + 58, mt[1] + 50], '#ffd98a', .8);
+    s += `<rect x="${f(mt[0]+52)}" y="${f(mt[1]+50)}" width="12" height="8" fill="#ff9a40"/><circle class="blink" cx="${f(mt[0])}" cy="${f(mt[1]-2)}" r="2" fill="#ff4a4a"/>`;
+    return s;
+  }
+
+  /* 广告牌上的角色（原创线稿，viewBox 0~100） */
+  const icons = {
+    cat:   c => `<path d="M22 42L30 14L44 31Q50 29 56 31L70 14L78 42Q84 78 50 86Q16 78 22 42Z" fill="${c}" fill-opacity=".15" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><path d="M33 52h13M55 52h13" stroke="${c}" stroke-width="5"/><circle cx="62" cy="52" r="3" fill="#fff"/><path d="M20 64h15M65 64h15M46 66l4 4 4-4" stroke="${c}" stroke-width="3" fill="none"/>`,
+    ninja: c => `<circle cx="50" cy="50" r="30" fill="${c}" fill-opacity=".15" stroke="${c}" stroke-width="4"/><path d="M20 44H80V58H20Z" fill="${c}" opacity=".4"/><path d="M33 51h12M56 51h12" stroke="#fff" stroke-width="4"/><path d="M80 42l16-8M80 48l16 3" stroke="${c}" stroke-width="3.5"/>`,
+    idol:  c => `<circle cx="50" cy="48" r="21" fill="${c}" fill-opacity=".15" stroke="${c}" stroke-width="4"/><path d="M29 42Q12 62 20 88M71 42Q88 62 80 88M28 50Q28 18 50 18Q72 18 72 50" fill="none" stroke="${c}" stroke-width="4"/><path d="M42 50h5M54 50h5" stroke="#fff" stroke-width="4"/><path d="M86 6l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="${c}"/>`,
+    mech:  c => `<path d="M26 30H74L80 60L66 84H34L20 60Z" fill="${c}" fill-opacity=".15" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><path d="M30 46H70L66 57H34Z" fill="${c}" opacity=".6"/><circle cx="60" cy="51" r="3" fill="#fff"/><path d="M50 30V12M40 72h20" stroke="${c}" stroke-width="4"/><circle cx="50" cy="10" r="4" fill="${c}"/>`
+  };
+
+  /* ================================================================
+     5. 盲盒大楼 + 楼顶霓虹广告牌
+     ================================================================ */
+  const SHOP_H = 80;
+  /* 大楼本体（放进城市里跟其他楼一起排前后顺序） */
+  function shopBuilding(p, x0, y0){
+    const c = p.color, a = x0 + .6, b = y0 + .6, e = x0 + 3.4, g = y0 + 3.4, so = p.left === 0;
+    const base = P(x0 + 2, y0 + 2, 0);
+    let s = `<ellipse cx="${f(base[0])}" cy="${f(base[1])}" rx="62" ry="31" fill="${c}" opacity="${so ? .06 : .16}"/>`;     // 地面被招牌映照的光
+    s += tower(a, b, e, g, 0, SHOP_H, { pal: 0, win: 3, edge: c, band: c });
+    // 一楼店面：整片发光橱窗 + 雨棚霓虹线
+    s += poly([P(a+.3,g,2), P(e-.3,g,2), P(e-.3,g,15), P(a+.3,g,15)], so ? '#4a3a44' : '#ffe9c8', 'opacity=".9"');
+    s += poly([P(e,g-.3,2), P(e,b+.3,2), P(e,b+.3,15), P(e,g-.3,15)], so ? '#3a2c34' : c, 'opacity=".55"');
+    s += neon(pathOf(P(a,g,17), P(e,g,17), P(e,b,17)), c, 1.4);
+    // 转角突出的直立招牌（竖排店名）
+    const fc = P(e, g, 0), chars = [...p.name], bh = chars.length * 13 + 10, bx = fc[0] + 4, by = fc[1] - 24 - bh;
+    s += `<rect x="${f(bx)}" y="${f(by)}" width="18" height="${bh}" fill="#1a0d14" stroke="${c}" stroke-width="1.3"/><rect x="${f(bx)}" y="${f(by)}" width="18" height="${bh}" fill="none" stroke="${c}" stroke-width="5" opacity=".2"/>`;
+    s += chars.map((ch, i) => `<text class="t-neon" x="${f(bx+9)}" y="${f(by+17+i*13)}" font-size="12.5" fill="#fff" text-anchor="middle">${esc(ch)}</text>`).join('');
+    return `<g class="shop" data-id="${esc(p.id)}" aria-hidden="true">${s}</g>`;
+  }
+
+  /* 楼顶霓虹价格牌（最后才画，永远在最上层，不会被别的楼挡住）
+     只显示每抽金额；售罄时变灰并划上一道斜线 */
+  function billboard(p, k, x0, y0, side){
+    const c = p.color, so = p.left === 0, w = 84, h = 34;
+    const roof = P(x0 + 2, y0 + 2, SHOP_H), cx = roof[0], x = f(cx - w / 2), y = f(roof[1] - 14 - h);
+    const col = so ? '#8a7a84' : c;
+    let s = '';
+    // 两根短支架，把牌子架在屋顶上
+    s += `<path d="M${f(cx - 22)} ${f(roof[1])}V${f(y + h)}M${f(cx + 22)} ${f(roof[1])}V${f(y + h)}" stroke="#6a5a70" stroke-width="2"/>`;
+    // 外光晕 + 牌面
+    s += `<rect x="${f(x-8)}" y="${f(y-8)}" width="${w+16}" height="${h+16}" rx="10" fill="${col}" opacity="${so ? .1 : .55}" filter="url(#bloom)"/>`;
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#140810" opacity=".92"/>`;
+    s += `<text x="${f(cx)}" y="${f(y + 24)}" font-size="20" fill="${so ? '#9a8a94' : '#fff'}" stroke="${col}" stroke-width=".6" text-anchor="middle">¥${p.price}<tspan class="t-cn" font-size="12" fill="${so ? '#9a8a94' : c}" stroke="none">/抽</tspan></text>`;
+    if (so) s += `<path d="M${f(+x + 8)} ${f(+y + h - 8)}L${f(+x + w - 8)} ${f(+y + 8)}" stroke="#ff6b7d" stroke-width="2"/>`;
+    s += `<rect class="sign__face" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="${col}" stroke-width="2"/>`;
+    return `<g class="sign" data-id="${esc(p.id)}" role="link" tabindex="0" aria-label="${esc(p.name)}盲盒，每抽 ${p.price} 元${so ? '，已售罄' : ''}，点击进入抽奖">${s}</g>`;
+  }
+
+  /* 「即将上架」全息牌 */
+  function comingSign(x0, y0, side){
+    const r = P(x0 + 2, y0 + 2, 60), w = 128, h = 44, x = f(r[0] + side * 14 - w / 2), y = f(r[1] - h - 30);
+    return `<g opacity=".9"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#140810" opacity=".75" stroke="#ffb13b" stroke-width="1.2" stroke-dasharray="4 3"/><text class="t-neon" x="${f(+x + w/2)}" y="${f(+y + 21)}" font-size="15" fill="#ffd98a" text-anchor="middle">新盲盒 · 即将上架</text><text x="${f(+x + w/2)}" y="${f(+y + 36)}" font-size="12" fill="#ffb13b" text-anchor="middle" letter-spacing="2">COMING SOON</text></g>`;
+  }
+
+  /* ================================================================
+     6. 规划整座城（一屏版）
+        街区编号 (s, d)：s 是「从上往下第几排」，d 是「从左到右第几栏」
+        中间区域（第 4~10 排、中间三栏）只放盲盒店、矮房和广场；
+        其余外围街区挤满高楼，像一圈框把 4 家店围在中间
+     ================================================================ */
+  const VW = 400, VH = 760;                                          // 地图固定尺寸：刚好一个手机画面
+  const SLOTS = [{ s:5, d:-1 }, { s:5, d:1 }, { s:9, d:-1 }, { s:9, d:1 }];   // 4 个店位（2×2）
+  function drawCity(){
+    const svg = document.getElementById('city');
+    svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
+    const sMin = -3, sMax = 16;
+    const special = new Map(), limit = new Map();
+    const key = (s, d) => `${s},${d}`;
+    const set = (s, d, v) => special.set(key(s, d), v);
+    const inCenter = (s, d) => s >= 4 && s <= 10 && Math.abs(d) <= 1;
+    products.slice(0, SLOTS.length).forEach((p, k) => { const { s, d } = SLOTS[k]; set(s, d, { type:'shop', p, k }); });
+    // 店面正前方只盖矮房或公园，免得挡住店
+    SLOTS.forEach(({ s, d }) => {
+      limit.set(key(s + 1, d - 1), 34); limit.set(key(s + 1, d + 1), 34);
+      limit.set(key(s + 2, d), 0); limit.set(key(s + 3, d - 1), 100); limit.set(key(s + 3, d + 1), 100);
+    });
+    // 中间区域：广场与小公园
+    set(6, 0, { type:'plaza' }); set(8, 0, { type:'plaza' }); set(4, 0, { type:'low' }); set(10, 0, { type:'low' });
+    // 外围地标：上方光束塔、圆顶；下方铁塔、摩天轮、体育场
+    set(2, 0, { type:'spire' }); set(3, -1, { type:'dome', c:'#a97bff' });
+    set(12, 0, { type:'lattice' }); set(13, -1, { type:'wheel' }); set(13, 1, { type:'stadium' });
+
+    seed = 11; aoBuf = '';
+    let ground = '', glowLines = '', scene = [], signs = '', refl = '';
+    const lotPts = (x0, y0, m) => [P(x0 + m, y0 + m), P(x0 + 4 - m, y0 + m), P(x0 + 4 - m, y0 + 4 - m), P(x0 + m, y0 + 4 - m)];
+
+    for (let s = sMin; s <= sMax; s++) for (let d = -4; d <= 4; d++) {
+      if ((s - d) % 2 !== 0) continue;
+      const a = (s + d) / 2, b = (s - d) / 2, x0 = 5 * a, y0 = 5 * b;
+      const c0 = P(x0 + 2, y0 + 2);
+      if (c0[1] < -120 || c0[1] > VH + 80 || c0[0] < -150 || c0[0] > VW + 150) continue;
+      const sp = special.get(key(s, d)), lim = limit.get(key(s, d));
+      const isPark = lim === 0 || (sp && sp.type === 'plaza');
+      // 地块：深色地面 + 发光的橘色人行道边线
+      ground += poly(lotPts(x0, y0, .12), isPark ? 'url(#parkG)' : 'url(#lotG)');
+      glowLines += `<path d="M${pts(lotPts(x0, y0, .12)).replace(/ /g, 'L')}Z"/>`;
+
+      let s1 = '';
+      const cx = x0 + 2, cy = y0 + 2;
+      const hgt = (lo, hi) => lo + rnd() * (hi - lo);
+      if (sp && sp.type === 'shop') {
+        s1 = shopBuilding(sp.p, x0, y0); signs += billboard(sp.p, sp.k, x0, y0, d < 0 ? -1 : 1);
+        const fc = P(x0 + 3.4, y0 + 3.4);                             // 湿地面上的霓虹倒影
+        refl += `<ellipse cx="${f(fc[0])}" cy="${f(fc[1] + 26)}" rx="18" ry="38" fill="${sp.p.left === 0 ? '#8a7a84' : sp.p.color}" opacity=".85"/>`;
+      }
+      else if (sp && sp.type === 'spire') s1 = beamSpire(cx, cy);
+      else if (sp && sp.type === 'dome') s1 = dome(cx, cy, sp.c);
+      else if (sp && sp.type === 'wheel') s1 = wheel(cx, cy);
+      else if (sp && sp.type === 'stadium') s1 = stadium(cx, cy);
+      else if (sp && sp.type === 'lattice') s1 = lattice(cx, cy, 150);
+      else if (isPark) {                                                // 小公园 / 广场：步道 + 树 + 喷泉
+        const c = P(cx, cy);
+        s1 += `<path d="${pathOf(P(x0+2,y0+.3), P(x0+2,y0+3.7))}M${pathOf(P(x0+.3,y0+2), P(x0+3.7,y0+2)).slice(1)}" stroke="#5a4a40" stroke-width="3" opacity=".7"/>`;
+        s1 += `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="14" ry="7" fill="#3ff0ff" opacity=".3" filter="url(#bloom)"/><ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="6" ry="3" fill="#bff8ff"/>`;
+        for (const [tx, ty] of [[.8,.8],[3.2,.8],[.8,3.2],[3.2,3.2]]) s1 += tree(x0 + tx, y0 + ty);
+      }
+      else if (inCenter(s, d) || (sp && sp.type === 'low') || (lim !== undefined && lim <= 40)) {   // 中间：矮房
+        s1 += lowShop(x0 + .5, y0 + .5, x0 + 1.9, y0 + 1.9, 14 + rnd() * 10) + lowShop(x0 + 2.1, y0 + 2.1, x0 + 3.5, y0 + 3.5, 12 + rnd() * 12) + tree(x0 + 3, y0 + 1) + tree(x0 + 1, y0 + 3);
+      }
+      else {                                                            // 外围：挤满高楼
+        // 越靠下（越靠近我们）的外围楼盖得越矮，免得挡住店；最上面那几排最高
+        const hi = Math.min(lim ?? Infinity, s <= 3 ? 250 : s <= 10 ? 210 : s <= 12 ? 120 : 170), lo = Math.min(hi, s <= 3 ? 110 : 60);
+        const besideShop = Math.abs(d) === 2 && s >= 4 && s <= 10;     // 紧贴店旁边的外围：楼往外侧靠
+        if (besideShop) {
+          const out = d < 0 ? [[.3, 2.1], [.3, .3], [2.1, 2.1]] : [[2.1, .3], [.3, .3], [2.1, 2.1]];
+          out.forEach(([ox, oy], i) => s1 += skyscraper(x0 + ox, y0 + oy, x0 + ox + 1.6, y0 + oy + 1.6, hgt(lo, hi) * (i === 0 ? 1 : .6), randOpt()));
+        } else if (rnd() < .55) {                                      // 四栋高楼挤一块
+          for (const [ox, oy] of [[.3,.3],[2.1,.3],[.3,2.1],[2.1,2.1]]) s1 += skyscraper(x0 + ox, y0 + oy, x0 + ox + 1.6, y0 + oy + 1.6, hgt(lo, hi) * (.6 + rnd() * .4), randOpt());
+        } else {                                                        // 一栋大摩天楼
+          s1 += skyscraper(x0 + .4, y0 + .4, x0 + 3.6, y0 + 3.6, hgt(lo, hi), randOpt());
+        }
+      }
+      scene.push({ s, d, svg: s1 });
+    }
+
+    // 车流
+    let cars = '';
+    seed = 77;
+    for (let i = 0; i < 46; i++) {
+      const along = rnd() * 90 - 20, lane = Math.floor(rnd() * 10) - 3, dir = rnd() < .5;
+      const c = dir ? '#ff4a4a' : '#fff3d6';
+      if (rnd() < .5) { const x = 5 * lane - .5 + (dir ? .18 : -.18), y = along; cars += line(P(x, y), P(x, y + .7), c, 1.3, 'stroke-linecap="round"'); }
+      else { const y = 5 * lane - .5 + (dir ? .18 : -.18), x = along; cars += line(P(x, y), P(x + .7, y), c, 1.3, 'stroke-linecap="round"'); }
+    }
+    // 路口街灯光晕
+    let pools = '';
+    for (let a = -8; a <= 20; a++) for (let b = -8; b <= 20; b++) {
+      const p = P(5 * a - .5, 5 * b - .5);
+      if (p[0] < -30 || p[0] > VW + 30 || p[1] < -30 || p[1] > VH + 30) continue;
+      pools += `<ellipse cx="${f(p[0])}" cy="${f(p[1])}" rx="36" ry="18" fill="url(#poolG)"/>`;
+    }
+    scene.sort((u, v) => u.s - v.s || u.d - v.d);
+
+    const defs = `
+      <linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0910"/><stop offset=".5" stop-color="#26101a"/><stop offset="1" stop-color="#1e0e16"/></linearGradient>
+      ${PAL.map((pl, i) => `<linearGradient id="gL${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pl.L[0]}"/><stop offset=".7" stop-color="${pl.L[0]}"/><stop offset="1" stop-color="${pl.L[1]}"/></linearGradient><linearGradient id="gR${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pl.R[0]}"/><stop offset=".7" stop-color="${pl.R[0]}"/><stop offset="1" stop-color="${pl.R[1]}"/></linearGradient>`).join('')}
+      ${windowPatterns()}
+      <linearGradient id="sheenL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity=".02"/><stop offset=".55" stop-color="#fff" stop-opacity=".08"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+      <linearGradient id="sheenR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ab0ff" stop-opacity=".1"/><stop offset=".5" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+      <linearGradient id="roofSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient>
+      <linearGradient id="ad1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#6a2cff"/></linearGradient>
+      <linearGradient id="ad2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ff0ff"/><stop offset="1" stop-color="#2a5cff"/></linearGradient>
+      <linearGradient id="ad3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb13b"/><stop offset="1" stop-color="#ff4a6a"/></linearGradient>
+      <linearGradient id="lotG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#42202c"/><stop offset="1" stop-color="#301520"/></linearGradient>
+      <linearGradient id="parkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3226"/><stop offset="1" stop-color="#1a2018"/></linearGradient>
+      <radialGradient id="poolG"><stop offset="0" stop-color="#ffb066" stop-opacity=".6"/><stop offset="1" stop-color="#ff8a3a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="treeG" cx=".35" cy=".3"><stop offset="0" stop-color="#5f8a55"/><stop offset=".6" stop-color="#2c4a2c"/><stop offset="1" stop-color="#14241a"/></radialGradient>
+      <radialGradient id="domeG" cx=".4" cy=".35"><stop offset="0" stop-color="#9ffaff" stop-opacity=".85"/><stop offset=".55" stop-color="#4a3a9a" stop-opacity=".65"/><stop offset="1" stop-color="#1e1238" stop-opacity=".9"/></radialGradient>
+      <linearGradient id="stadW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3450"/><stop offset="1" stop-color="#6a3a3a"/></linearGradient>
+      <linearGradient id="fieldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fc068"/><stop offset="1" stop-color="#1f6a3a"/></linearGradient>
+      <linearGradient id="holoG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e6d8ff" stop-opacity=".9"/><stop offset="1" stop-color="#a97bff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="beamG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d8ff9a" stop-opacity=".75"/><stop offset="1" stop-color="#b6ff4f" stop-opacity="0"/></linearGradient>
+      <radialGradient id="cityGlow" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#ff9a50" stop-opacity=".22"/><stop offset="1" stop-color="#ff9a50" stop-opacity="0"/></radialGradient>
+      <radialGradient id="vigG" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#12060c" stop-opacity="0"/><stop offset="1" stop-color="#0c0408" stop-opacity=".85"/></radialGradient>
+      <linearGradient id="hazeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a2a" stop-opacity=".5"/><stop offset=".2" stop-color="#3a1a2a" stop-opacity=".15"/><stop offset=".45" stop-color="#3a1a2a" stop-opacity="0"/><stop offset=".85" stop-color="#2a1018" stop-opacity="0"/><stop offset="1" stop-color="#14060c" stop-opacity=".6"/></linearGradient>
+      <filter id="blur3" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.4"/></filter>
+      <filter id="aoF" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="reflF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6 10"/></filter>
+      <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/></filter>
+      <filter id="asphalt" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .07" numOctaves="3" seed="9"/><feColorMatrix type="matrix" values="0 0 0 0 .9  0 0 0 0 .75  0 0 0 0 .8  0 0 0 1.4 -.55"/></filter>`;
+
+    let out = `<defs>${defs}</defs><rect width="${VW}" height="${VH}" fill="url(#bgG)"/>`;
+    out += `<g>${ground}</g>`;
+    out += `<rect width="${VW}" height="${VH}" filter="url(#asphalt)" opacity=".14" style="mix-blend-mode:screen"/>`;            // 湿柏油路面的反光斑驳
+    out += `<g fill="none" stroke="#ff8a3a" stroke-width="3.4" opacity=".55" filter="url(#blur3)">${glowLines}</g>`;   // 人行道光晕
+    out += `<g fill="none" stroke="#ffb066" stroke-width=".9">${glowLines}</g>`;
+    out += `<g fill="none" stroke="#fff0c8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9">${glowLines}</g>`;   // 路灯
+    out += `<g style="mix-blend-mode:screen">${pools}</g>`;
+    out += `<g opacity=".7" filter="url(#aoF)">${aoBuf}</g>`;                                                            // 建筑底部柔和阴影
+    out += `<g style="mix-blend-mode:screen" filter="url(#reflF)">${refl}</g><g>${cars}</g>`;                          // 霓虹倒影、车流
+    out += scene.map(o => o.svg).join('');
+    out += `<rect width="${VW}" height="${VH}" fill="url(#cityGlow)" style="mix-blend-mode:screen" pointer-events="none"/>`;   // 城市夜空的暖色光雾
+    out += `<rect width="${VW}" height="${VH}" fill="url(#hazeG)" pointer-events="none"/>`;                             // 远处空气雾
+    out += `<rect width="${VW}" height="${VH}" filter="url(#grain)" opacity=".1" style="mix-blend-mode:multiply" pointer-events="none"/>`;   // 胶片颗粒
+    out += `<rect width="${VW}" height="${VH}" fill="url(#vigG)" pointer-events="none"/>`;
+    out += signs;
+    svg.innerHTML = out;
+  }
+
+  /* 7. 分类：不符合的盲盒大楼与广告牌变暗 */
+  const tabsEl = document.getElementById('tabs');
+  function renderTabs(){
+    tabsEl.innerHTML = tabs.map(t => `<li><button class="chip" type="button" data-tab="${t.key}" aria-pressed="${t.key === current}">${t.label} ${products.filter(t.test).length}</button></li>`).join('');
+    const tab = tabs.find(t => t.key === current), hit = products.filter(tab.test);
+    document.querySelectorAll('#city [data-id]').forEach(el => el.classList.toggle('is-dim', !hit.some(p => p.id === el.dataset.id)));
+    document.getElementById('cityNote').textContent = current === 'all' ? `营业中 ${products.filter(p => p.left > 0).length} 款` : `${tab.label} ${hit.length} 款`;
+  }
+
+  /* 8. 点击盲盒大楼或广告牌：进入抽奖页（原型阶段先用提示代替） */
+  const toastEl = document.getElementById('toast'); let timer;
+  function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('is-show'); clearTimeout(timer); timer = setTimeout(() => toastEl.classList.remove('is-show'), 2400); }
+  function go(id){
+    const p = products.find(x => x.id === id); if (!p) return;
+    if (p.left === 0) toast(`「${p.name}」已售罄，补货中`);
+    else toast(`即将进入「${p.name}」盲盒抽奖页`);      // 正式版：这里改成跳转到抽奖页网址
+  }
+  tabsEl.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; current = b.dataset.tab; renderTabs(); });
+  const cityEl = document.getElementById('city');
+  cityEl.addEventListener('click', e => { const g = e.target.closest('[data-id]'); if (g) go(g.dataset.id); });
+  cityEl.addEventListener('keydown', e => { const g = e.target.closest('.sign'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(g.dataset.id); } });
+  document.querySelector('.hud__back').addEventListener('click', () => toast('返回上一页'));
+
+  drawCity();
+  renderTabs();
+}
+</script>
+</body>
+</html>

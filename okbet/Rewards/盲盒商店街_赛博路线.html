@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>盲盒商店街 赛博庞克路线版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Chakra Petch：未来感英文与数字；ZCOOL QingKe HuangYou：霓虹中文招牌 -->
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<style>
+/* VOICE  雨夜的赛博庞克街区：一条发光的高架道路，从起点一路往下逛到终点，沿路 4 个盲盒站点
+   IDEA   沿用参考图的结构——大标题 → 蛇形道路串起 4 站（盲盒旗舰店、娃娃机、推币机、投篮机）→ 左上吉祥物、右上装饰；
+          每站旁挂一块霓虹价格牌，点价格牌或站点进入抽奖
+   PICTURE 远方是一排被雾吞掉一半的低矮楼群；地面是斜 45° 的发光格子（与平台同一个视角）；
+          道路和平台一样有厚度与侧边灯条；每站的霓虹色会打在机台、平台与湿路面上，让站点和街道融成一体
+   COLOUR 深夜蓝紫 #0a0618 / 霓虹粉 #ff3cd2 / 霓虹青 #22e6ff / 电光紫 #8b5cff / 萤光绿 #b6ff4f / 琥珀 #ffb13b
+   TYPE   Chakra Petch（标题与价格）+ ZCOOL QingKe HuangYou（霓虹中文招牌）+ 系统黑体
+   LAYOUT 手机一屏放完不滑动：顶栏 → 分类 → 路线地图；整条道路（起点到终点）都在画面内，底部留安全距离 */
+
+/* === Design Token（整页固定夜间配色） === */
+:root{
+  color-scheme:dark;
+  --bg:#0a0618; --panel:rgba(10,6,24,.94); --ink:#f4f0ff; --sub:#bdb0e0; --line:#30215a;
+  --pink:#ff3cd2; --cyan:#22e6ff;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* === 基础 === */
+html{font-size:18px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:0.89rem/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.app{display:flex;flex-direction:column;max-width:480px;height:100vh;height:100svh;margin:0 auto;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* === 顶栏 === */
+.hud{position:relative;z-index:10;flex:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;height:54px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.hud__back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border:0;background:transparent;cursor:pointer}
+.hud__title{margin:0;font:400 1.05rem/1.1 "ZCOOL QingKe HuangYou",sans-serif}
+.hud__title small{display:block;font:700 .66rem/1.3 "Chakra Petch",sans-serif;letter-spacing:.12em;color:var(--cyan)}
+.hud__cr{padding:5px 10px;border:1px solid var(--pink);border-radius:3px;font:700 .72rem/1.3 "Chakra Petch",sans-serif;color:var(--pink);white-space:nowrap}
+
+/* === 分类（固定在顶栏下方） === */
+.nav{position:relative;z-index:9;flex:none;background:var(--panel);border-bottom:1px solid var(--line)}
+.nav__list{display:flex;gap:8px;margin:0;padding:10px 14px;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav__list li{flex:none}
+.chip{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:rgba(34,230,255,.05);font-size:.76rem;color:var(--sub);cursor:pointer;white-space:nowrap}
+.chip:hover{color:var(--ink);border-color:var(--cyan)}
+.chip[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#041a20;font-weight:700}
+
+/* === 路线地图 === */
+main{flex:1;min-height:0;display:flex}
+.route{flex:1;min-height:0;position:relative;overflow:hidden}
+/* 整张地图完整缩放进可用空间（不会被裁掉）；画框外的天空与地面照样画出来，补满不同手机比例的空白 */
+.route svg{display:block;width:100%;height:100%;overflow:visible}
+.route text{font-family:"Chakra Petch",sans-serif;font-weight:700}
+.route .t-neon{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-weight:400}
+.route .t-cn{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:700}
+/* 可点击的站点与价格牌 */
+[data-id]{cursor:pointer;transition:opacity .25s}
+[data-id]:focus{outline:none}
+.sign:hover .sign__face,.sign:focus-visible .sign__face{stroke:#fff;stroke-width:3.5}
+.station:hover{filter:brightness(1.15)}
+.sign:active,.station:active{opacity:.85}
+.is-dim{opacity:.2}
+/* 动态：道路光段往终点流动、雨丝落下、标题故障抖动、问号方块上下飘、灯泡闪、等化器跳动 */
+.flow{animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+.rain{animation:rain .9s linear infinite}
+@keyframes rain{from{transform:translate(0,-160px)}to{transform:translate(-30px,0)}}
+.glitch-a{animation:glitchA 3.2s steps(1,end) infinite}
+.glitch-b{animation:glitchB 3.2s steps(1,end) infinite}
+@keyframes glitchA{0%,88%,100%{transform:translate(-2px,0)}90%{transform:translate(-7px,-2px)}93%{transform:translate(4px,1px)}96%{transform:translate(-3px,2px)}}
+@keyframes glitchB{0%,88%,100%{transform:translate(2px,0)}90%{transform:translate(7px,2px)}93%{transform:translate(-4px,-1px)}96%{transform:translate(3px,-2px)}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.blink{animation:blink 1.4s steps(1,end) infinite}
+@keyframes blink{50%{opacity:.2}}
+.pulse{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+.eq{animation:eq .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
+@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.spill{mix-blend-mode:screen}
+
+/* === 提示 === */
+.toast{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:max-content;max-width:min(90vw,420px);padding:12px 18px;border:1px solid var(--cyan);border-radius:4px;background:rgba(10,6,24,.96);box-shadow:0 0 18px rgba(34,230,255,.4);color:#fff;font-size:.8rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hud">
+    <button class="hud__back" type="button" aria-label="返回">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 class="hud__title">盲盒商店街<small>CYBER ROUTE</small></h1>
+    <span class="hud__cr" aria-label="我的点数 1280">1,280 CR</span>
+  </header>
+
+  <nav class="nav" aria-label="商品分类"><ul class="nav__list" id="tabs"></ul></nav>
+
+  <main>
+    <section class="route" aria-labelledby="routeTitle">
+      <h2 class="visually-hidden" id="routeTitle">赛博庞克盲盒路线</h2>
+      <p class="visually-hidden" id="routeNote"></p>
+      <!-- 整张路线地图由下方程式画出 -->
+      <svg id="route" viewBox="0 0 390 730" preserveAspectRatio="xMidYMid meet" aria-describedby="routeNote"></svg>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  /* ================================================================
+     1. 盲盒商品资料（示例，沿用「夜城」版的 4 款）
+     ★ 一屏放完的固定版面：刚好 4 个站点，顺序就是道路由起点到终点的顺序。
+       换商品：直接改这 4 笔即可；第 5 笔以后不会出现在地图上。
+       station：站点造型（shop 盲盒旗舰店 / claw 娃娃机 / coin 推币机 / hoop 投篮机）　color：这站的霓虹主色
+     ================================================================ */
+  const products = [
+    { id:'neko',    name:'霓虹义体猫', station:'shop', color:'#ff3cd2', tag:'hot', price:69, left:120, total:200 },
+    { id:'shinobi', name:'赛博忍者',   station:'claw', color:'#22e6ff', tag:'new', price:79, left:88,  total:88 },
+    { id:'diva',    name:'电子歌姬',   station:'coin', color:'#b6ff4f', tag:'',    price:89, left:18,  total:150 },
+    { id:'mech',    name:'废土机甲',   station:'hoop', color:'#ffb13b', tag:'hot', price:59, left:0,   total:100 }
+  ];
+
+  /* 状态：售罄 / 即将完售（剩余 ≤20%）/ 热卖 / 新品 */
+  const statusOf = p => p.left === 0 ? 'soldout' : (p.left / p.total <= 0.2 ? 'few' : p.tag);
+  const tabs = [
+    { key:'all',     label:'全部',     test:() => true },
+    { key:'hot',     label:'人气热卖', test:p => p.tag === 'hot' && p.left > 0 },
+    { key:'new',     label:'新品上架', test:p => p.tag === 'new' && p.left > 0 },
+    { key:'few',     label:'即将完售', test:p => statusOf(p) === 'few' },
+    { key:'soldout', label:'已售罄',   test:p => p.left === 0 }
+  ];
+  let current = 'all';
+
+  /* ---------- 小工具 ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let seed = 9;                                                     // 固定种子：每次打开，楼群与雨长得一样
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const f = n => Math.round(n * 10) / 10;
+  const NEON = ['#ff3cd2', '#22e6ff', '#8b5cff', '#b6ff4f', '#ffb13b', '#ff5a6e'];
+  const GREY = '#6c6488';                                            // 售罄时的灰色
+
+  /* 立体方块：正面 + 右侧面 + 顶面（d 是往右后方的深度），让机台有 3D 厚度
+     rim：这站的霓虹色——打在顶边与转角的「轮廓光」，让机台像被自己的招牌灯照亮，而不是贴上去的 */
+  function box3d(x, y, w, h, d, front, side, top, rim){
+    let s = `<polygon points="${x + w},${y} ${x + w + d},${y - d / 2} ${x + w + d},${y + h - d / 2} ${x + w},${y + h}" fill="${side}"/>` +
+            `<polygon points="${x},${y} ${x + d},${y - d / 2} ${x + w + d},${y - d / 2} ${x + w},${y}" fill="${top}"/>` +
+            `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${front}"/>`;
+    if (rim) s += `<path d="M${x} ${y + h}V${y}H${x + w}L${x + w + d} ${y - d / 2}" fill="none" stroke="${rim}" stroke-width="3" opacity=".3"/>` +
+                  `<path d="M${x} ${y}H${x + w}L${x + w + d} ${y - d / 2}M${x + w} ${y}V${y + h}" fill="none" stroke="${rim}" stroke-width=".9" opacity=".85"/>`;
+    return s;
+  }
+  /* 霓虹边线：一条粗而淡的光晕 + 一条细而亮的灯管 */
+  const neonPath = (d, c, w = 1.6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w * 4}" opacity=".25" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const q = (x, y, s, c) => `<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="middle">?</text>`;
+  const BODY = 'url(#bodyG)', SIDE = 'url(#sideG)', TOP = '#3a2668';      // 机身材质：上亮下暗（环境光从上方来）
+
+  /* ================================================================
+     2. 悬浮平台：斜 45° 的菱形厚板（和道路同一种材质），前缘有一排灯条
+     ================================================================ */
+  function platform(c, w = 150, so = false){
+    const hw = w / 2, hh = w / 4, t = 10, L = [-hw, 0], T = [0, -hh], R = [hw, 0], B = [0, hh];
+    const col = so ? GREY : c;
+    let s = '';
+    s += `<polygon points="${L} ${B} ${B[0]},${B[1] + t} ${L[0]},${L[1] + t}" fill="#1a1240"/>`;                       // 左侧厚度
+    s += `<polygon points="${B} ${R} ${R[0]},${R[1] + t} ${B[0]},${B[1] + t}" fill="#120c30"/>`;                       // 右侧厚度
+    s += `<polygon points="${L} ${T} ${R} ${B}" fill="#241a52" stroke="#4a3a86" stroke-width="1.2" stroke-linejoin="round"/>`;   // 顶面
+    s += `<ellipse cx="0" cy="${hh * .05}" rx="${hw * .62}" ry="${hh * .55}" fill="${col}" opacity="${so ? .08 : .3}" filter="url(#blur8)"/>`;  // 机台的霓虹光打在平台上
+    s += `<polygon points="${-hw * .8},0 0,${-hh * .8} ${hw * .8},0 0,${hh * .8}" fill="none" stroke="${col}" stroke-width=".8" opacity=".4"/>`;
+    s += `<ellipse cx="6" cy="2" rx="${hw * .42}" ry="${hh * .3}" fill="#05020d" opacity=".55" filter="url(#blur4)"/>`;   // 机台脚下的接触阴影
+    s += neonPath(`M${L} L${B} L${R}`, col, 1.4);                                                                      // 前缘霓虹
+    for (let i = 1; i < 6; i++){                                                                                       // 侧边一排小灯
+      const k = i / 6;
+      s += `<circle cx="${f(-hw + hw * k)}" cy="${f(hh * k + t * .55)}" r="1.3" fill="${so ? GREY : '#fff'}" opacity=".8"/>`;
+      s += `<circle cx="${f(hw * k)}" cy="${f(hh - hh * k + t * .55)}" r="1.3" fill="${so ? GREY : '#fff'}" opacity=".8"/>`;
+    }
+    return s;
+  }
+
+  /* ================================================================
+     3. 四种站点：都以「平台顶面中心」为原点 (0,0) 往上画
+        p：商品资料；c：这站的颜色（售罄时变灰）；so：是否售罄
+     ================================================================ */
+  const nameBand = (p, x, y, w, c) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="22" fill="#12082c" stroke="${c}" stroke-width="1.4"/>` +
+    `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="18" fill="${c}" opacity=".18"/>` +
+    `<text class="t-neon" x="${x + w / 2}" y="${y + 17}" font-size="15.5" fill="#fff" text-anchor="middle">${esc(p.name)}</text>`;
+
+  /* ① 盲盒旗舰店：小店面（遮阳棚、橱窗、门口红毯）+ 屋顶上方飘着发光的问号方块 */
+  function shop(p, c, so){
+    let s = '';
+    s += box3d(-50, -66, 80, 66, 26, BODY, SIDE, TOP, c);
+    s += box3d(-56, -90, 92, 22, 28, c, so ? '#4a4460' : c, '#3a2468');
+    s += `<polygon points="36,-90 64,-104 64,-82 36,-68" fill="#000" opacity=".35"/>`;
+    s += `<text class="t-neon" x="-10" y="-73" font-size="16" fill="#12082c" text-anchor="middle">${esc(p.name)}</text>`;
+    for (let i = 0; i < 8; i++) s += `<rect x="${-50 + i * 10}" y="-68" width="10" height="9" fill="${i % 2 ? '#fff' : c}" opacity="${i % 2 ? .85 : 1}"/>`;
+    s += `<rect x="-45" y="-54" width="32" height="28" rx="2" fill="#0a0418" stroke="${c}" stroke-width="1"/>`;
+    seed = 61;
+    for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++){
+      const cc = so ? GREY : pick(NEON);
+      s += `<rect x="${-43 + k * 10}" y="${-51 + r * 13}" width="8" height="10" rx="1" fill="${cc}"/>`;
+    }
+    s += `<rect x="-8" y="-46" width="18" height="46" rx="2" fill="#0a0418" stroke="${c}" stroke-width="1.4"/><rect x="-6" y="-44" width="14" height="10" fill="${c}" opacity=".25"/>`;
+    s += `<polygon points="-8,0 10,0 22,10 4,10" fill="${so ? '#4a4460' : '#ff3d6e'}" opacity=".9"/>`;
+    s += `<rect x="14" y="-54" width="12" height="28" rx="2" fill="#0a0418" stroke="${c}" stroke-width="1"/><circle cx="20" cy="-44" r="3.5" fill="${so ? GREY : '#22e6ff'}"/><rect x="17" y="-40" width="6" height="9" rx="1" fill="${so ? GREY : '#22e6ff'}" opacity=".7"/>`;
+    const cc = so ? GREY : '#ffd43b';
+    s += `<ellipse cx="-4" cy="-98" rx="22" ry="6" fill="${c}" opacity=".3" filter="url(#blur4)"/>`;
+    s += `<g class="${so ? '' : 'bob'}"><g transform="translate(-4 -128)">` +
+         `<polygon points="-18,-9 0,-18 18,-9 0,0" fill="#fff4c2"/>` +
+         `<polygon points="-18,-9 0,0 0,22 -18,13" fill="${cc}"/>` +
+         `<polygon points="0,0 18,-9 18,13 0,22" fill="${so ? '#55506c' : '#ff9d2e'}"/>` +
+         q(-9, 12, 15, '#fff') + q(9, 12, 15, '#fff') +
+         `</g></g>`;
+    return s;
+  }
+
+  /* ② 娃娃机：顶部灯箱（店名）+ 大玻璃窗（夹子、圆滚滚的玩偶）+ 摇杆台 + 取物口 */
+  function claw(p, c, so){
+    let s = '';
+    s += box3d(-38, -136, 66, 136, 20, BODY, SIDE, TOP, c);
+    s += nameBand(p, -38, -136, 66, c);
+    for (let i = 0; i < 5; i++) s += `<circle class="blink" style="animation-delay:${i * .28}s" cx="${-32 + i * 13.5}" cy="-108" r="2.2" fill="${so ? GREY : '#ffd43b'}"/>`;
+    s += `<rect x="-33" y="-102" width="56" height="58" rx="2" fill="#0a0418"/><rect x="-33" y="-102" width="56" height="58" rx="2" fill="${c}" opacity=".1" stroke="${c}" stroke-width="1"/>`;
+    s += `<path d="M-30 -98H20" stroke="#8a7ab0" stroke-width="1.6"/><path d="M-2 -98V-82" stroke="#cfc6ea" stroke-width="1.2"/>`;
+    s += `<path d="M-2 -82l-7 8v4M-2 -82v10M-2 -82l7 8v4" stroke="#e8e2ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="-6" y="-85" width="8" height="5" rx="1" fill="${c}"/>`;
+    seed = 71;
+    [[-22, -52], [-6, -54], [10, -52], [-14, -62], [3, -64]].forEach(([x, y]) => {
+      const cc = so ? GREY : pick(['#ff9be6', '#8ff5ff', '#d6ff8f', '#ffd98a', '#c9b2ff']);
+      s += `<circle cx="${x - 4}" cy="${y - 6}" r="2.6" fill="${cc}"/><circle cx="${x + 4}" cy="${y - 6}" r="2.6" fill="${cc}"/><circle cx="${x}" cy="${y}" r="7" fill="${cc}"/>`;
+      s += `<circle cx="${x - 2.4}" cy="${y - 1}" r="1" fill="#1a0e36"/><circle cx="${x + 2.4}" cy="${y - 1}" r="1" fill="#1a0e36"/>`;
+    });
+    s += `<path d="M-30 -100L-22 -100L-31 -68Z" fill="#fff" opacity=".14"/>`;
+    s += `<rect x="-38" y="-44" width="66" height="14" fill="#160a34" stroke="${c}" stroke-width="1"/>`;
+    s += `<path d="M-22 -38V-48" stroke="#cfc6ea" stroke-width="2"/><circle cx="-22" cy="-49" r="3.6" fill="#ff3cd2"/><circle cx="8" cy="-37" r="3.4" fill="#ffd43b"/><circle cx="18" cy="-37" r="3.4" fill="#22e6ff"/>`;
+    s += `<rect x="-28" y="-24" width="26" height="16" rx="2" fill="#0a0418" stroke="${c}" stroke-width="1.2"/>`;
+    return s;
+  }
+
+  /* ③ 推币机：顶上星星拱门 + 店名 + 三层堆满金币的玻璃平台 + 前方大红按钮 */
+  function coin(p, c, so){
+    let s = '';
+    const gold = so ? GREY : '#ffd43b', gold2 = so ? '#55506c' : '#e0a21a';
+    s += box3d(-44, -108, 78, 108, 22, BODY, SIDE, TOP, c);
+    s += `<path d="M-40 -108A35 24 0 0 1 30 -108Z" fill="#12082c" stroke="${c}" stroke-width="1.6"/>`;
+    s += `<polygon points="-5,-128 -1.5,-120 7,-120 0.5,-115 3,-107 -5,-112 -13,-107 -10.5,-115 -17,-120 -8.5,-120" fill="${gold}" class="${so ? '' : 'pulse'}"/>`;
+    for (let i = 0; i < 7; i++){ const a = Math.PI * (i + .5) / 7; s += `<circle class="blink" style="animation-delay:${i * .2}s" cx="${f(-5 - Math.cos(a) * 31)}" cy="${f(-108 - Math.sin(a) * 20)}" r="1.8" fill="${so ? GREY : '#fff'}"/>`; }
+    s += nameBand(p, -44, -106, 78, c);
+    s += `<rect x="-39" y="-80" width="68" height="52" rx="2" fill="#0a0418" stroke="${c}" stroke-width="1"/>`;
+    for (let r = 0; r < 3; r++){
+      const y = -68 + r * 16;
+      s += `<path d="M-36 ${y + 6}H26" stroke="#8a7ab0" stroke-width="1.4"/>`;
+      for (let k = 0; k < 6; k++) s += `<ellipse cx="${-30 + k * 10.5 + (r % 2) * 4}" cy="${y + 2}" rx="5" ry="2.6" fill="${gold}" stroke="${gold2}" stroke-width=".8"/>`;
+    }
+    s += `<path d="M-36 -78L-28 -78L-37 -48Z" fill="#fff" opacity=".14"/>`;
+    s += `<rect x="-14" y="-22" width="26" height="12" rx="2" fill="#160a34" stroke="${c}" stroke-width="1"/>`;
+    s += `<ellipse cx="34" cy="14" rx="11" ry="5.5" fill="#3a0f24"/><rect x="23" y="6" width="22" height="8" fill="${so ? '#55506c' : '#c21f3a'}"/><ellipse cx="34" cy="6" rx="11" ry="5.5" fill="${so ? GREY : '#ff3d5e'}"/>`;
+    return s;
+  }
+
+  /* ④ 投篮机：霓虹篮板与篮框、两侧网子、斜坡球道上躺着三颗篮球 */
+  function hoop(p, c, so){
+    let s = '';
+    const ball = so ? GREY : '#ff8a2a';
+    for (const x of [-44, 26]){
+      s += `<rect x="${x}" y="-118" width="6" height="84" fill="#12082c" stroke="#4a3a86"/>`;
+      for (let y = -114; y < -36; y += 8) s += `<path d="M${x} ${y}l6 6M${x + 6} ${y}l-6 6" stroke="${c}" stroke-width=".6" opacity=".55"/>`;
+    }
+    s += `<rect x="-36" y="-150" width="62" height="40" rx="3" fill="#12082c" stroke="${c}" stroke-width="2"/>`;
+    s += `<rect x="-18" y="-140" width="26" height="18" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/>`;
+    s += neonPath('M-36 -150H26V-110H-36Z', c, 1.2);
+    s += `<path d="M-17 -110 L-12 -94 H4 L9 -110" fill="none" stroke="#e8e2ff" stroke-width=".9"/><path d="M-12 -110L-8 -94M-4 -110V-94M4 -110L0 -94" stroke="#e8e2ff" stroke-width=".7" opacity=".8"/>`;
+    s += `<ellipse cx="-4" cy="-110" rx="14" ry="4" fill="none" stroke="${ball}" stroke-width="2.4"/>`;
+    s += box3d(-46, -36, 80, 36, 22, BODY, SIDE, TOP, c);
+    s += nameBand(p, -46, -34, 80, c);
+    [[-26, -44], [-8, -46], [10, -44]].forEach(([x, y]) => {
+      s += `<circle cx="${x}" cy="${y}" r="8" fill="${ball}" stroke="#7a3410" stroke-width=".8"/><path d="M${x - 8} ${y}H${x + 8}M${x} ${y - 8}V${y + 8}" stroke="#7a3410" stroke-width=".8"/><path d="M${x - 5} ${y - 6}Q${x - 1} ${y} ${x - 5} ${y + 6}M${x + 5} ${y - 6}Q${x + 1} ${y} ${x + 5} ${y + 6}" stroke="#7a3410" stroke-width=".8" fill="none"/>`;
+    });
+    s += `<circle cx="-30" cy="-10" r="3" fill="${so ? GREY : '#ffd43b'}" class="${so ? '' : 'blink'}"/><circle cx="-18" cy="-10" r="3" fill="${so ? GREY : '#ffd43b'}" class="${so ? '' : 'blink'}" style="animation-delay:.4s"/><circle cx="-6" cy="-10" r="3" fill="${so ? GREY : '#ffd43b'}" class="${so ? '' : 'blink'}" style="animation-delay:.8s"/>`;
+    return s;
+  }
+  const STATIONS = { shop, claw, coin, hoop };
+
+  const soldTape = y => `<g transform="rotate(-16 0 ${y})"><rect x="-60" y="${y - 12}" width="120" height="24" fill="#ff3d5e"/><text x="0" y="${y + 6}" font-size="15" fill="#fff" text-anchor="middle" letter-spacing="1">SOLD OUT</text></g>`;
+
+  /* 霓虹价格牌：只显示每抽金额；用一条虚线连到站点；售罄时变灰并划上一道斜线 */
+  function priceSign(p, cx, cy, tx, ty){
+    const so = p.left === 0, col = so ? GREY : p.color, w = 98, h = 38, x = cx - w / 2, y = cy - h / 2;
+    let s = '';
+    s += `<path d="M${cx} ${cy}L${tx} ${ty}" stroke="${col}" stroke-width="1.4" stroke-dasharray="3 4" opacity=".8"/><circle cx="${tx}" cy="${ty}" r="3" fill="${col}"/>`;
+    s += `<rect x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="10" fill="${col}" opacity="${so ? .06 : .2}"/>`;
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#0c0620" opacity=".95"/>`;
+    s += `<path d="M${x} ${y + 8}V${y}H${x + 8}M${x + w - 8} ${y + h}H${x + w}V${y + h - 8}" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`;
+    s += `<text x="${cx}" y="${y + 27}" font-size="21" fill="${so ? '#a39cbc' : '#fff'}" stroke="${col}" stroke-width=".5" text-anchor="middle">¥${p.price}<tspan class="t-cn" font-size="13" fill="${so ? '#a39cbc' : col}" stroke="none">/抽</tspan></text>`;
+    if (so) s += `<path d="M${x + 8} ${y + h - 8}L${x + w - 8} ${y + 8}" stroke="#ff6b7d" stroke-width="2"/>`;
+    s += `<rect class="sign__face" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="${col}" stroke-width="2"/>`;
+    return `<g class="sign" data-id="${esc(p.id)}" role="link" tabindex="0" aria-label="${esc(p.name)}盲盒，每抽 ${p.price} 元${so ? '，已售罄' : ''}，点击进入抽奖">${s}</g>`;
+  }
+
+  /* ================================================================
+     4. 背景：远方一排低矮楼群（被雾吞掉下半部）、斜 45° 的发光地面格子、雨
+        画面座标 390 × 730；天空与地面会往画框外多画一圈，萤幕比例不同时补满空白
+     ================================================================ */
+  const HZ = 206;                                                    // 楼群底部（地平线）
+  function backdrop(){
+    let s = '';
+    s += `<rect x="-400" y="-500" width="1190" height="${HZ + 500}" fill="url(#skyG)"/>`;
+    s += `<ellipse cx="195" cy="${HZ}" rx="280" ry="70" fill="#ff3cd2" opacity=".14" filter="url(#blur8)"/>`;   // 城市映在云上的粉光
+    // 一排低矮楼群（只有一层、数量少、偏暗），远景用
+    seed = 117;
+    for (let x = -140; x < 540;){
+      const w = 30 + rnd() * 30, h = 34 + rnd() * 62, y = HZ - h;
+      s += `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h + 4)}" fill="#150d36"/>`;
+      s += `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h + 4)}" fill="url(#win0)" opacity=".4"/>`;
+      if (rnd() < .25) s += `<circle class="blink" style="animation-delay:${f(rnd() * 1.4)}s" cx="${f(x + w / 2)}" cy="${f(y - 4)}" r="1.5" fill="#ff3d5e"/>`;
+      x += w + 6 + rnd() * 14;
+    }
+    // 只在画面两侧边缘留两块直立招牌
+    [[4, '#22e6ff', '盲盒'], [372, '#ff3cd2', '夜市']].forEach(([bx, c, t]) => {
+      const by = HZ - 74;
+      s += `<rect x="${bx}" y="${by}" width="14" height="36" fill="#0a0418" stroke="${c}" stroke-width="1"/><rect x="${bx}" y="${by}" width="14" height="36" fill="none" stroke="${c}" stroke-width="4" opacity=".25"/>`;
+      s += [...t].map((ch, i) => `<text class="t-neon" x="${bx + 7}" y="${by + 15 + i * 14}" font-size="12" fill="${c}" text-anchor="middle">${ch}</text>`).join('');
+    });
+    s += `<rect x="-400" y="${HZ - 90}" width="1190" height="94" fill="url(#fogG)"/>`;           // 地面升起的雾：吞掉楼群下半部，让它往后退
+    // 地面：深紫底 + 斜 45° 的发光格子（和平台、道路同一个视角）
+    s += `<rect x="-400" y="${HZ}" width="1190" height="900" fill="url(#groundG)"/>`;
+    let grid = '';
+    for (let i = -40; i <= 40; i++){
+      const x0 = 195 + i * 36;
+      grid += `<path d="M${x0} ${HZ}l1200 600M${x0} ${HZ}l-1200 600"/>`;
+    }
+    s += `<g stroke="#8b5cff" stroke-width=".8" opacity=".12" clip-path="url(#groundClip)">${grid}</g>`;
+    s += `<rect x="-400" y="${HZ}" width="1190" height="70" fill="url(#hzFadeG)"/>`;               // 远处格子淡出
+    s += neonPath(`M-60 ${HZ + 10}Q195 ${HZ - 30} 450 ${HZ + 10}`, '#22e6ff', 1.4);
+    return s;
+  }
+
+  function title(){
+    const line = (txt, y, size) =>
+      `<text class="glitch-a" x="195" y="${y}" font-size="${size}" fill="#ff3cd2" text-anchor="middle" opacity=".8">${txt}</text>` +
+      `<text class="glitch-b" x="195" y="${y}" font-size="${size}" fill="#22e6ff" text-anchor="middle" opacity=".8">${txt}</text>` +
+      `<text x="195" y="${y}" font-size="${size}" fill="#f4f0ff" text-anchor="middle" filter="url(#glowT)">${txt}</text>` +
+      `<text x="195" y="${y}" font-size="${size}" fill="#ffffff" text-anchor="middle">${txt}</text>`;
+    return line('MYSTERY', 46, 42) + line('BOX', 84, 38) +
+      `<rect x="138" y="92" width="114" height="18" rx="2" fill="#0a0418" stroke="#ff3cd2" stroke-width="1"/>` +
+      `<text class="t-neon" x="195" y="106" font-size="13" fill="#ffd6f4" text-anchor="middle" letter-spacing="2">盲盒街区·NEON</text>`;
+  }
+
+  /* 左上吉祥物：原创的胶囊机器人（发光护目镜、粉色耳机、手拿萤光棒），会上下跳 */
+  function mascot(){
+    let s = `<g class="bob" style="animation-duration:2s"><g transform="translate(40 98) rotate(-8)">`;
+    s += `<ellipse cx="4" cy="58" rx="22" ry="5" fill="#05020d" opacity=".5" filter="url(#blur4)"/>`;
+    s += `<path d="M-10 18l-6 16M10 18l8 14" stroke="#c9b2ff" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<rect x="-24" y="30" width="14" height="8" rx="4" fill="#fff"/><rect x="12" y="28" width="14" height="8" rx="4" fill="#fff"/>`;
+    s += `<path d="M-20 4l-14 -10M20 2l14 -12" stroke="#c9b2ff" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<path d="M36 -12l8 -16" stroke="#b6ff4f" stroke-width="4" stroke-linecap="round" filter="url(#glowS)"/><path d="M36 -12l8 -16" stroke="#eaffc2" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<circle r="24" fill="url(#botG)" stroke="#e8dcff" stroke-width="1.4"/>`;
+    s += `<rect x="-19" y="-10" width="38" height="14" rx="7" fill="#0a0418"/><rect x="-17" y="-8" width="34" height="10" rx="5" fill="#22e6ff" opacity=".9"/>`;
+    s += `<rect x="-10" y="-6" width="5" height="6" fill="#0a0418"/><rect x="5" y="-6" width="5" height="6" fill="#0a0418"/>`;
+    s += `<path d="M-24 -6A24 24 0 0 1 24 -6" fill="none" stroke="#ff3cd2" stroke-width="4"/><rect x="-30" y="-12" width="9" height="16" rx="4" fill="#ff3cd2"/><rect x="21" y="-12" width="9" height="16" rx="4" fill="#ff3cd2"/>`;
+    s += `<path d="M0 -24V-34" stroke="#e8dcff" stroke-width="2"/><circle cy="-36" r="3.4" fill="#ffd43b" class="pulse"/>`;
+    s += `<path d="M-8 12Q0 17 8 12" stroke="#4a2a7a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    return s + `</g></g>`;
+  }
+
+  /* 右上装饰：悬浮的全息 DJ 台（萤幕上等化器跳动） */
+  function holoDeck(){
+    let s = `<g class="bob" style="animation-duration:3.4s"><g transform="translate(334 170)">`;
+    s += `<ellipse cy="40" rx="34" ry="8" fill="#22e6ff" opacity=".3" filter="url(#blur4)"/>`;
+    s += box3d(-30, 6, 50, 22, 14, BODY, SIDE, TOP, '#22e6ff');
+    s += `<rect x="-24" y="12" width="12" height="9" rx="2" fill="#ff3cd2"/><rect x="-8" y="12" width="12" height="9" rx="2" fill="#22e6ff"/><circle cx="12" cy="16" r="4" fill="#ffd43b"/>`;
+    s += `<rect x="-24" y="-38" width="44" height="34" rx="3" fill="#0a0418" stroke="#22e6ff" stroke-width="1.4"/><path d="M-2 -4V6" stroke="#4a3a86" stroke-width="3"/>`;
+    for (let i = 0; i < 7; i++) s += `<rect class="eq" style="animation-delay:${f(i * .13)}s" x="${-20 + i * 5.6}" y="-30" width="3.6" height="22" fill="${['#ff3cd2', '#8b5cff', '#22e6ff', '#b6ff4f'][i % 4]}"/>`;
+    return s + `</g></g>`;
+  }
+
+  function rain(){
+    seed = 77;
+    let s = '';
+    for (let i = 0; i < 60; i++){ const x = -40 + rnd() * 480, y = -170 + rnd() * 900, l = 10 + rnd() * 14; s += `<path d="M${f(x)} ${f(y)}l-3 ${f(l)}" />`; }
+    return `<g class="rain" stroke="#bfe9ff" stroke-width=".8" opacity=".24" pointer-events="none">${s}</g>`;
+  }
+
+  /* ================================================================
+     5. 道路与站点位置
+        道路：START（左上）→ 向右 → 右转弯 → 向左 → 左转弯 → 向右 → 右转弯 → 向左 → GOAL（左下）
+        整条路都在画面内，最底下离画框还有约 20 的安全距离，任何手机都不会被切掉
+     ================================================================ */
+  const START = [26, 282], GOAL = [74, 680];
+  const ROAD = `M${START} L300 288 A66 66 0 0 1 300 420 L92 422 A65 65 0 0 0 92 552 L300 554 A63 63 0 0 1 300 680 L${GOAL}`;
+  /* 每站：平台中心 (x, y)、缩放 k、平台宽度 w、价格牌中心 (sx, sy)、虚线连到站点的位置 (tx, ty)、售罄封条高度 tape
+     站点都夹在两段道路之间；价格牌放在同一排的另一侧空位，彼此不重叠 */
+  const SLOTS = [
+    { x: 222, y: 240, k: .86, w: 156, sx: 72,  sy: 182, tx: 172, ty: 200, tape: -60 },   // 第 1 站：盲盒旗舰店（右上）
+    { x: 100, y: 352, k: .86, w: 136, sx: 266, sy: 340, tx: 142, ty: 300, tape: -70 },   // 第 2 站：娃娃机（左）
+    { x: 284, y: 484, k: .86, w: 140, sx: 112, sy: 461, tx: 246, ty: 440, tape: -60 },   // 第 3 站：推币机（右）
+    { x: 104, y: 620, k: .86, w: 140, sx: 272, sy: 604, tx: 142, ty: 580, tape: -60 }    // 第 4 站：投篮机（左下）
+  ];
+  function road(){
+    let s = '';
+    // 道路厚度：同一条路往下挪 9，涂成深色当侧墙，再加一排侧边小灯——和平台一样是「有厚度的高架」
+    s += `<path d="${ROAD}" transform="translate(0 9)" fill="none" stroke="#0c0722" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<path d="${ROAD}" transform="translate(0 7)" fill="none" stroke="#8b5cff" stroke-width="38" stroke-dasharray="2 10" stroke-linejoin="round" stroke-linecap="round" opacity=".45"/>`;
+    s += `<path d="${ROAD}" transform="translate(0 4)" fill="none" stroke="#0c0722" stroke-width="37" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<path d="${ROAD}" fill="none" stroke="#22e6ff" stroke-width="46" opacity=".14" filter="url(#blur8)" stroke-linecap="round"/>`;   // 外围光晕
+    s += `<path d="${ROAD}" fill="none" stroke="#22e6ff" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/>`;              // 两侧灯带
+    s += `<path d="${ROAD}" fill="none" stroke="#1d1446" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>`;              // 柏油路面（和平台同色系）
+    s += `<path d="${ROAD}" fill="none" stroke="#2a1e5a" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<path d="${ROAD}" fill="none" stroke="#ffffff" stroke-width="30" stroke-dasharray="1 22" stroke-linejoin="round" opacity=".05"/>`;   // 湿路面的细碎反光
+    s += `<path class="flow" d="${ROAD}" fill="none" stroke="#7ff3ff" stroke-width="3" stroke-dasharray="14 34" stroke-linecap="round"/>`;
+    s += `<path class="flow" d="${ROAD}" fill="none" stroke="#7ff3ff" stroke-width="8" stroke-dasharray="14 34" stroke-linecap="round" opacity=".25"/>`;
+    // 起点与终点：发光圆环 + 小字
+    [[START, 'START', '#22e6ff'], [GOAL, 'GOAL', '#ff3cd2']].forEach(([[x, y], t, c]) => {
+      s += `<ellipse cx="${x}" cy="${y}" rx="22" ry="11" fill="${c}" opacity=".25" class="pulse"/><ellipse cx="${x}" cy="${y}" rx="17" ry="8.5" fill="#0c0620" stroke="${c}" stroke-width="2"/>`;
+      s += `<text x="${x}" y="${y + 4}" font-size="9.5" fill="#fff" text-anchor="middle" letter-spacing=".5">${t}</text>`;
+    });
+    return s;
+  }
+
+  /* ================================================================
+     6. 画出整张路线地图
+     ================================================================ */
+  function drawRoute(){
+    const svg = document.getElementById('route');
+    let stations = '', signs = '', spills = '';
+    products.slice(0, 4).forEach((p, i) => {
+      const sl = SLOTS[i], so = p.left === 0, c = so ? GREY : p.color;
+      // 这站的霓虹色洒在附近的路面与地面上（湿地反光），把站点和街道「接」在一起
+      if (!so) spills += `<ellipse class="spill" cx="${sl.x}" cy="${sl.y + 22}" rx="${sl.w * .75}" ry="${sl.w * .3}" fill="${p.color}" opacity=".22" filter="url(#blur16)"/>`;
+      let g = platform(p.color, sl.w, so) + STATIONS[p.station](p, c, so);
+      if (so) g += soldTape(sl.tape);
+      stations += `<g class="station" data-id="${esc(p.id)}" aria-hidden="true" transform="translate(${sl.x} ${sl.y}) scale(${sl.k})">${g}</g>`;
+      signs += priceSign(p, sl.sx, sl.sy, sl.tx, sl.ty);
+    });
+
+    const winPattern = (id, cols, lit) => {
+      seed = 200;
+      let t = '';
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 6; r++){ const on = rnd() < lit; t += `<rect x="${c * 5 + 1}" y="${r * 6 + 1.5}" width="2.6" height="3.2" fill="${on ? pick(cols) : '#0a0418'}"/>`; }
+      return `<pattern id="${id}" width="20" height="36" patternUnits="userSpaceOnUse">${t}</pattern>`;
+    };
+    const defs = `
+      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05020f"/><stop offset=".6" stop-color="#140a34"/><stop offset="1" stop-color="#2a0f4a"/></linearGradient>
+      <linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1252" stop-opacity="0"/><stop offset=".7" stop-color="#2a1252" stop-opacity=".75"/><stop offset="1" stop-color="#22104a" stop-opacity="1"/></linearGradient>
+      <linearGradient id="groundG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22104a"/><stop offset=".35" stop-color="#170c3c"/><stop offset="1" stop-color="#0c0624"/></linearGradient>
+      <linearGradient id="hzFadeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22104a" stop-opacity="1"/><stop offset="1" stop-color="#22104a" stop-opacity="0"/></linearGradient>
+      <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2474"/><stop offset="1" stop-color="#1a0d3a"/></linearGradient>
+      <linearGradient id="sideG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25154e"/><stop offset="1" stop-color="#110826"/></linearGradient>
+      <radialGradient id="botG" cx=".35" cy=".3"><stop offset="0" stop-color="#f1e8ff"/><stop offset=".55" stop-color="#b79bff"/><stop offset="1" stop-color="#6a3fd6"/></radialGradient>
+      <clipPath id="groundClip"><rect x="-400" y="${HZ}" width="1190" height="900"/></clipPath>
+      ${winPattern('win0', ['#ffd98a', '#ff9be6', '#8ff5ff'], .5)}
+      <filter id="blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+      <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="blur16" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+      <filter id="glowT" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="glowS" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2"/></filter>
+      <radialGradient id="vigG" cx=".5" cy=".5" r=".8"><stop offset=".6" stop-color="#05020d" stop-opacity="0"/><stop offset="1" stop-color="#05020d" stop-opacity=".65"/></radialGradient>`;
+
+    svg.innerHTML = `<defs>${defs}</defs>${backdrop()}${title()}${road()}<g>${spills}</g>${holoDeck()}${stations}${mascot()}${rain()}` +
+      `<rect x="-400" y="-500" width="1190" height="1730" fill="url(#vigG)" pointer-events="none"/>${signs}`;
+  }
+
+  /* 7. 分类：不符合的站点与价格牌变暗 */
+  const tabsEl = document.getElementById('tabs');
+  function renderTabs(){
+    tabsEl.innerHTML = tabs.map(t => `<li><button class="chip" type="button" data-tab="${t.key}" aria-pressed="${t.key === current}">${t.label} ${products.filter(t.test).length}</button></li>`).join('');
+    const tab = tabs.find(t => t.key === current), hit = products.filter(tab.test);
+    document.querySelectorAll('#route [data-id]').forEach(el => el.classList.toggle('is-dim', !hit.some(p => p.id === el.dataset.id)));
+    document.getElementById('routeNote').textContent = current === 'all' ? `营业中 ${products.filter(p => p.left > 0).length} 款` : `${tab.label} ${hit.length} 款`;
+  }
+
+  /* 8. 点击站点或价格牌：进入抽奖页（原型阶段先用提示代替） */
+  const toastEl = document.getElementById('toast'); let timer;
+  function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('is-show'); clearTimeout(timer); timer = setTimeout(() => toastEl.classList.remove('is-show'), 2400); }
+  function go(id){
+    const p = products.find(x => x.id === id); if (!p) return;
+    if (p.left === 0) toast(`「${p.name}」已售罄，补货中`);
+    else toast(`即将进入「${p.name}」盲盒抽奖页`);      // 正式版：这里改成跳转到抽奖页网址
+  }
+  tabsEl.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; current = b.dataset.tab; renderTabs(); });
+  const routeEl = document.getElementById('route');
+  routeEl.addEventListener('click', e => { const g = e.target.closest('[data-id]'); if (g) go(g.dataset.id); });
+  routeEl.addEventListener('keydown', e => { const g = e.target.closest('.sign'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(g.dataset.id); } });
+  document.querySelector('.hud__back').addEventListener('click', () => toast('返回上一页'));
+
+  drawRoute();
+  renderTabs();
+}
+</script>
+</body>
+</html>
