@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP配置 后台原型</title>
+<style>
+/* 仿真后台：活动配置（新）› VIP配置（6 个页签）
+   页签内容沿用测试站既有页面：用户管理 › VIP特权（4 页签）、活动配置 › 活动列表（VIP活动）、活动配置 › 派奖审核
+   侧栏与页签上的「新增／更名／待确认」标签为规格标示，上线不显示 */
+:root{
+  color-scheme:light;
+  --c-primary:#2f80ed; --c-primary-d:#1f6fe0; --c-primary-l:#e8f1ff;
+  --c-danger:#d93a3f; --c-danger-l:#fdecec;
+  --c-success:#1a7f4b; --c-success-l:#e6f6ee; --c-switch:#13ce66;
+  --c-warn:#9a5b00; --c-warn-l:#fff4e0;
+  --c-text:#1f2733; --c-text-2:#46505e; --c-text-3:#5f6b7a;
+  --c-border:#d9dfe7; --c-border-2:#eaeef3;
+  --c-bg:#e9eff8; --c-head:#f5f7fa; --c-surface:#fff; --c-hover:#f3f7fe;
+  --c-mask:rgba(15,25,45,.45); --c-shadow:rgba(20,40,80,.16);
+  --r:8px; --r-s:5px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+  --fs-xs:.7222rem; --fs-sm:.7778rem; --fs-md:.8333rem; --fs-lg:.9444rem; --fs-xl:1.3333rem;
+  --font:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif;
+}
+/* === Base === */
+*{box-sizing:border-box;}
+[hidden]{display:none!important;}
+html{font-size:18px;}
+body{margin:0;font-family:var(--font);color:var(--c-text);background:var(--c-bg);font-size:var(--fs-sm);line-height:1.55;}
+h1,h2,h3{margin:0;font-weight:600;}
+p{margin:0;}
+button{font-family:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px;}
+.num{font-variant-numeric:tabular-nums;}
+.link{color:var(--c-primary);background:none;border:none;padding:0;font:inherit;cursor:pointer;}
+.link:hover{text-decoration:underline;}
+.link--danger{color:var(--c-danger);}
+.red{color:var(--c-danger);}
+.muted{color:var(--c-text-3);font-size:var(--fs-xs);}
+
+/* === Top bar === */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3) var(--sp-4);padding:10px var(--sp-4);background:var(--c-surface);border-bottom:1px solid var(--c-border);}
+.topbar__time{font-size:var(--fs-xs);color:var(--c-text-2);white-space:nowrap;}
+.statbar{flex:1 1 600px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;background:#eef4fd;border-radius:999px;padding:6px 16px;font-size:var(--fs-xs);color:var(--c-text-2);min-width:0;}
+.statbar__item{white-space:nowrap;}
+.statbar__item b{color:var(--c-primary);font-weight:600;font-variant-numeric:tabular-nums;}
+.statbar__item--link{border:none;background:none;font:inherit;color:inherit;padding:2px 4px;border-radius:6px;}
+.statbar__item--link:hover{background:var(--c-primary-l);text-decoration:underline;}
+.topbar__user{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-xs);color:var(--c-text-2);}
+.avatar{width:32px;height:32px;border-radius:50%;background:#8a96a8;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;}
+
+/* === App shell / Sidebar === */
+.app{display:flex;align-items:stretch;min-height:calc(100vh - 53px);}
+.sidebar{width:236px;flex:0 0 236px;background:var(--c-surface);border-right:1px solid var(--c-border);position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow-y:auto;}
+.nav__group{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-weight:600;font-size:var(--fs-md);background:var(--c-head);}
+.nav__caret{color:var(--c-text-3);font-weight:400;}
+.nav__collapsed{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;font-size:var(--fs-sm);color:var(--c-text-2);border-bottom:1px solid var(--c-border-2);}
+.nav__collapsed::after{content:"›";color:var(--c-text-3);}
+.nav__list{list-style:none;margin:0;padding:4px 0;border-bottom:1px solid var(--c-border-2);}
+.nav__item{display:flex;align-items:center;gap:6px;padding:7px 16px 7px 30px;font-size:var(--fs-sm);color:var(--c-text-2);}
+.nav__sub{display:flex;align-items:center;gap:6px;white-space:nowrap;width:100%;text-align:left;padding:7px 16px 7px 27px;font-size:var(--fs-sm);color:var(--c-text-2);border:none;background:none;border-left:3px solid transparent;}
+.nav__sub:hover{background:var(--c-hover);}
+.nav__sub--on{background:var(--c-primary-l);color:var(--c-primary);border-left-color:var(--c-primary);font-weight:600;}
+.badge{font-size:.6667rem;font-weight:700;border-radius:999px;padding:0 7px;line-height:1.6;white-space:nowrap;}
+.badge--new{color:#b4106d;background:#fbe9f3;}
+.badge--chg{color:#8f5400;background:#fff3df;}
+.badge--ask{color:#46505e;background:#e8ecf2;}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--c-danger);color:#fff;font-size:.6667rem;font-weight:700;}
+.main{flex:1;min-width:0;padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);}
+.crumb{font-size:var(--fs-xs);color:var(--c-text-3);}
+.crumb b{color:var(--c-text-2);font-weight:500;}
+
+/* === Panel / tabs === */
+.panel{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r);min-width:0;}
+.subtabs{display:flex;gap:var(--sp-5);padding-inline:var(--sp-5);border-bottom:1px solid var(--c-border);overflow-x:auto;}
+.subtab{padding:12px 2px;font-size:var(--fs-md);color:var(--c-text-2);background:none;border:none;border-bottom:2px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
+.subtab:hover{color:var(--c-primary);}
+.subtab--on{color:var(--c-primary);border-bottom-color:var(--c-primary);font-weight:600;}
+
+/* === Buttons === */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 14px;border-radius:var(--r-s);border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text-2);font-size:var(--fs-sm);white-space:nowrap;}
+.btn:hover{border-color:var(--c-primary);color:var(--c-primary);}
+.btn:active{transform:translateY(1px);}
+.btn--primary{background:var(--c-primary);border-color:var(--c-primary);color:#fff;}
+.btn--primary:hover{background:var(--c-primary-d);color:#fff;}
+.btn--warn{background:#e6a23c;border-color:#e6a23c;color:#1f1a10;}
+.btn--warn:hover{color:#1f1a10;filter:brightness(1.05);}
+.btn--sm{min-height:28px;padding:0 10px;font-size:var(--fs-xs);}
+.btn-round{width:26px;height:26px;border-radius:50%;border:none;background:var(--c-primary);color:#fff;font-size:1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;}
+
+/* === Toolbar / fields === */
+.toolbar{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;padding:var(--sp-4) var(--sp-5);}
+.toolbar__sum{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);align-items:center;padding:0 var(--sp-5) var(--sp-3);}
+.input,.select,.textarea{height:34px;padding:0 10px;border:1px solid var(--c-border);border-radius:var(--r-s);background:var(--c-surface);color:var(--c-text);font-size:var(--fs-sm);font-family:inherit;min-width:0;}
+.textarea{height:auto;min-height:84px;padding:8px 10px;resize:vertical;width:100%;line-height:1.5;}
+.input::placeholder,.textarea::placeholder{color:#7c8696;}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--c-primary);box-shadow:0 0 0 2px var(--c-primary-l);}
+.input:disabled,.select:disabled{background:var(--c-head);color:var(--c-text-3);}
+.is-err{border-color:var(--c-danger)!important;}
+.w-xs{width:96px;} .w-sm{width:140px;} .w-md{width:200px;} .w-lg{width:260px;}
+.range{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--c-border);border-radius:var(--r-s);padding:0 8px;height:34px;background:#fff;}
+.range .input{border:none;height:30px;width:170px;padding:0 4px;}
+.range .input:focus{box-shadow:none;}
+.toggle-row{display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-5) var(--sp-3);}
+.switch{width:40px;height:22px;border-radius:11px;background:#dcdfe6;position:relative;border:none;padding:0;flex:none;}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;}
+.switch[aria-checked="true"]{background:var(--c-switch);}
+.switch[aria-checked="true"]::after{left:21px;}
+.switch--red{background:var(--c-danger);}
+
+/* === Notice === */
+.notice{margin:var(--sp-4) var(--sp-5) 0;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-s);background:var(--c-head);color:var(--c-text-2);font-size:var(--fs-xs);display:flex;gap:8px;}
+.notice__icon{flex:none;width:16px;height:16px;border-radius:50%;background:#7c8696;color:#fff;font-size:.6111rem;display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-top:2px;}
+
+/* === Sections (VIP特权) === */
+.sec{padding:var(--sp-4) var(--sp-5);border-top:1px solid var(--c-border-2);}
+.sec:first-of-type{border-top:none;}
+.sec__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3) var(--sp-5);margin-bottom:var(--sp-2);}
+.sec__title{font-size:var(--fs-lg);}
+.sec__title--xl{font-size:var(--fs-xl);}
+.sec__desc{color:var(--c-danger);font-size:var(--fs-xs);margin-bottom:var(--sp-3);}
+.sec__desc--plain{color:var(--c-text-2);}
+
+/* === Tables === */
+.table-wrap{padding:0 var(--sp-5) var(--sp-4);overflow-x:auto;}
+.sec .table-wrap{padding:0;}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);}
+.data{min-width:960px;}
+thead th{background:var(--c-head);color:var(--c-text-2);font-weight:600;text-align:center;padding:10px 8px;border:1px solid var(--c-border-2);}
+tbody td{padding:10px 8px;border:1px solid var(--c-border-2);text-align:center;color:var(--c-text-2);vertical-align:middle;}
+tbody tr:hover{background:var(--c-hover);}
+td.left{text-align:left;white-space:pre-line;}
+td.time{white-space:nowrap;}
+td.in input{width:100%;max-width:140px;text-align:center;}
+.ops{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.ellipsis2{max-width:200px;margin:0 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.empty{padding:var(--sp-5);text-align:center;color:var(--c-text-3);}
+.tag{display:inline-block;font-size:var(--fs-xs);padding:1px 8px;border-radius:4px;border:1px solid var(--c-border);white-space:nowrap;line-height:1.6;}
+.tag--on{color:var(--c-success);background:var(--c-success-l);border-color:#b7e2cb;}
+.tag--off{color:var(--c-text-3);background:var(--c-head);}
+.amount{display:flex;justify-content:flex-end;padding:var(--sp-2) var(--sp-5);font-weight:600;}
+.amount b{color:var(--c-danger);margin-left:4px;}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0 var(--sp-5) var(--sp-4);color:var(--c-text-3);font-size:var(--fs-xs);}
+.pg{min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-s);border:1px solid var(--c-border);}
+.pg--on{background:var(--c-primary);border-color:var(--c-primary);color:#fff;}
+
+/* === 福利金额（VIP奖励配置弹窗） === */
+.wtable{min-width:1180px;font-size:var(--fs-xs);}
+.wtable td{padding:6px;}
+.wcell{display:flex;flex-direction:column;gap:6px;align-items:center;}
+.wcell .select,.wcell .input{height:30px;width:100%;min-width:70px;font-size:var(--fs-xs);padding:0 6px;}
+.wtier{display:flex;flex-direction:column;gap:6px;width:100%;padding-bottom:6px;border-bottom:1px dashed var(--c-border);}
+.wtier:last-of-type{border-bottom:none;}
+
+/* === VIP奖励配置（页内配置） === */
+.rw-bar{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-4) var(--sp-5) 0;}
+.rw-switch{display:inline-flex;align-items:center;gap:var(--sp-2);font-weight:600;}
+.rw-note{padding:var(--sp-3) var(--sp-5) 0;color:var(--c-danger);font-size:var(--fs-xs);}
+.rw-sec{padding:var(--sp-3) var(--sp-5) 0;}
+.rw-sec__title{font-size:var(--fs-md);margin-bottom:var(--sp-2);}
+.rw-sec .scroll{overflow-x:auto;border:1px solid var(--c-border-2);border-radius:var(--r-s);}
+.rw-foot{display:flex;justify-content:flex-end;align-items:center;gap:var(--sp-3);padding:var(--sp-4) var(--sp-5);position:sticky;bottom:0;background:var(--c-surface);border-top:1px solid var(--c-border-2);margin-top:var(--sp-4);border-radius:0 0 var(--r) var(--r);}
+.rw-foot__dirty{margin-right:auto;color:var(--c-warn);font-size:var(--fs-xs);}
+.switch:disabled{opacity:.5;cursor:not-allowed;}
+.noperm{padding:var(--sp-5);text-align:center;color:var(--c-text-3);}
+
+/* === 权限树 === */
+.permgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:var(--sp-5);}
+.permtree{border:1px solid var(--c-border);border-radius:var(--r-s);padding:var(--sp-3) var(--sp-4);max-height:60vh;overflow:auto;}
+.tree{list-style:none;margin:0;padding:0 0 0 18px;font-size:var(--fs-sm);}
+.tree--root{padding-left:0;}
+.tree li{margin:3px 0;}
+.tree__row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.tree__tog{width:18px;height:18px;border:none;background:none;color:var(--c-text-3);padding:0;font-size:.6667rem;line-height:1;}
+.tree__tog--leaf{visibility:hidden;}
+.tree label{display:inline-flex;align-items:center;gap:6px;}
+.tree__code{color:var(--c-text-3);font-size:var(--fs-xs);}
+
+/* === Modal === */
+.mask{position:fixed;inset:0;background:var(--c-mask);display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;z-index:50;overflow-y:auto;}
+.mask--top{z-index:70;align-items:center;}
+.modal{background:var(--c-surface);border-radius:10px;box-shadow:0 18px 48px var(--c-shadow);width:min(600px,100%);display:flex;flex-direction:column;}
+.modal--sm{width:min(440px,100%);}
+.modal--xl{width:min(1180px,100%);}
+.modal__head{display:flex;justify-content:space-between;align-items:center;padding:var(--sp-4) var(--sp-5);border-bottom:1px solid var(--c-border-2);}
+.modal__title{font-size:var(--fs-lg);}
+.modal__close{border:none;background:none;color:var(--c-text-3);font-size:1.1rem;line-height:1;padding:4px 6px;}
+.modal__body{padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-4);}
+.modal__foot{display:flex;justify-content:flex-end;gap:var(--sp-3);padding:var(--sp-3) var(--sp-5) var(--sp-4);border-top:1px solid var(--c-border-2);}
+.frow{display:grid;grid-template-columns:130px minmax(0,1fr);gap:var(--sp-3);align-items:start;}
+.frow__label{text-align:right;color:var(--c-text-2);padding-top:7px;}
+.frow__ctl{min-width:0;display:flex;flex-direction:column;gap:4px;}
+.frow__ctl .input,.frow__ctl .select{width:100%;}
+.frow__ctl--scroll{overflow-x:auto;border:1px solid var(--c-border-2);border-radius:var(--r-s);padding:var(--sp-2);}
+.req{color:var(--c-danger);margin-right:2px;}
+.err{color:var(--c-danger);font-size:var(--fs-xs);}
+.radios{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:6px;}
+.radios label{display:inline-flex;align-items:center;gap:5px;}
+.confirm{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-md);}
+.confirm__icon{width:22px;height:22px;border-radius:50%;background:#e6a23c;color:#1f1a10;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--fs-xs);flex:0 0 auto;}
+
+/* === Toast === */
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--c-success-l);color:#14603a;border:1px solid var(--c-success);border-radius:var(--r-s);padding:10px 18px;font-size:var(--fs-sm);z-index:90;box-shadow:0 6px 18px var(--c-shadow);max-width:calc(100% - 32px);}
+.toast--warn{background:#fdf6ec;color:#8a5a00;border-color:#e6a23c;}
+.toast--err{background:var(--c-danger-l);color:#8e2124;border-color:var(--c-danger);}
+
+/* === Responsive === */
+@media (max-width:1024px){.sidebar{width:190px;flex-basis:190px;}.permgrid{grid-template-columns:minmax(0,1fr);}}
+@media (max-width:768px){
+  .app{flex-direction:column;}
+  .sidebar{width:auto;flex:none;position:static;max-height:none;border-right:none;border-bottom:1px solid var(--c-border);overflow-x:auto;}
+  .nav__group,.nav__collapsed,.nav__item{display:none;}
+  .sidebar nav,.nav__list{display:flex;border:none;padding:0;}
+  .nav__sub{width:auto;white-space:nowrap;padding:12px 14px;border-left:none;border-bottom:3px solid transparent;}
+  .nav__sub--on{border-bottom-color:var(--c-primary);}
+  .frow{grid-template-columns:1fr;gap:4px;}
+  .frow__label{text-align:left;padding-top:0;}
+}
+@media (max-width:640px){
+  .toolbar .input,.toolbar .select,.w-xs,.w-sm,.w-md,.w-lg,.range{width:100%;}
+  .range .input{flex:1;width:auto;}
+  .main{padding:var(--sp-2);}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+
+<!-- ================= Top bar ================= -->
+<header class="topbar">
+  <span class="topbar__time" id="clock">当前时间：</span>
+  <div class="statbar" aria-label="待办提示">
+    <span class="statbar__item">在线人数：<b>41</b></span>
+    <span class="statbar__item">当日注册：<b>25</b></span>
+    <span class="statbar__item">实名认证待处理：<b>0</b></span>
+    <span class="statbar__item">当日充值成功：<b>21</b></span>
+    <span class="statbar__item">充值：<b>0</b></span>
+    <span class="statbar__item">提款：<b>3</b></span>
+    <span class="statbar__item">风控审核：<b>0</b></span>
+    <span class="statbar__item">待处理修改余额审批：<b>0</b></span>
+    <button class="statbar__item statbar__item--link" data-go="audit" data-pending="1" id="topAudit">VIP奖励审核：<b id="topPending">0</b></button>
+    <span class="statbar__item">NDRP审核：<b>2</b></span>
+    <span class="statbar__item">最近充值：<b>10分钟前</b></span>
+  </div>
+  <span class="topbar__user"><span class="avatar" aria-hidden="true">Z</span>zakenadmin</span>
+</header>
+
+<div class="app">
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" aria-label="后台选单">
+    <nav>
+      <p class="nav__collapsed">菜单</p>
+      <p class="nav__collapsed">个人中心</p>
+      <p class="nav__collapsed">用户管理</p>
+      <p class="nav__collapsed">财务管理</p>
+      <p class="nav__collapsed">提现管理</p>
+      <p class="nav__collapsed">日志管理</p>
+      <p class="nav__collapsed">活动配置</p>
+      <p class="nav__group"><span>活动配置（新） <span class="count" id="grpNewCount">99+</span></span> <span class="nav__caret" aria-hidden="true">⌄</span></p>
+      <ul class="nav__list">
+        <li class="nav__item">活动列表</li>
+        <li class="nav__item">派奖审核</li>
+        <li class="nav__item">活动报表</li>
+        <li class="nav__item">智能推播</li>
+        <li id="navVip"><button class="nav__sub" data-go="vip" data-nav="vip">VIP配置 <span class="badge badge--new">新增</span></button></li>
+        <li id="navTask"><button class="nav__sub" data-go="task" data-nav="task">任务中心管理 <span class="count" id="taskCount">3507</span> <span class="badge badge--chg">迁移</span></button></li>
+      </ul>
+      <p class="nav__collapsed">代理结算</p>
+      <p class="nav__group">系统管理 <span class="nav__caret" aria-hidden="true">⌄</span></p>
+      <ul class="nav__list">
+        <li><button class="nav__sub" data-go="perm" data-nav="perm">权限管理 <span class="badge badge--chg">异动</span></button></li>
+        <li class="nav__item">角色管理</li>
+        <li class="nav__item">系统参数管理</li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div data-page="vip">
+    <p class="crumb">位置 › 活动配置(新) › <b>VIP配置</b></p>
+    <h1 hidden>VIP配置</h1>
+    <section class="panel" aria-label="VIP配置">
+      <p class="noperm" id="vipNoPerm" hidden>无权限查看此页面，请联系管理员</p>
+      <div class="subtabs" role="tablist" aria-label="VIP配置页签">
+        <button class="subtab" role="tab" data-go="privilege">VIP特权</button>
+        <button class="subtab" role="tab" data-go="growth">成长值记录</button>
+        <button class="subtab" role="tab" data-go="welfare">会员福利记录</button>
+        <button class="subtab" role="tab" data-go="tier">内部VIP层级配置</button>
+        <button class="subtab" role="tab" data-go="reward">VIP奖励配置 <span class="badge badge--chg">更名</span></button>
+        <button class="subtab" role="tab" data-go="audit">VIP奖励审核 <span class="badge badge--chg">更名</span></button>
+      </div>
+
+      <!-- ========== Tab 1：VIP特权 ========== -->
+      <div data-tab="privilege" role="tabpanel">
+        <section class="sec">
+          <div class="sec__head">
+            <h2 class="sec__title sec__title--xl">成长值及流水倍数</h2>
+            <select class="select w-md" id="pCur" aria-label="币种"><option>菲律宾比索</option></select>
+          </div>
+          <p class="sec__desc">成长值计算方式为该游戏的有效投注额乘上流水倍数</p>
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th>等级</th><th>等级名称</th><th>成长值最低要求</th><th>保级经验值</th><th>回归经验值</th><th>操作</th></tr></thead>
+            <tbody id="lvBody"></tbody></table></div>
+        </section>
+        <section class="sec">
+          <div class="sec__head"><h2 class="sec__title">成长值倍数设定</h2><button class="link" data-edit-sec="mul">编辑</button></div>
+          <p class="sec__desc">成长值计算方式为该游戏的有效投注乘上对应场馆的成长值倍数，成长值倍数修改后于次日03:50生效</p>
+          <div class="table-wrap"><table style="max-width:640px"><thead><tr><th>厂商分类</th><th>成长值倍数</th></tr></thead><tbody id="mulBody"></tbody></table></div>
+        </section>
+        <section class="sec">
+          <div class="sec__head"><h2 class="sec__title">返水/下注相关</h2><button class="link" data-edit-sec="rebate">编辑</button></div>
+          <div class="table-wrap"><table class="data"><thead><tr><th></th><th>单注最大下注额</th><th>串关最大下注额</th><th>单注冠军最大下注额</th><th>充值返水比例 (%)</th><th>体育返水比例 (%)</th><th>单注最大返水(PHP)</th></tr></thead><tbody id="rbBody"></tbody></table></div>
+        </section>
+        <section class="sec">
+          <div class="sec__head"><h2 class="sec__title">VIP回归成长值加成</h2></div>
+          <p class="sec__desc sec__desc--plain">按照每一等级的成长要求，在每个产品的成长值基础下加成，有效期：登入后7天内</p>
+          <div class="table-wrap"><table class="data"><thead><tr><th>当前VIP等级</th><th>不活跃60-90天</th><th>不活跃91-120天</th><th>不活跃121-180天</th><th>不活跃超过180天</th><th>操作</th></tr></thead><tbody id="rtBody"></tbody></table></div>
+        </section>
+        <section class="sec">
+          <div class="sec__head"><h2 class="sec__title">VIP充值金额稽核流水比例</h2></div>
+          <p class="sec__desc sec__desc--plain">在原会员层级中所需稽核的流水比例中再乘以此比例。例：原层级稽核比例80%，VIP1稽核比例50%，那么VIP1会员的充值所有流水稽核比例为40%</p>
+          <div class="table-wrap"><table style="max-width:760px"><thead><tr><th>当前VIP等级</th><th>稽核流水比例</th><th>操作</th></tr></thead><tbody id="adBody"></tbody></table></div>
+        </section>
+        <section class="sec">
+          <div class="sec__head"><h2 class="sec__title">活动规则</h2></div>
+          <div class="table-wrap"><table><thead><tr><th style="width:160px">标题</th><th>内容</th></tr></thead><tbody id="ruleBody"></tbody></table></div>
+        </section>
+      </div>
+
+      <!-- ========== Tab 2：成长值记录 ========== -->
+      <div data-tab="growth" role="tabpanel">
+        <div class="toolbar">
+          <input class="input w-sm" id="gUser" placeholder="会员名" aria-label="会员名">
+          <span class="range" aria-label="时间范围"><input class="input" id="gFrom" aria-label="起始时间">~<input class="input" id="gTo" aria-label="结束时间"></span>
+          <select class="select w-sm" id="gCat" aria-label="分类选择"><option value="">分类选择</option><option>平台</option><option>体育</option><option>三方体育</option><option>真人</option><option>电子</option><option>Mini game</option></select>
+          <input class="input w-sm" id="gReason" placeholder="原因" aria-label="原因">
+          <button class="btn btn--primary" id="gQuery">搜索</button><button class="btn btn--warn" data-export="成长值记录">导出</button>
+        </div>
+        <div class="toolbar__sum">
+          <button class="btn btn--primary" id="gAdjust">修改会员成长值</button>
+          <span>成长值增加总计：<b id="gInc">0</b></span><span>成长值扣减总计：<b id="gDec">0</b></span>
+          <button class="btn btn--primary" id="gSum">查询总计</button>
+        </div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>会员名</th><th>分类</th><th>有效投注额</th><th>流水倍数</th><th>成长值变化</th><th>当前成长值</th><th>币种</th><th>新增时间</th><th>操作人</th><th>原因</th></tr></thead><tbody id="gBody"></tbody></table></div>
+        <div class="pager"><span id="gTotal">共 0 条</span><span class="pg pg--on">1</span></div>
+      </div>
+
+      <!-- ========== Tab 3：会员福利记录 ========== -->
+      <div data-tab="welfare" role="tabpanel">
+        <div class="toolbar">
+          <input class="input w-sm" id="wUser" placeholder="会员名" aria-label="会员名">
+          <select class="select w-sm" id="wType" aria-label="福利类别"><option value="">全部活动</option><option>晋级礼金</option><option>生日礼金</option><option>每周红包</option><option>专属红包</option></select>
+          <select class="select w-sm" id="wSt" aria-label="状态"><option value="">全部状态</option><option>未领取</option><option>已领取</option><option>审核通过</option><option>已失效</option></select>
+          <span class="range" aria-label="派发时间"><input class="input" id="wFrom" aria-label="起始时间">~<input class="input" id="wTo" aria-label="结束时间"></span>
+          <button class="btn btn--primary" id="wQuery">搜索</button><button class="btn btn--warn" data-export="会员福利记录">导出</button>
+        </div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>会员名</th><th>福利类别</th><th>状态</th><th>金额/积分</th><th>币种</th><th>日期讯息</th><th>派发时间</th></tr></thead><tbody id="wBody"></tbody></table></div>
+        <div class="pager"><span id="wTotal">共 0 条</span><span class="pg pg--on">1</span></div>
+      </div>
+
+      <!-- ========== Tab 4：内部VIP层级配置 ========== -->
+      <div data-tab="tier" role="tabpanel">
+        <p class="notice"><span class="notice__icon" aria-hidden="true">i</span>匹配规则：下限 &lt; 充值金额 ≤ 上限（不含下限、含上限；下限为 0 时含 0），上限留空为无上限；会员仅在注册时匹配一次。层级不可删除，仅能停用；同币别下启用中的层级区间不可重叠。</p>
+        <div class="toolbar">
+          <button class="btn btn--primary" id="tAdd">＋ 新增</button>
+          <select class="select w-sm" id="tCur" aria-label="选择币别"><option>菲律宾比索</option></select>
+          <input class="input w-sm" id="tCode" placeholder="层级代码" aria-label="层级代码">
+          <select class="select w-sm" id="tSt" aria-label="状态"><option value="">状态</option><option>启用</option><option>停用</option></select>
+          <button class="btn btn--primary" id="tQuery">查询</button>
+        </div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>层级代码</th><th>层级名称</th><th>币种</th><th>充值金额区间</th><th>排序</th><th>状态</th><th>备注</th><th>操作人</th><th>更新时间</th><th>操作</th></tr></thead><tbody id="tBody"></tbody></table></div>
+        <div class="pager"><span id="tTotal">共 0 条</span><span class="pg pg--on">1</span></div>
+      </div>
+
+      <!-- ========== Tab 5：VIP奖励配置（原「编辑活动」配置内容，直接于页面编辑＋开关） ========== -->
+      <div data-tab="reward" role="tabpanel">
+        <div class="rw-bar">
+          <select class="select w-md" id="rCur" aria-label="币种"><option>菲律宾比索</option></select>
+          <span class="rw-switch">VIP奖励开关 <button class="switch" role="switch" id="rwSwitch" aria-checked="true" aria-label="VIP奖励开关"></button></span>
+        </div>
+        <p class="rw-note">设置为0的项目不会在前端显示</p>
+        <section class="rw-sec" aria-labelledby="rwT1"><h2 class="rw-sec__title" id="rwT1">福利金额</h2>
+          <div class="scroll"><table class="wtable"><thead><tr><th>vip等级</th><th>晋级礼金</th><th>每周红包(需求流水)</th><th>每周红包(金额)</th><th>生日礼金</th><th>专属红包</th><th>专属客服</th><th>极速出款</th><th>VIP客服链接</th></tr></thead><tbody id="rwBody"></tbody></table></div></section>
+        <section class="rw-sec" aria-labelledby="rwT2"><h2 class="rw-sec__title" id="rwT2">细节设定</h2>
+          <div class="scroll"><table style="min-width:760px"><thead><tr><th>设定项目</th><th>提现倍数</th><th>注册天数</th><th>领取时效</th><th>强制审核</th></tr></thead><tbody id="rwDetail"></tbody></table></div></section>
+        <div class="rw-foot" id="rwFoot"><span class="rw-foot__dirty" id="rwDirty" hidden>有未保存的修改</span><button class="btn" id="rwReset">取 消</button><button class="btn btn--primary" id="rwOk">保 存</button></div>
+      </div>
+
+      <!-- ========== Tab 6：VIP奖励审核（原 活动配置 › 派奖审核） ========== -->
+      <div data-tab="audit" role="tabpanel">
+        <div class="toolbar">
+          <select class="select w-sm" id="aSt" aria-label="状态"><option value="">所有状态</option><option>未中奖</option><option>未审核</option><option>审核不通过</option><option>审核通过</option><option>已领取</option><option>已失效</option><option>未领取</option></select>
+          <input class="input w-sm" id="aUser" placeholder="请输入账号" aria-label="账号">
+          <input class="input w-sm" id="aDate" type="date" aria-label="日期">
+          <select class="select w-sm" id="aType" aria-label="活动详情"><option value="">请选择</option><option>晋级礼金</option><option>生日礼金</option><option>每周红包</option><option>专属红包</option></select>
+          <button class="btn btn--primary" id="aQuery">搜索</button><button class="btn btn--primary" data-export="VIP奖励审核">导出</button>
+        </div>
+        <div class="toggle-row"><button class="switch" role="switch" aria-checked="false" id="aAuto" aria-label="自动刷新"></button><input class="input w-xs" id="aSec" value="30" inputmode="numeric" aria-label="刷新秒数"><span>秒自动刷新</span></div>
+        <p class="amount">已派奖金额：<b id="aPaid">0.00</b></p>
+        <div class="table-wrap"><table class="data"><thead><tr><th>会员</th><th>奖品名称</th><th>创建时间</th><th>活动详情</th><th>状态</th><th>审核人</th><th>审核时间</th><th>操作</th></tr></thead><tbody id="aBody"></tbody></table></div>
+        <div class="pager"><span id="aTotal">共 0 条</span><span class="pg pg--on">1</span></div>
+      </div>
+    </section>
+    </div>
+
+    <!-- ========== 活动配置（新） › 任务中心管理（由 活动配置 搬移，功能不异动） ========== -->
+    <div data-page="task" hidden>
+      <p class="crumb">位置 › 活动配置(新) › <b>任务中心管理</b></p>
+      <section class="panel" aria-label="任务中心管理">
+        <div class="subtabs" role="tablist" aria-label="任务中心管理页签">
+          <button class="subtab subtab--on" role="tab" aria-selected="true" data-ttab="set">任务设置</button>
+          <button class="subtab" role="tab" data-ttab="review">资料审核 <span class="count">109</span></button>
+          <button class="subtab" role="tab" data-ttab="done">任务完成记录 <span class="count">3398</span></button>
+          <button class="subtab" role="tab" data-ttab="report">任务報表統計</button>
+          <button class="subtab" role="tab" data-ttab="black">黑名单设置</button>
+        </div>
+        <div id="taskSet">
+          <div class="toolbar">
+            <select class="select w-sm" aria-label="币种"><option>菲律宾比索</option></select>
+            <select class="select w-sm" aria-label="任务状态"><option>全部状态</option><option>开启</option><option>关闭</option></select>
+            <button class="btn btn--primary">查询</button><button class="btn btn--primary">新增任务</button>
+          </div>
+          <div class="table-wrap"><table class="data"><thead><tr><th>任务ID</th><th>任务类别</th><th>任务名称</th><th>适用等级/层级</th><th>已领取 / 上限</th><th>适用端口</th><th>任务时间</th><th>审核方式</th><th>排序</th><th>任务状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>1429</td><td>基础任务</td><td><div class="ellipsis2">示例任务 每日签到</div></td><td>—</td><td>—</td><td>PC,H5,APP</td><td class="num">2026-12-02 00:00:00<br>~ 2026-12-04 23:59:59</td><td>自动审核</td><td>1</td><td>开启</td><td><span class="ops"><button class="link">关闭</button><button class="link">删除</button><button class="link">编辑</button></span></td></tr>
+              <tr><td>1422</td><td>基础任务</td><td><div class="ellipsis2">示例任务 真人投注</div></td><td>—</td><td>—</td><td>PC,H5,APP</td><td>每日</td><td>自动审核</td><td>1</td><td>开启</td><td><span class="ops"><button class="link">关闭</button><button class="link">删除</button><button class="link">编辑</button></span></td></tr>
+              <tr><td>1413</td><td>任务组</td><td><div class="ellipsis2">示例任务组 大奖池</div></td><td>—</td><td>—</td><td>PC,H5,APP</td><td>每日</td><td>人工审核</td><td>1</td><td>开启</td><td><span class="ops"><button class="link">关闭</button><button class="link">删除</button><button class="link">编辑</button></span></td></tr>
+            </tbody></table></div>
+          <div class="pager"><span>共 3 条</span><span class="pg pg--on">1</span></div>
+        </div>
+        <p class="noperm" id="taskOther" hidden>此页签内容沿用既有页面，本次不异动</p>
+      </section>
+    </div>
+
+    <!-- ========== 系统管理 › 权限管理（异动：权限树位置） ========== -->
+    <div data-page="perm" hidden>
+      <p class="crumb">位置 › <b>权限管理</b></p>
+      <section class="panel" aria-label="权限管理">
+        <div class="toolbar"><button class="btn btn--primary">＋ 新增角色权限</button><input class="input w-md" placeholder="筛选名称" aria-label="筛选名称"><button class="btn btn--primary">搜索</button></div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>序号</th><th>权限名称</th><th>排序</th><th>分组</th><th>创建时间</th><th>备注</th><th>操作</th></tr></thead><tbody id="roleBody"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ================= 弹窗：设定等级 ================= -->
+<div class="mask" id="mLevel" hidden role="dialog" aria-modal="true" aria-labelledby="mLevelTitle">
+  <div class="modal">
+    <div class="modal__head"><h2 class="modal__title" id="mLevelTitle">设定</h2><button class="modal__close" data-close="mLevel" aria-label="关闭">✕</button></div>
+    <div class="modal__body" id="lvForm"></div>
+    <div class="modal__foot"><button class="btn" data-close="mLevel">取 消</button><button class="btn btn--primary" id="lvOk">确 定</button></div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：单列设定（回归加成／稽核比例） ================= -->
+<div class="mask" id="mRow" hidden role="dialog" aria-modal="true" aria-labelledby="mRowTitle">
+  <div class="modal">
+    <div class="modal__head"><h2 class="modal__title" id="mRowTitle">设定</h2><button class="modal__close" data-close="mRow" aria-label="关闭">✕</button></div>
+    <div class="modal__body" id="rowForm"></div>
+    <div class="modal__foot"><button class="btn" data-close="mRow">取 消</button><button class="btn btn--primary" id="rowOk">确 定</button></div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：修改会员成长值 ================= -->
+<div class="mask" id="mGrowth" hidden role="dialog" aria-modal="true" aria-labelledby="mGrowthTitle">
+  <div class="modal">
+    <div class="modal__head"><h2 class="modal__title" id="mGrowthTitle">修改会员成长值</h2><button class="modal__close" data-close="mGrowth" aria-label="关闭">✕</button></div>
+    <div class="modal__body">
+      <div class="frow"><label class="frow__label" for="mgUser"><span class="req">*</span>会员名</label><div class="frow__ctl"><input class="input" id="mgUser" placeholder="请输入会员名"><span class="err" id="mgUserErr" hidden></span></div></div>
+      <div class="frow"><span class="frow__label">类型</span><div class="frow__ctl"><div class="radios"><label><input type="radio" name="mgType" value="+" checked> 增加</label><label><input type="radio" name="mgType" value="-"> 扣减</label></div></div></div>
+      <div class="frow"><label class="frow__label" for="mgVal"><span class="req">*</span>成长值</label><div class="frow__ctl"><input class="input" id="mgVal" inputmode="numeric" placeholder="请输入正整数"><span class="err" id="mgValErr" hidden></span></div></div>
+      <div class="frow"><label class="frow__label" for="mgReason">原因</label><div class="frow__ctl"><input class="input" id="mgReason" maxlength="100"></div></div>
+    </div>
+    <div class="modal__foot"><button class="btn" data-close="mGrowth">取 消</button><button class="btn btn--primary" id="mgOk">确 定</button></div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：新增／修改内部VIP层级 ================= -->
+<div class="mask" id="mTier" hidden role="dialog" aria-modal="true" aria-labelledby="mTierTitle">
+  <div class="modal">
+    <div class="modal__head"><h2 class="modal__title" id="mTierTitle">新增</h2><button class="modal__close" data-close="mTier" aria-label="关闭">✕</button></div>
+    <div class="modal__body">
+      <div class="frow"><label class="frow__label" for="mtCode"><span class="req">*</span>层级代码</label><div class="frow__ctl"><input class="input" id="mtCode"></div></div>
+      <div class="frow"><label class="frow__label" for="mtName"><span class="req">*</span>层级名称</label><div class="frow__ctl"><input class="input" id="mtName"></div></div>
+      <div class="frow"><span class="frow__label">币种</span><div class="frow__ctl"><select class="select" disabled><option>PHP</option></select></div></div>
+      <div class="frow"><span class="frow__label"><span class="req">*</span>充值金额区间</span><div class="frow__ctl"><div style="display:flex;gap:8px;align-items:center"><input class="input" id="mtLo" inputmode="decimal" placeholder="下限" aria-label="下限">~<input class="input" id="mtHi" inputmode="decimal" placeholder="上限（留空为无上限）" aria-label="上限"></div><span class="err" id="mtErr" hidden></span></div></div>
+      <div class="frow"><label class="frow__label" for="mtSort">排序</label><div class="frow__ctl"><input class="input" id="mtSort" inputmode="numeric" value="0"></div></div>
+      <div class="frow"><label class="frow__label" for="mtNote">备注</label><div class="frow__ctl"><input class="input" id="mtNote"></div></div>
+    </div>
+    <div class="modal__foot"><button class="btn" data-close="mTier">取 消</button><button class="btn btn--primary" id="mtOk">确 定</button></div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：编辑角色权限 ================= -->
+<div class="mask" id="mRole" hidden role="dialog" aria-modal="true" aria-labelledby="mRoleTitle">
+  <div class="modal" style="width:min(980px,100%)">
+    <div class="modal__head"><h2 class="modal__title" id="mRoleTitle">编辑</h2><button class="modal__close" data-close="mRole" aria-label="关闭">✕</button></div>
+    <div class="modal__body">
+      <div class="permgrid">
+        <div style="display:flex;flex-direction:column;gap:var(--sp-3)">
+          <div class="frow"><label class="frow__label" for="roleName"><span class="req">*</span>权限名称</label><div class="frow__ctl"><input id="roleName" class="input"></div></div>
+          <div class="frow"><label class="frow__label" for="roleSort">排序</label><div class="frow__ctl"><input id="roleSort" class="input"></div></div>
+          <div class="frow"><label class="frow__label" for="roleGroup">权限分组</label><div class="frow__ctl"><input id="roleGroup" class="input"></div></div>
+          <div class="frow"><label class="frow__label" for="roleNote">备注</label><div class="frow__ctl"><textarea id="roleNote" class="textarea" maxlength="500" placeholder="备注不可超过500个字符"></textarea></div></div>
+        </div>
+        <div class="permtree"><ul class="tree tree--root" id="permTree"></ul></div>
+      </div>
+    </div>
+    <div class="modal__foot"><button class="btn" data-close="mRole">取 消</button><button class="btn btn--primary" id="roleOk">确 定</button></div>
+  </div>
+</div>
+
+<!-- ================= 二次确认 ================= -->
+<div class="mask mask--top" id="mConfirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="mConfirmTitle">
+  <div class="modal modal--sm">
+    <div class="modal__head"><h2 class="modal__title" id="mConfirmTitle">提示</h2><button class="modal__close" data-close="mConfirm" aria-label="关闭">✕</button></div>
+    <div class="modal__body"><p class="confirm"><span class="confirm__icon" aria-hidden="true">!</span><span id="confirmMsg"></span></p></div>
+    <div class="modal__foot"><button class="btn" data-close="mConfirm">取 消</button><button class="btn btn--primary" id="confirmOk">确 定</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+/* =========================================================
+   工具
+   ========================================================= */
+const ME='zakenadmin';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const now=()=>fmt(new Date());
+const ago=(min)=>fmt(new Date(Date.now()-min*60000));
+const today=()=>now().slice(0,10);
+const money=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const empty=c=>`<tr><td colspan="${c}" class="empty">暂无数据</td></tr>`;
+let toastT;
+function toast(msg,type){const t=$('toast');t.textContent=msg;t.classList.toggle('toast--err',type==='err');t.classList.toggle('toast--warn',type==='warn');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600);}
+function openM(id){$(id).hidden=false;const f=$(id).querySelector('input:not([disabled]):not([type=radio]),select:not([disabled])');if(f)f.focus();}
+function closeM(id){$(id).hidden=true;}
+let confirmCb=null;
+function ask(msg,cb){$('confirmMsg').textContent=msg;confirmCb=cb;openM('mConfirm');}
+(function tick(){$('clock').textContent='当前时间：'+now().replace(/-/g,'/')+' +08:00';setTimeout(tick,1000);})();
+
+/* =========================================================
+   资料（虚构，比照测试站）
+   ========================================================= */
+const VIPS=[...Array(11).keys()].map(i=>'VIP'+i);
+let levels=[[0,0,0],[500,250,500],[2500,1250,2500],[5000,2500,5000],[7500,3750,7500],[5000000,4750,8500],[6000000,5750,9500],[7000000,7000,6000],[8000000,8000,7000],[9000000,9000,8000],[10000000,9500,8300]]
+  .map((v,i)=>({lv:i,name:'VIP'+i,min:v[0],keep:v[1],back:v[2],on:i!==10}));
+let mul=[['体育',2],['三方体育',2],['真人',1],['电子',2],['Mini game',1]];
+let rebate=VIPS.map((v,i)=>({v,single:1200000,parlay:1200000,champ:1200000,rech:(3+i).toFixed(1)+'%',sport:'',max:''}));
+let ret=VIPS.map((v,i)=>({v,d:i<3?[1,1,1,1]:i<6?[1,[1.5,1.8,1.9][i-3],[2,2.2,2.3][i-3],[2.2,2.5,2.7][i-3]]:['','','','']}));
+let audRatio=VIPS.map((v,i)=>({v,p:[50,30,20,40,80,20,10,10,10,10,10][i]}));
+const RULES=[['晋级礼金','晋级礼金在升级后XX天内可领取，每个级别只能领取一次，满足相应提款流水倍数即可提款'],['生日礼金','生日礼金需要先至个人资讯中设定生日并且注册满XX天，依生日当天等级发放对应金额，XX天内可领取，满足相应提款流水倍数即可提款'],['每周红包','每周红包开放领取时间为每周一至每周五，需要上周一～上周日总有效流水满足需求才有资格领取（需求流水及发放金额依照上周日的等级而定），满足相应提款流水倍数即可提款'],['专属红包','专属红包需要用户手动申请，经审核过后会自动转入钱包不再另行通知，每个级别只能领取一次，满足相应提款流水倍数即可提款'],['专属客服','您的专属客服，全年7X24小时为您解答疑问，满足一切合理需求'],['极速出款','开辟VIP专属取款通道，按照VIP等级安排取款请求，保障您的游戏体验'],['保级相关','会员“VIP等级变更”后的次月1日开始，需完成相应等级的有效投注要求方可继续保级30天'],['晋级相关','1.每日固定时间结算前一天所获得之成长值\n2.成长值计算方式为该游戏有效投注额乘上流水倍数\n3.每日新获得之成长值会与原有成长值相加，总额大于下一级别需求则自动晋升等级\n4.晋升等级会扣除对应的需求成长值，且每日最多只能晋升一级\n5.平台有权对该活动进行修改、暂停、取消等，无需特别通知，并保留对该活动的最终解释权']];
+let growth=[
+  {u:'demo_vip0005',cat:'平台',bet:'-',mul:'-',chg:-7500,cur:100,t:ago(55),op:'qa_admin2',why:'manually upgrade to VIP4'},
+  {u:'demo_vip0005',cat:'平台',bet:'-',mul:'-',chg:7500,cur:7600,t:ago(56),op:'qa_admin2',why:'manually added'},
+  {u:'demo_vip0005',cat:'平台',bet:'-',mul:'-',chg:-5000,cur:100,t:ago(57),op:'qa_admin2',why:'manually upgrade to VIP3'},
+  {u:'demo_vip8486',cat:'平台',bet:'-',mul:'-',chg:10000000,cur:0,t:ago(58),op:'qa_admin1',why:'manually downgrade to VIP9'},
+  {u:'demo_vip8486',cat:'平台',bet:'-',mul:'-',chg:-10000000,cur:-10000000,t:ago(59),op:'qa_admin1',why:'manually deduct'},
+  {u:'demo_vip1203',cat:'体育',bet:'1,250.00',mul:'2',chg:2500,cur:2600,t:ago(900),op:'SYSTEM',why:''},
+  {u:'demo_vip1203',cat:'电子',bet:'300.00',mul:'2',chg:600,cur:100,t:ago(905),op:'SYSTEM',why:''}
+];
+let welfare=[
+  {u:'demo_vip0005',type:'晋级礼金',st:'已领取',amt:10,info:'获取时间:'+ago(52),t:ago(54)},
+  {u:'demo_vip0007',type:'晋级礼金',st:'已领取',amt:10,info:'获取时间:'+ago(60),t:ago(62)},
+  {u:'demo_vip8046',type:'每周红包',st:'审核通过',amt:32,info:'获取时间:'+ago(90),t:ago(95)},
+  {u:'demo_vip6522',type:'晋级礼金',st:'未领取',amt:0,info:'失效时间:'+fmt(new Date(Date.now()+86400000)),t:ago(600)},
+  {u:'demo_vip6524',type:'生日礼金',st:'已失效',amt:44,info:'失效时间:'+ago(1440),t:ago(2900)}
+];
+let tiers=[
+  {code:'LV0',name:'LV0',lo:0,hi:100,sort:0,on:true,note:'',op:'markad01',t:'2026-11-25 18:58:04'},
+  {code:'LV1',name:'LV1',lo:100,hi:10000,sort:0,on:true,note:'',op:'markad01',t:'2026-11-27 14:12:17'},
+  {code:'LV2',name:'LV2',lo:10000,hi:100000,sort:0,on:true,note:'',op:'markad01',t:'2026-11-27 14:12:39'},
+  {code:'LV3',name:'LV3',lo:100000,hi:5000000,sort:0,on:true,note:'',op:'markad01',t:'2026-11-27 14:12:56'},
+  {code:'LV4',name:'LV4',lo:5000000,hi:null,sort:0,on:true,note:'',op:'markad01',t:'2026-11-27 14:13:10'}
+];
+const TYPES=['奖金','积分','免费旋转','道具卡','优惠券'];
+const PRIZES=['PT电子免费旋转x10','南西游戏道具卡','存送15%优惠券','acewin免费旋转x5','PS单钱包免费旋转x20'];
+let rewardAct={id:7,on:true,
+  rows:VIPS.map((v,i)=>({v,up:{t:i>=4&&i<=6?'积分':'奖金',a:[0,0,0,0,10,15,20,70,0,0,0][i]},wkReq:0,wk:[{t:'奖金',a:[0,0,0,0,32,33,0,0,0,0,0][i]}],bd:{t:'奖金',a:[0,0,0,0,44,0,0,0,0,0,0][i]},ex:{t:['奖金','奖金','免费旋转','积分','道具卡','道具卡','免费旋转','免费旋转','优惠券','道具卡','道具卡'][i],a:[12,3,0,0,5,0,0,0,0,0,0][i],p:PRIZES[i%5]},cs:true,fast:true,link:''})),
+  detail:[{k:'晋级礼金',x:1,days:'',lim:1,force:false},{k:'每周红包',x:2,days:'',lim:'5',force:false,limDis:true},{k:'生日礼金',x:2,days:'',lim:1,force:false},{k:'专属红包',x:3,days:'',lim:'',force:false,limDis:true}]};
+const AUDIT_TYPES=['晋级礼金','生日礼金','每周红包','专属红包'];
+let audits=[];
+{let n=0;const users=['demo_vip0005','demo_vip0007','demo_vip8046','demo_vip6522','demo_vip6524','demo_vip8335','demo_vip6520','demo_vip8472'];
+ [['已领取',10,'晋级礼金',true],['已领取',10,'晋级礼金',true],['审核通过',32,'每周红包',false],['未领取',0,'晋级礼金',true],['未审核',40,'晋级礼金',false],['未审核',0,'专属红包',false],['未审核',0,'晋级礼金',false],['审核不通过',0,'生日礼金',false],['已失效',0,'每周红包',true],['未审核',25,'生日礼金',false],['未领取',0,'晋级礼金',true],['已领取',15,'晋级礼金',true]]
+ .forEach(([st,amt,type,auto],i)=>{const t=ago(50+i*37);audits.push({id:++n,u:users[i%users.length],prize:amt,t,act:'VIP活动',type,st,rev:st==='未审核'?'':(auto?'自动审核':(st==='审核通过'||st==='审核不通过'?'qa_admin2':'自动审核')),rt:st==='未审核'?'':(st==='审核通过'&&!auto?'':t)});});}
+/* 测试站「审核通过」笔无审核人／时间时显示空白，比照 */
+audits.filter(a=>a.st==='审核通过').forEach(a=>{a.rev='';a.rt='';});
+
+/* =========================================================
+   权限（节点代码沿用测试站；VIP特权／活动列表／派奖审核 三节点迁至 活动配置（新） › VIP配置）
+   ========================================================= */
+const L=(code,names)=>names.map((n,i)=>({id:code+String(i+1).padStart(2,'0'),n}));
+const N_VIP={id:'000111',n:'VIP特权',code:'000111',badge:'迁移',c:[
+  {id:'00011103',n:'VIP配置查看'},{id:'00011104',n:'成长值记录查看'},{id:'00011105',n:'会员福利记录查看'},{id:'00011101',n:'修改会员成长值'},{id:'00011102',n:'查看VIP特权'},
+  {id:'00011106',n:'成长值记录导出'},{id:'00011107',n:'会员等级开关'},{id:'00011108',n:'内部VIP层级查看'},{id:'00011109',n:'内部VIP层级新增'},{id:'00011110',n:'内部VIP层级编辑(含启用/停用)'}]};
+const N_ACT={id:'001001',n:'VIP奖励配置',code:'001001',badge:'迁移',c:[{id:'00100101',n:'活动查看'},{id:'00100103',n:'活动修改'},{id:'00100105',n:'活动开启关闭'}]};   /* Q6：移除 新增／删除／图片上传／活动规则 8 项；Q8：显示名称 活动列表→VIP奖励配置 */
+const N_AUD={id:'001003',n:'VIP奖励审核',code:'001003',badge:'迁移',c:L('001003',['派奖查看','审核通过','审核驳回','导出'])};
+const N_TASK={id:'001016',n:'任务中心管理',code:'001016',badge:'迁移',c:L('001016',['查看','新增','删除','开启关闭','审核通过','审核驳回','黑名单查看','黑名单新增','黑名单删除','报表','导出'])};
+const TREE={id:'top',n:'顶层菜单',c:[
+  {id:'u',n:'用户管理',c:['总代理','代理','会员','在线用户','子账号','会员等级管理','成长值配置','投注站','下级代理','KYC审核','会员资料修改审核','NDRP审核','用户一级标签变更记录','用户二级标签变更记录','会员状态变更记录'].map((n,i)=>({id:'u'+i,n}))},
+  {id:'f',n:'财务管理'},
+  {id:'a',n:'活动配置',c:[{id:'001002',n:'奖品配置',code:'001002',c:L('001002',['奖品查看','奖品新增','奖品修改','奖品删除'])},
+    ...[['001004','每日数据统计'],['001005','活动数据统计'],['001006','活动图素材管理'],['001007','轮播图素材管理'],['001010','每日活动奖品列表'],['001012','活动黑名单'],['001013','抽奖活动管理'],['001008','提款活动管理'],['001009','提款活动统计'],['001011','活动类别管理'],['001014','邀请活动管理'],['001015','活动周期统计'],['001017','奖励中心活动管理']].map(([id,n])=>({id,n,code:id}))]},
+  {id:'1021',n:'活动配置（新）',c:[
+    {id:'102101',n:'活动列表',code:'102101',c:L('102101',['查询','新增/编辑','开启/关闭','删除'])},
+    {id:'102102',n:'派奖审核',code:'102102',c:L('102102',['查询','审核通过','审核驳回','导出'])},
+    ...[['102103','活动报表-奖励统计'],['102104','活动报表-数据统计'],['102105','活动类型开关'],['102106','智能推播'],['102107','推播记录']].map(([id,n])=>({id,n,code:id})),
+    {id:'vipcfg',n:'VIP配置',badge:'新增',c:[N_VIP,N_ACT,N_AUD]},
+    N_TASK]},
+  {id:'s',n:'系统管理'}]};
+const allLeaves=(n,out=[])=>{if(!n.c)out.push(n.id);else n.c.forEach(c=>allLeaves(c,out));return out;};
+const findNode=(n,id)=>{if(n.id===id)return n;for(const c of n.c||[]){const r=findNode(c,id);if(r)return r;}return null;};
+let roles=[
+  {id:1,name:'超级管理员',sort:'1',group:'',time:'2019-12-29 02:55:32',note:'',perms:new Set(allLeaves(TREE)),me:true},
+  {id:2,name:'客服',sort:'',group:'',time:'2021-12-28 15:50:52',note:'',perms:new Set(['00011103','00011104','00011105'])},
+  {id:3,name:'活动营运',sort:'',group:'',time:'2022-03-26 14:52:04',note:'',perms:new Set([...allLeaves(N_ACT),...allLeaves(N_AUD)])}
+];
+const CUR=()=>roles.find(r=>r.me).perms;
+const has=code=>CUR().has(code);
+const TAB_PERM={privilege:'00011103',growth:'00011104',welfare:'00011105',tier:'00011108',reward:'00100101',audit:'00100301'};
+const TABS=['privilege','growth','welfare','tier','reward','audit'];
+const visTabs=()=>TABS.filter(t=>has(TAB_PERM[t]));
+const menuVisible=()=>[N_VIP,N_ACT,N_AUD].some(n=>allLeaves(n).some(has));
+
+/* =========================================================
+   页面／页签切换（进入 VIP配置 预设 VIP特权；无权限时为第一个可见页签）
+   ========================================================= */
+let curTab=null,curPage='vip';
+function go(target,opt={}){
+  if(curTab==='reward'&&curPage==='vip'&&rwDirty()&&target!=='reward'&&!opt.force){
+    ask('有未保存的修改，确定离开?',()=>{draft=null;go(target,{...opt,force:true});});return;}
+  const page=target==='perm'||target==='task'?target:'vip';
+  curPage=page;
+  document.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.dataset.page!==page);
+  document.querySelectorAll('.nav__sub').forEach(b=>b.classList.toggle('nav__sub--on',b.dataset.nav===page));
+  if(page==='perm'){curTab=null;try{history.replaceState(null,'','#perm');}catch(e){}renderRoles();applyChrome();return;}
+  if(page==='task'){curTab=null;try{history.replaceState(null,'','#task');}catch(e){}applyChrome();return;}
+  const vis=visTabs();
+  let tab=TABS.includes(target)&&vis.includes(target)?target:(vis.includes('privilege')?'privilege':vis[0]);
+  document.querySelectorAll('[data-page=vip] .subtab').forEach(b=>b.hidden=!vis.includes(b.dataset.go));
+  $('vipNoPerm').hidden=!!tab;document.querySelector('[data-page=vip] .subtabs').hidden=!tab;
+  document.querySelectorAll('[data-tab]').forEach(p=>p.hidden=p.dataset.tab!==tab);
+  document.querySelectorAll('[data-page=vip] .subtab').forEach(b=>{const on=b.dataset.go===tab;b.classList.toggle('subtab--on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
+  curTab=tab||null;
+  if(opt.pending&&tab==='audit'){$('aSt').value='未审核';}
+  try{history.replaceState(null,'','#'+(tab||'vip'));}catch(e){}
+  if(tab)render(tab);
+  applyChrome();
+}
+function render(tab){({privilege:rPriv,growth:rGrowth,welfare:rWelfare,tier:rTier,reward:rReward,audit:rAudit})[tab]();updPending();}
+/* 选单「VIP配置」与顶部提示依权限显示 */
+function applyChrome(){$('navVip').hidden=!menuVisible();const taskOn=allLeaves(N_TASK).some(has);$('navTask').hidden=!taskOn;$('grpNewCount').hidden=!taskOn;   /* 活动配置（新）数字＝其下子项目数字合计（沿用既有）；目前只有任务中心管理有数字 */
+  $('topAudit').hidden=!has('00100301');updPending();
+  $('gAdjust').hidden=!has('00011101');document.querySelector('[data-export="成长值记录"]').hidden=!has('00011106');
+  $('tAdd').hidden=!has('00011109');document.querySelector('[data-export="VIP奖励审核"]').hidden=!has('00100304');}
+function updPending(){const n=audits.filter(a=>a.st==='未审核').length;$('topPending').textContent=n>99?'99+':n;}
+
+/* =========================================================
+   Tab 1：VIP特权
+   ========================================================= */
+let editSec={mul:false,rebate:false};
+function rPriv(){
+  $('lvBody').innerHTML=levels.map(l=>`<tr><td>${l.lv}</td><td>${esc(l.name)}</td><td class="num">${l.min}</td><td class="num">${l.keep}</td><td class="num">${l.back}</td>
+    <td><span class="ops">${l.lv===0||!has('00011107')?'':`<button class="link ${l.on?'link--danger':''}" data-lvtog="${l.lv}">${l.on?'关闭':'开启'}</button>`}<button class="link" data-lvset="${l.lv}">设定</button></span></td></tr>`).join('');
+  $('mulBody').innerHTML=mul.map((m,i)=>`<tr><td>${esc(m[0])}</td><td class="${editSec.mul?'in':''}">${editSec.mul?`<input class="input" data-mul="${i}" value="${m[1]}" inputmode="decimal" aria-label="${esc(m[0])} 成长值倍数">`:m[1]}</td></tr>`).join('')
+    +(editSec.mul?`<tr><td colspan="2"><span class="ops"><button class="btn btn--sm" data-cancel-sec="mul">取消</button><button class="btn btn--primary btn--sm" data-save-sec="mul">保存</button></span></td></tr>`:'');
+  const rk=['single','parlay','champ','rech','sport','max'];
+  $('rbBody').innerHTML=rebate.map((r,i)=>`<tr><td>${r.v}</td>${rk.map(k=>`<td class="${editSec.rebate?'in':''}">${editSec.rebate?`<input class="input" data-rb="${i}" data-k="${k}" value="${esc(String(r[k]).replace('%',''))}" aria-label="${r.v} ${k}">`:esc(r[k])}</td>`).join('')}</tr>`).join('')
+    +(editSec.rebate?`<tr><td colspan="7"><span class="ops"><button class="btn btn--sm" data-cancel-sec="rebate">取消</button><button class="btn btn--primary btn--sm" data-save-sec="rebate">保存</button></span></td></tr>`:'');
+  $('rtBody').innerHTML=ret.map((r,i)=>`<tr><td>${r.v}</td>${r.d.map(x=>`<td>${x}</td>`).join('')}<td><button class="link" data-rtset="${i}">设定</button></td></tr>`).join('');
+  $('adBody').innerHTML=audRatio.map((r,i)=>`<tr><td>${r.v}</td><td>${r.p} %</td><td><button class="link" data-adset="${i}">设定</button></td></tr>`).join('');
+  $('ruleBody').innerHTML=RULES.map(r=>`<tr><td>${esc(r[0])}</td><td class="left">${esc(r[1])}</td></tr>`).join('');
+}
+let curLv=null;
+document.querySelector('[data-tab="privilege"]').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lvtog){const l=levels[+b.dataset.lvtog];ask(`确认${l.on?'关闭':'开启'}${l.name}?`,()=>{l.on=!l.on;rPriv();toast('操作成功');});}
+  if(b.dataset.lvset){curLv=levels[+b.dataset.lvset];
+    $('lvForm').innerHTML=[['等级名称','name'],['成长值最低要求','min'],['保级经验值','keep'],['回归经验值','back']].map(([l,k])=>`<div class="frow"><label class="frow__label" for="lv_${k}"><span class="req">*</span>${l}</label><div class="frow__ctl"><input class="input" id="lv_${k}" value="${esc(curLv[k])}" ${k==='min'&&curLv.lv===0?'disabled':''}></div></div>`).join('');openM('mLevel');}
+  if(b.dataset.editSec){editSec[b.dataset.editSec]=true;rPriv();}
+  if(b.dataset.cancelSec){editSec[b.dataset.cancelSec]=false;rPriv();}
+  if(b.dataset.saveSec==='mul'){const ins=[...document.querySelectorAll('[data-mul]')];if(ins.some(i=>!(+i.value>0))){ins.forEach(i=>i.classList.toggle('is-err',!(+i.value>0)));toast('成长值倍数须大于 0','warn');return;}
+    ins.forEach(i=>mul[+i.dataset.mul][1]=+i.value);editSec.mul=false;rPriv();toast('保存成功，将于次日03:50生效');}
+  if(b.dataset.saveSec==='rebate'){document.querySelectorAll('[data-rb]').forEach(i=>{const r=rebate[+i.dataset.rb],k=i.dataset.k,v=i.value.trim();r[k]=k==='rech'&&v?v+'%':v;});editSec.rebate=false;rPriv();toast('保存成功');}
+  if(b.dataset.rtset){const r=ret[+b.dataset.rtset];openRow(`${r.v} 回归成长值加成`,['不活跃60-90天','不活跃91-120天','不活跃121-180天','不活跃超过180天'].map((l,i)=>({l,v:r.d[i]})),vals=>{r.d=vals;rPriv();});}
+  if(b.dataset.adset){const r=audRatio[+b.dataset.adset];openRow(`${r.v} 稽核流水比例`,[{l:'稽核流水比例 (%)',v:r.p}],vals=>{r.p=vals[0];rPriv();});}
+});
+$('lvOk').onclick=()=>{const vals={};let bad=false;
+  ['name','min','keep','back'].forEach(k=>{const i=$('lv_'+k),v=i.value.trim();const ok=k==='name'?!!v:/^\d+$/.test(v);i.classList.toggle('is-err',!ok);if(!ok)bad=true;vals[k]=k==='name'?v:+v;});
+  if(bad){toast('请正确填写所有栏位','warn');return;}
+  const prev=levels[curLv.lv-1],next=levels[curLv.lv+1];
+  if(curLv.lv>0&&((prev&&vals.min<=prev.min)||(next&&vals.min>=next.min))){$('lv_min').classList.add('is-err');toast('成长值最低要求须大于上一级、小于下一级','warn');return;}
+  Object.assign(curLv,vals);closeM('mLevel');rPriv();toast('保存成功');};
+let rowCb=null;
+function openRow(title,fields,cb){$('mRowTitle').textContent=title;rowCb=cb;
+  $('rowForm').innerHTML=fields.map((f,i)=>`<div class="frow"><label class="frow__label" for="rf${i}">${f.l}</label><div class="frow__ctl"><input class="input" id="rf${i}" data-rf value="${esc(f.v)}" inputmode="decimal"></div></div>`).join('');openM('mRow');}
+$('rowOk').onclick=()=>{const ins=[...document.querySelectorAll('[data-rf]')];const bad=ins.filter(i=>i.value.trim()!==''&&!(+i.value>=0));ins.forEach(i=>i.classList.toggle('is-err',bad.includes(i)));
+  if(bad.length){toast('请输入不小于 0 的数字','warn');return;}rowCb(ins.map(i=>i.value.trim()===''?'':+i.value));closeM('mRow');toast('保存成功');};
+
+/* =========================================================
+   Tab 2：成长值记录
+   ========================================================= */
+$('gFrom').value=today()+' 00:00:00';$('gTo').value=today()+' 23:59:59';
+const gRows=()=>{const u=$('gUser').value.trim().toLowerCase(),c=$('gCat').value,r=$('gReason').value.trim().toLowerCase(),f=$('gFrom').value,t=$('gTo').value;
+  return growth.filter(g=>(!u||g.u.toLowerCase()===u)&&(!c||g.cat===c)&&(!r||g.why.toLowerCase().includes(r))&&(!f||g.t>=f)&&(!t||g.t<=t)).sort((a,b)=>b.t.localeCompare(a.t));};
+function rGrowth(){const rows=gRows();
+  $('gBody').innerHTML=rows.length?rows.map(g=>`<tr><td>${esc(g.u)}</td><td>${g.cat}</td><td>${g.bet}</td><td>${g.mul}</td><td class="num">${g.chg>0?'+':''}${g.chg}</td><td class="num">${g.cur}</td><td>PHP</td><td class="time num">${g.t}</td><td>${esc(g.op)}</td><td><div class="ellipsis2" title="${esc(g.why)}">${esc(g.why)}</div></td></tr>`).join(''):empty(10);
+  $('gTotal').textContent='共 '+rows.length+' 条';}
+$('gQuery').onclick=rGrowth;
+$('gSum').onclick=()=>{const rows=gRows();$('gInc').textContent=rows.filter(g=>g.chg>0).reduce((s,g)=>s+g.chg,0);$('gDec').textContent=rows.filter(g=>g.chg<0).reduce((s,g)=>s+g.chg,0);};
+$('gAdjust').onclick=()=>{['mgUser','mgVal','mgReason'].forEach(i=>{$(i).value='';$(i).classList.remove('is-err');});$('mgUserErr').hidden=$('mgValErr').hidden=true;openM('mGrowth');};
+$('mgOk').onclick=()=>{const u=$('mgUser').value.trim(),v=$('mgVal').value.trim();let bad=false;
+  const exists=growth.some(g=>g.u===u)||welfare.some(w=>w.u===u);
+  const ue=!u?'请输入会员名':!exists?'会员不存在':'';$('mgUser').classList.toggle('is-err',!!ue);$('mgUserErr').textContent=ue;$('mgUserErr').hidden=!ue;if(ue)bad=true;
+  const ve=!/^[1-9]\d*$/.test(v)?'请输入正整数':'';$('mgVal').classList.toggle('is-err',!!ve);$('mgValErr').textContent=ve;$('mgValErr').hidden=!ve;if(ve)bad=true;
+  if(bad)return;
+  const sign=document.querySelector('input[name=mgType]:checked').value,chg=(sign==='-'?-1:1)*+v;
+  const last=growth.filter(g=>g.u===u).sort((a,b)=>b.t.localeCompare(a.t))[0];
+  growth.unshift({u,cat:'平台',bet:'-',mul:'-',chg,cur:(last?last.cur:0)+chg,t:now(),op:ME,why:$('mgReason').value.trim()||(sign==='-'?'manually deduct':'manually added')});
+  closeM('mGrowth');rGrowth();toast('修改成功');};
+
+/* =========================================================
+   Tab 3：会员福利记录
+   ========================================================= */
+$('wFrom').value=today()+' 00:00:00';$('wTo').value=today()+' 23:59:59';
+function rWelfare(){const u=$('wUser').value.trim().toLowerCase(),ty=$('wType').value,st=$('wSt').value,f=$('wFrom').value,t=$('wTo').value;
+  const rows=welfare.filter(w=>(!u||w.u.toLowerCase()===u)&&(!ty||w.type===ty)&&(!st||w.st===st)&&(!f||w.t>=f)&&(!t||w.t<=t)).sort((a,b)=>b.t.localeCompare(a.t));
+  $('wBody').innerHTML=rows.length?rows.map(w=>`<tr><td>${esc(w.u)}</td><td>${w.type}</td><td>${w.st}</td><td class="num">${money(w.amt)}</td><td>PHP</td><td class="time num">${esc(w.info)}</td><td class="time num">${w.t}</td></tr>`).join(''):empty(7);
+  $('wTotal').textContent='共 '+rows.length+' 条';}
+$('wQuery').onclick=rWelfare;
+
+/* =========================================================
+   Tab 4：内部VIP层级配置
+   ========================================================= */
+const rangeTxt=t=>t.hi==null?`> ${money(t.lo)}（无上限）`:`${money(t.lo)} ${t.lo===0?'≤':'<'} x ≤ ${money(t.hi)}`;
+function rTier(){const c=$('tCode').value.trim().toLowerCase(),s=$('tSt').value;
+  const rows=tiers.filter(t=>(!c||t.code.toLowerCase().includes(c))&&(!s||(s==='启用')===t.on));
+  $('tBody').innerHTML=rows.length?rows.map((t,i)=>`<tr><td>${esc(t.code)}</td><td>${esc(t.name)}</td><td>PHP</td><td class="num">${rangeTxt(t)}</td><td>${t.sort}</td><td><span class="tag ${t.on?'tag--on':'tag--off'}">${t.on?'启用':'停用'}</span></td><td>${esc(t.note)}</td><td>${esc(t.op)}</td><td class="time num">${t.t}</td>
+    <td>${has('00011110')?`<span class="ops"><button class="btn btn--primary btn--sm" data-tedit="${tiers.indexOf(t)}">修改</button><button class="btn btn--warn btn--sm" data-ttog="${tiers.indexOf(t)}">${t.on?'停用':'启用'}</button></span>`:''}</td></tr>`).join(''):empty(10);
+  $('tTotal').textContent='共 '+rows.length+' 条';}
+$('tQuery').onclick=rTier;
+let curTier=null;
+function openTier(t){curTier=t;$('mTierTitle').textContent=t?'修改':'新增';$('mtCode').value=t?t.code:'';$('mtCode').disabled=!!t;$('mtName').value=t?t.name:'';$('mtLo').value=t?t.lo:'';$('mtHi').value=t&&t.hi!=null?t.hi:'';$('mtSort').value=t?t.sort:0;$('mtNote').value=t?t.note:'';$('mtErr').hidden=true;
+  document.querySelectorAll('#mTier .input').forEach(i=>i.classList.remove('is-err'));openM('mTier');}
+const overlap=(a,b)=>{const ah=a.hi??Infinity,bh=b.hi??Infinity;return a.lo<bh&&b.lo<ah;};
+$('tAdd').onclick=()=>openTier(null);
+$('tBody').addEventListener('click',e=>{const ed=e.target.closest('[data-tedit]'),tg=e.target.closest('[data-ttog]');
+  if(ed)openTier(tiers[+ed.dataset.tedit]);
+  if(tg){const t=tiers[+tg.dataset.ttog];
+    if(!t.on&&tiers.some(x=>x!==t&&x.on&&overlap(x,t))){toast('启用中的层级区间不可重叠','err');return;}
+    ask(t.on?'停用?':'启用?',()=>{t.on=!t.on;t.op=ME;t.t=now();rTier();toast('操作成功');});}});
+$('mtOk').onclick=()=>{const code=$('mtCode').value.trim(),name=$('mtName').value.trim(),lo=$('mtLo').value.trim(),hi=$('mtHi').value.trim();
+  const err=!code||!name?'请填写必填栏位':!/^\d+(\.\d{1,2})?$/.test(lo)?'下限须为不小于 0 的数字':hi&&!/^\d+(\.\d{1,2})?$/.test(hi)?'上限须为数字':hi&&+hi<=+lo?'上限须大于下限':(!curTier&&tiers.some(t=>t.code.toLowerCase()===code.toLowerCase()))?'层级代码已存在':'';
+  const cand={lo:+lo,hi:hi===''?null:+hi};
+  const err2=err||(tiers.some(t=>t!==curTier&&t.on&&(curTier?curTier.on:true)&&overlap(t,cand))?'启用中的层级区间不可重叠':'');
+  if(err2){$('mtErr').textContent=err2;$('mtErr').hidden=false;return;}
+  const d={code,name,lo:cand.lo,hi:cand.hi,sort:+$('mtSort').value||0,note:$('mtNote').value.trim(),op:ME,t:now()};
+  curTier?Object.assign(curTier,d):tiers.push({...d,on:true});closeM('mTier');rTier();toast('保存成功');};
+
+/* =========================================================
+   Tab 5：VIP奖励配置（页内直接编辑；开关即时生效、配置按「保存」生效）
+   ========================================================= */
+const typeSel=(val,attr)=>`<select class="select" ${attr} aria-label="奖励类型">${TYPES.map(t=>`<option ${t===val?'selected':''}>${t}</option>`).join('')}</select>`;
+const isAmt=t=>t==='奖金'||t==='积分';
+const valCtl=(o,attr)=>isAmt(o.t)?`<input class="input" ${attr} value="${esc(o.a)}" inputmode="decimal" aria-label="数值">`:`<select class="select" ${attr} aria-label="奖品">${PRIZES.map(p=>`<option ${p===o.p?'selected':''}>${p}</option>`).join('')}</select>`;
+const snap=o=>JSON.stringify({rows:o.rows,detail:o.detail});
+let draft=null;
+const rwDirty=()=>!!draft&&snap(draft)!==snap(rewardAct);
+function updDirty(){$('rwDirty').hidden=!rwDirty();}
+function rReward(){
+  if(!draft)draft=JSON.parse(JSON.stringify({rows:rewardAct.rows,detail:rewardAct.detail}));
+  const sw=$('rwSwitch');sw.setAttribute('aria-checked',rewardAct.on);sw.disabled=!has('00100105');
+  drawReward();updDirty();
+}
+function drawReward(){
+  const ro=!has('00100103')?'disabled':'';
+  $('rwBody').innerHTML=draft.rows.map((r,i)=>`<tr>
+    <td><select class="select" disabled style="width:76px" aria-label="vip等级"><option>${r.v}</option></select></td>
+    <td><div class="wcell">${typeSel(r.up.t,`data-i="${i}" data-f="up.t" ${ro}`)}${valCtl(r.up,`data-i="${i}" data-f="up.v" ${ro}`)}</div></td>
+    <td><div class="wcell"><input class="input" data-i="${i}" data-f="wkReq" value="${esc(r.wkReq)}" inputmode="decimal" aria-label="${r.v} 每周红包需求流水" ${ro}></div></td>
+    <td><div class="wcell" style="min-width:180px">${r.wk.map((w,j)=>`<div class="wtier">${typeSel(w.t,`data-i="${i}" data-j="${j}" data-f="wk.t" ${ro}`)}${valCtl(w,`data-i="${i}" data-j="${j}" data-f="wk.v" ${ro}`)}</div>`).join('')}${ro?'':`<button class="btn-round" data-addwk="${i}" aria-label="${r.v} 新增一档每周红包">+</button>`}</div></td>
+    <td><div class="wcell">${typeSel(r.bd.t,`data-i="${i}" data-f="bd.t" ${ro}`)}${valCtl(r.bd,`data-i="${i}" data-f="bd.v" ${ro}`)}</div></td>
+    <td><div class="wcell">${typeSel(r.ex.t,`data-i="${i}" data-f="ex.t" ${ro}`)}${valCtl(r.ex,`data-i="${i}" data-f="ex.v" ${ro}`)}</div></td>
+    <td><button class="switch" role="switch" aria-checked="${r.cs}" data-i="${i}" data-sw="cs" aria-label="${r.v} 专属客服" ${ro}></button></td>
+    <td><button class="switch" role="switch" aria-checked="${r.fast}" data-i="${i}" data-sw="fast" aria-label="${r.v} 极速出款" ${ro}></button></td>
+    <td><input class="input" data-i="${i}" data-f="link" value="${esc(r.link)}" placeholder="https://" style="width:170px" aria-label="${r.v} VIP客服链接" ${ro}></td></tr>`).join('');
+  $('rwDetail').innerHTML=draft.detail.map((d,i)=>`<tr><td>${d.k}</td><td><input class="input" data-d="${i}" data-k="x" value="${esc(d.x)}" inputmode="decimal" aria-label="${d.k} 提现倍数" ${ro}></td>
+    <td><input class="input" value="-" disabled aria-label="${d.k} 注册天数"></td><td><input class="input" data-d="${i}" data-k="lim" value="${esc(d.limDis?(d.lim||'-'):d.lim)}" ${d.limDis?'disabled':'inputmode="decimal"'} ${ro} aria-label="${d.k} 领取时效"></td>
+    <td><button class="switch ${d.force?'':'switch--red'}" role="switch" aria-checked="${d.force}" data-d="${i}" data-sw="force" aria-label="${d.k} 强制审核" ${ro}></button></td></tr>`).join('');
+  $('rwFoot').hidden=!!ro;
+}
+const RW=document.querySelector('[data-tab="reward"]');
+RW.addEventListener('change',e=>{const el=e.target,i=el.dataset.i,f=el.dataset.f;
+  if(i!==undefined&&f){const r=draft.rows[+i];
+    if(f==='wkReq'||f==='link'){r[f]=el.value.trim();updDirty();return;}
+    const [grp,k]=f.split('.'),obj=grp==='wk'?r.wk[+el.dataset.j]:r[grp];
+    if(k==='t'){obj.t=el.value;if(isAmt(obj.t))obj.a=obj.a||0;else obj.p=obj.p||PRIZES[0];drawReward();}
+    else if(isAmt(obj.t))obj.a=el.value.trim();else obj.p=el.value;}
+  if(el.dataset.d!==undefined&&el.dataset.k){draft.detail[+el.dataset.d][el.dataset.k]=el.value.trim();}
+  updDirty();
+});
+RW.addEventListener('click',e=>{const sw=e.target.closest('.switch[data-sw]'),add=e.target.closest('[data-addwk]');
+  if(sw&&!sw.disabled){const on=sw.getAttribute('aria-checked')!=='true';if(sw.dataset.d!==undefined)draft.detail[+sw.dataset.d].force=on;else draft.rows[+sw.dataset.i][sw.dataset.sw]=on;drawReward();updDirty();}
+  if(add){draft.rows[+add.dataset.addwk].wk.push({t:'奖金',a:0});drawReward();updDirty();}});
+$('rwSwitch').onclick=()=>{if($('rwSwitch').disabled)return;const on=rewardAct.on;
+  ask(on?'确认关闭?':'确认开启?',()=>{rewardAct.on=!on;rReward();toast('操作成功');});};
+$('rwReset').onclick=()=>{if(!rwDirty()){toast('没有需要取消的修改','warn');return;}ask('确定放弃未保存的修改?',()=>{draft=null;rReward();});};
+$('rwOk').onclick=()=>{
+  const ins=[...RW.querySelectorAll('input.input[inputmode=decimal]:not(:disabled)')];
+  RW.querySelectorAll('.input').forEach(i=>i.classList.remove('is-err'));
+  const badNum=ins.filter(i=>!/^\d+(\.\d{1,2})?$/.test(i.value.trim()));badNum.forEach(i=>i.classList.add('is-err'));
+  if(badNum.length){toast('请输入不小于 0 的数字（最多 2 位小数）','warn');badNum[0].focus();return;}
+  const badLink=[...RW.querySelectorAll('[data-f=link]')].filter(i=>i.value.trim()&&!/^https?:\/\/\S+$/.test(i.value.trim()));badLink.forEach(i=>i.classList.add('is-err'));
+  if(badLink.length){toast('VIP客服链接须以 http:// 或 https:// 开头','warn');badLink[0].focus();return;}
+  if(!rwDirty()){toast('没有需要保存的修改','warn');return;}
+  rewardAct.rows=JSON.parse(JSON.stringify(draft.rows));rewardAct.detail=JSON.parse(JSON.stringify(draft.detail));updDirty();toast('保存成功');};
+
+/* =========================================================
+   Tab 6：VIP奖励审核（原 派奖审核；功能不异动）
+   ========================================================= */
+function rAudit(){const st=$('aSt').value,u=$('aUser').value.trim().toLowerCase(),d=$('aDate').value,ty=$('aType').value;
+  const rows=audits.filter(a=>(!st||a.st===st)&&(!u||a.u.toLowerCase()===u)&&(!d||a.t.startsWith(d))&&(!ty||a.type===ty)).sort((a,b)=>b.t.localeCompare(a.t));
+  $('aBody').innerHTML=rows.length?rows.map(a=>`<tr><td>${esc(a.u)}</td><td class="num">${a.prize}</td><td class="time num">${a.t}</td><td>${a.type}</td><td>${a.st}</td><td>${esc(a.rev)}</td><td class="time num">${a.rt}</td>
+    <td>${a.st==='未审核'?`<span class="ops">${has('00100302')?`<button class="link" data-pass="${a.id}">审核通过</button>`:''}${has('00100303')?`<button class="link link--danger" data-rej="${a.id}">审核驳回</button>`:''}</span>`:''}</td></tr>`).join(''):empty(9);
+  $('aTotal').textContent='共 '+rows.length+' 条';
+  $('aPaid').textContent=money(audits.filter(a=>a.st==='已领取').reduce((s,a)=>s+a.prize,0)+29300);
+  updPending();}
+$('aQuery').onclick=rAudit;
+$('aBody').addEventListener('click',e=>{const p=e.target.closest('[data-pass]'),r=e.target.closest('[data-rej]');const b=p||r;if(!b)return;
+  const a=audits.find(x=>x.id===+(b.dataset.pass||b.dataset.rej));
+  ask(p?'确认审核通过?':'确认审核驳回?',()=>{
+    if(a.st!=='未审核'){toast('该笔记录已被审核','err');rAudit();return;}
+    Object.assign(a,{st:p?'审核通过':'审核不通过',rev:ME,rt:now()});rAudit();toast('操作成功');});});
+let autoT=null;
+$('aAuto').onclick=function(){const on=this.getAttribute('aria-checked')!=='true';
+  const s=parseInt($('aSec').value,10);
+  if(on&&!(s>=5)){toast('自动刷新秒数须为不小于 5 的整数','warn');return;}
+  this.setAttribute('aria-checked',on);clearInterval(autoT);if(on)autoT=setInterval(rAudit,s*1000);};
+
+/* =========================================================
+   系统管理 › 权限管理（编辑角色权限：权限树）
+   ========================================================= */
+function renderRoles(){
+  $('roleBody').innerHTML=roles.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.sort)}</td><td>${esc(r.group)}</td><td class="time num">${r.time}</td><td>${esc(r.note)}</td>
+    <td><span class="ops"><button class="btn btn--sm" data-role="${r.id}">编辑</button><button class="btn btn--sm" style="color:var(--c-danger)">删除</button></span></td></tr>`).join('');
+}
+const OPEN=new Set(['top','1021','vipcfg']);
+let editRole=null,checked=new Set();
+function nodeState(n){if(!n.c)return checked.has(n.id)?'all':'none';const l=allLeaves(n),k=l.filter(x=>checked.has(x)).length;return k===0?'none':k===l.length?'all':'some';}
+function treeHtml(n){const st=nodeState(n),kids=!!n.c,open=OPEN.has(n.id);
+  const badge=n.badge?` <span class="badge ${n.badge==='新增'?'badge--new':'badge--chg'}">${n.badge}</span>`:'';
+  return `<li><div class="tree__row"><button class="tree__tog ${kids?'':'tree__tog--leaf'}" data-tog="${n.id}" aria-label="${open?'收合':'展开'} ${esc(n.n)}" ${kids?'':'tabindex="-1"'}>${kids?(open?'▼':'▶'):''}</button>
+    <label><input type="checkbox" data-node="${n.id}" ${st==='all'?'checked':''} ${st==='some'?'data-ind="1"':''}> ${esc(n.n)}</label>${badge}</div>
+    ${kids&&open?`<ul class="tree">${n.c.map(treeHtml).join('')}</ul>`:''}</li>`;}
+function drawTree(){$('permTree').innerHTML=treeHtml(TREE);$('permTree').querySelectorAll('[data-ind]').forEach(c=>c.indeterminate=true);}
+$('roleBody').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;
+  editRole=roles.find(r=>r.id===+b.dataset.role);checked=new Set(editRole.perms);
+  $('roleName').value=editRole.name;$('roleSort').value=editRole.sort;$('roleGroup').value=editRole.group;$('roleNote').value=editRole.note;
+  $('roleName').classList.remove('is-err');drawTree();openM('mRole');});
+$('permTree').addEventListener('click',e=>{const t=e.target.closest('[data-tog]');if(!t||t.classList.contains('tree__tog--leaf'))return;const id=t.dataset.tog;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);drawTree();});
+$('permTree').addEventListener('change',e=>{const id=e.target.dataset.node;if(!id)return;allLeaves(findNode(TREE,id)).forEach(l=>e.target.checked?checked.add(l):checked.delete(l));drawTree();});
+$('roleOk').onclick=()=>{if(!$('roleName').value.trim()){$('roleName').classList.add('is-err');toast('请输入权限名称','warn');return;}
+  Object.assign(editRole,{name:$('roleName').value.trim(),sort:$('roleSort').value.trim(),group:$('roleGroup').value.trim(),note:$('roleNote').value.trim(),perms:new Set(checked)});
+  closeM('mRole');renderRoles();applyChrome();toast('保存成功');};
+$('roleName').addEventListener('input',function(){this.classList.remove('is-err');});
+
+/* =========================================================
+   全域事件
+   ========================================================= */
+document.querySelectorAll('[data-ttab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-ttab]').forEach(x=>{const on=x===b;x.classList.toggle('subtab--on',on);x.setAttribute('aria-selected',on);});$('taskSet').hidden=b.dataset.ttab!=='set';$('taskOther').hidden=b.dataset.ttab==='set';});
+document.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>toast(`已导出${b.dataset.export}`));
+$('confirmOk').onclick=()=>{closeM('mConfirm');const cb=confirmCb;confirmCb=null;if(cb)cb();};
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go,{pending:!!g.dataset.pending});return;}
+  const c=e.target.closest('[data-close]');if(c){closeM(c.dataset.close);return;}
+  if(e.target.classList&&e.target.classList.contains('mask'))closeM(e.target.id);
+});
+document.querySelector('[data-page=vip] .subtabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  const tabs=[...document.querySelectorAll('[data-page=vip] .subtab')].filter(t=>!t.hidden),i=tabs.findIndex(t=>t.classList.contains('subtab--on'));
+  const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];go(n.dataset.go);n.focus();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=[...document.querySelectorAll('.mask')].filter(m=>!m.hidden);if(open.length)closeM(open[open.length-1].id);});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==curTab&&h!==curPage)go(h);});
+go(location.hash.slice(1)||'vip');
+}
+</script>
+</body>
+</html>
