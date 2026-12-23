@@ -243,7 +243,7 @@ td.in input{width:100%;max-width:140px;text-align:center;}
     <span class="statbar__item">NDRP审核：<b>2</b></span>
     <span class="statbar__item">最近充值：<b>10分钟前</b></span>
   </div>
-  <span class="topbar__user"><span class="avatar" aria-hidden="true">Z</span>zakenadmin</span>
+  <span class="topbar__user"><span class="avatar" aria-hidden="true">D</span>demo_admin</span>
 </header>
 
 <div class="app">
@@ -527,7 +527,7 @@ td.in input{width:100%;max-width:140px;text-align:center;}
 /* =========================================================
    工具
    ========================================================= */
-const ME='zakenadmin';
+const ME='demo_admin';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -557,11 +557,11 @@ let ret=VIPS.map((v,i)=>({v,d:i<3?[1,1,1,1]:i<6?[1,[1.5,1.8,1.9][i-3],[2,2.2,2.3
 let audRatio=VIPS.map((v,i)=>({v,p:[50,30,20,40,80,20,10,10,10,10,10][i]}));
 const RULES=[['晋级礼金','晋级礼金在升级后XX天内可领取，每个级别只能领取一次，满足相应提款流水倍数即可提款'],['生日礼金','生日礼金需要先至个人资讯中设定生日并且注册满XX天，依生日当天等级发放对应金额，XX天内可领取，满足相应提款流水倍数即可提款'],['每周红包','每周红包开放领取时间为每周一至每周五，需要上周一～上周日总有效流水满足需求才有资格领取（需求流水及发放金额依照上周日的等级而定），满足相应提款流水倍数即可提款'],['专属红包','专属红包需要用户手动申请，经审核过后会自动转入钱包不再另行通知，每个级别只能领取一次，满足相应提款流水倍数即可提款'],['专属客服','您的专属客服，全年7X24小时为您解答疑问，满足一切合理需求'],['极速出款','开辟VIP专属取款通道，按照VIP等级安排取款请求，保障您的游戏体验'],['保级相关','会员“VIP等级变更”后的次月1日开始，需完成相应等级的有效投注要求方可继续保级30天'],['晋级相关','1.每日固定时间结算前一天所获得之成长值\n2.成长值计算方式为该游戏有效投注额乘上流水倍数\n3.每日新获得之成长值会与原有成长值相加，总额大于下一级别需求则自动晋升等级\n4.晋升等级会扣除对应的需求成长值，且每日最多只能晋升一级\n5.平台有权对该活动进行修改、暂停、取消等，无需特别通知，并保留对该活动的最终解释权']];
 let growth=[
-  {u:'demo_vip0005',cat:'平台',bet:'-',mul:'-',chg:-7500,cur:100,t:ago(55),op:'qa_admin2',why:'manually upgrade to VIP4'},
-  {u:'demo_vip0005',cat:'平台',bet:'-',mul:'-',chg:7500,cur:7600,t:ago(56),op:'qa_admin2',why:'manually added'},
-  {u:'demo_vip0005',cat:'平台',bet:'-',mul:'-',chg:-5000,cur:100,t:ago(57),op:'qa_admin2',why:'manually upgrade to VIP3'},
-  {u:'demo_vip8486',cat:'平台',bet:'-',mul:'-',chg:10000000,cur:0,t:ago(58),op:'qa_admin1',why:'manually downgrade to VIP9'},
-  {u:'demo_vip8486',cat:'平台',bet:'-',mul:'-',chg:-10000000,cur:-10000000,t:ago(59),op:'qa_admin1',why:'manually deduct'},
+  {u:'demo_vip0005',cat:'平台',bet:'-',mul:'-',chg:-7500,cur:100,t:ago(55),op:'demo_op01',why:'manually upgrade to VIP4'},
+  {u:'demo_vip0005',cat:'平台',bet:'-',mul:'-',chg:7500,cur:7600,t:ago(56),op:'demo_op01',why:'manually added'},
+  {u:'demo_vip0005',cat:'平台',bet:'-',mul:'-',chg:-5000,cur:100,t:ago(57),op:'demo_op01',why:'manually upgrade to VIP3'},
+  {u:'demo_vip8486',cat:'平台',bet:'-',mul:'-',chg:10000000,cur:0,t:ago(58),op:'demo_op02',why:'manually downgrade to VIP9'},
+  {u:'demo_vip8486',cat:'平台',bet:'-',mul:'-',chg:-10000000,cur:-10000000,t:ago(59),op:'demo_op02',why:'manually deduct'},
   {u:'demo_vip1203',cat:'体育',bet:'1,250.00',mul:'2',chg:2500,cur:2600,t:ago(900),op:'SYSTEM',why:''},
   {u:'demo_vip1203',cat:'电子',bet:'300.00',mul:'2',chg:600,cur:100,t:ago(905),op:'SYSTEM',why:''}
 ];
@@ -573,11 +573,11 @@ let welfare=[
   {u:'demo_vip6524',type:'生日礼金',st:'已失效',amt:44,info:'失效时间:'+ago(1440),t:ago(2900)}
 ];
 let tiers=[
-  {code:'LV0',name:'LV0',lo:0,hi:100,sort:0,on:true,note:'',op:'markad01',t:'2026-11-25 18:58:04'},
-  {code:'LV1',name:'LV1',lo:100,hi:10000,sort:0,on:true,note:'',op:'markad01',t:'2026-11-27 14:12:17'},
-  {code:'LV2',name:'LV2',lo:10000,hi:100000,sort:0,on:true,note:'',op:'markad01',t:'2026-11-27 14:12:39'},
-  {code:'LV3',name:'LV3',lo:100000,hi:5000000,sort:0,on:true,note:'',op:'markad01',t:'2026-11-27 14:12:56'},
-  {code:'LV4',name:'LV4',lo:5000000,hi:null,sort:0,on:true,note:'',op:'markad01',t:'2026-11-27 14:13:10'}
+  {code:'LV0',name:'LV0',lo:0,hi:100,sort:0,on:true,note:'',op:'demo_op03',t:'2026-11-25 18:58:04'},
+  {code:'LV1',name:'LV1',lo:100,hi:10000,sort:0,on:true,note:'',op:'demo_op03',t:'2026-11-27 14:12:17'},
+  {code:'LV2',name:'LV2',lo:10000,hi:100000,sort:0,on:true,note:'',op:'demo_op03',t:'2026-11-27 14:12:39'},
+  {code:'LV3',name:'LV3',lo:100000,hi:5000000,sort:0,on:true,note:'',op:'demo_op03',t:'2026-11-27 14:12:56'},
+  {code:'LV4',name:'LV4',lo:5000000,hi:null,sort:0,on:true,note:'',op:'demo_op03',t:'2026-11-27 14:13:10'}
 ];
 const TYPES=['奖金','积分','免费旋转','道具卡','优惠券'];
 const PRIZES=['PT电子免费旋转x10','南西游戏道具卡','存送15%优惠券','acewin免费旋转x5','PS单钱包免费旋转x20'];
@@ -588,7 +588,7 @@ const AUDIT_TYPES=['晋级礼金','生日礼金','每周红包','专属红包'];
 let audits=[];
 {let n=0;const users=['demo_vip0005','demo_vip0007','demo_vip8046','demo_vip6522','demo_vip6524','demo_vip8335','demo_vip6520','demo_vip8472'];
  [['已领取',10,'晋级礼金',true],['已领取',10,'晋级礼金',true],['审核通过',32,'每周红包',false],['未领取',0,'晋级礼金',true],['未审核',40,'晋级礼金',false],['未审核',0,'专属红包',false],['未审核',0,'晋级礼金',false],['审核不通过',0,'生日礼金',false],['已失效',0,'每周红包',true],['未审核',25,'生日礼金',false],['未领取',0,'晋级礼金',true],['已领取',15,'晋级礼金',true]]
- .forEach(([st,amt,type,auto],i)=>{const t=ago(50+i*37);audits.push({id:++n,u:users[i%users.length],prize:amt,t,act:'VIP活动',type,st,rev:st==='未审核'?'':(auto?'自动审核':(st==='审核通过'||st==='审核不通过'?'qa_admin2':'自动审核')),rt:st==='未审核'?'':(st==='审核通过'&&!auto?'':t)});});}
+ .forEach(([st,amt,type,auto],i)=>{const t=ago(50+i*37);audits.push({id:++n,u:users[i%users.length],prize:amt,t,act:'VIP活动',type,st,rev:st==='未审核'?'':(auto?'自动审核':(st==='审核通过'||st==='审核不通过'?'demo_op01':'自动审核')),rt:st==='未审核'?'':(st==='审核通过'&&!auto?'':t)});});}
 /* 测试站「审核通过」笔无审核人／时间时显示空白，比照 */
 audits.filter(a=>a.st==='审核通过').forEach(a=>{a.rev='';a.rt='';});
 
