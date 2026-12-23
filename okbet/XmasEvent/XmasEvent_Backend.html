@@ -588,6 +588,7 @@ select.select.is-open{border-color:var(--primary);}
                   <tbody id="cycleBody"></tbody>
                 </table>
                 <p class="hint">· 系统每 20 分钟自动结算发放，可重复达成。</p>
+                <p class="mini-note" id="cyLockNote" hidden></p>
               </div>
             </section>
 
@@ -1186,7 +1187,8 @@ function resetWizardFields(blank){
 }
 /* 既有活动的实际配置（示意：新增/编辑后的活动都会写入此表，供再次编辑读取） */
 const ACTIVITY_DATA={191:{type:'节庆特别活动',name:'Christmas Activities 2026',cur:'PHP',status:'开启',
-  actTime:'2026-11-16 00:00 ~ 2026-12-31 23:59'}};
+  actTime:'2026-11-16 00:00 ~ 2026-12-31 23:59', settled:true}};   // settled＝已有会员被特别任务 Job 结算过投注（示意）
+let origCycleGoal=null;   // 进入编辑时的特别任务「有效投注」原值（新增活动为 null）
 let editingActId=null;  // null=新增；否则为正在编辑的活动 ID
 let pendingDelRow=null; // 待删除的活动列表行
 let pendingCloseRow=null; // 待关闭的活动列表行
@@ -1255,10 +1257,11 @@ function openEditRow(tr){
   }
   paintRedeem();
   showWizard(true,'编辑活动');
+  origCycleGoal=cycle.goal; paintCycleLock();
 }
 
 /* 新增：清空追踪 ID → 全部初始化 → 进向导 */
-$('#btnNew').addEventListener('click',()=>{ editingActId=null; resetWizardFields(true); showWizard(true,'新增活动'); });
+$('#btnNew').addEventListener('click',()=>{ editingActId=null; origCycleGoal=null; resetWizardFields(true); showWizard(true,'新增活动'); paintCycleLock(); });
 /* 初始为现有各行绑定操作（仅带 data-edit/data-close 的行会被接管） */
 $$('#pageList tbody tr').forEach(bindRowActions);
 
@@ -1319,6 +1322,12 @@ $('#btnSubmit').addEventListener('click',()=>{
   if(!validateStep(1)){ gotoStep(1); return; }
   if(!validateStep(4)){ gotoStep(4); return; }
 
+  /* 规则：特别任务「有效投注」修改限制（活动已开启且到了开始时间，或已有会员结算过投注 → 不可修改；奖励数量不受限）
+     有变更且属拦截情况 → toast 报错、无法送出，整笔配置皆不保存 */
+  if($('#fType').value===TPL && cycleGoalLocked() && String(cycle.goal)!==String(origCycleGoal)){
+    toast('活动已开始或已有结算数据，特别任务的有效投注不可修改',true); return;
+  }
+
   const a={
     type:$('#fType').value, name:$('#fName').value.trim(), cur:$('#fCur').value,
     status:$('input[name=status]:checked').value,
@@ -1333,7 +1342,7 @@ $('#btnSubmit').addEventListener('click',()=>{
 
   if(editingActId){
     /* 编辑：更新对应行 + 同步资料表 */
-    ACTIVITY_DATA[editingActId]={type:a.type,name:a.name,cur:a.cur,status:a.status,actTime:a.actTime};
+    ACTIVITY_DATA[editingActId]={...(ACTIVITY_DATA[editingActId]||{}),type:a.type,name:a.name,cur:a.cur,status:a.status,actTime:a.actTime};
     const tr=$$('#pageList tbody tr').find(r=>r.children[0].textContent.trim()===String(editingActId));
     if(tr) fillRow(tr,{id:editingActId,...a});
     toast('活动配置已保存（示意）');
@@ -1782,6 +1791,29 @@ function cycleErr(k,strict){ const v=cycle[k]; if(v==='') return strict?(k==='go
 const cycleOk=()=>!cycleErr('goal',true)&&!cycleErr('qty',true);
 function paintCycle(){ ['goal','qty'].forEach(k=>{ const m=cycleErr(k,s4Strict), inp=$('#cy_'+k), h=$('#cy_'+k+'_hint');
   inp.classList.toggle('is-error',!!m); h.textContent=m; h.style.visibility=m?'visible':'hidden'; }); }
+/* 特别任务「有效投注」是否锁定：依该活动「已保存」的状态判定（新增活动一律可改）
+   · 活动已开启，且现在时间 ≥ 开始时间 → 锁定
+   · 已有会员结算过投注（含之后关闭活动／推迟开始时间）→ 锁定
+   · 其余（活动还没开始、或关闭着且没人结算过）→ 可改 */
+function cycleGoalLocked(){
+  if(!editingActId) return false;
+  const d=ACTIVITY_DATA[editingActId]; if(!d||d.type!==TPL) return false;
+  return (d.status==='开启' && actStarted(d)) || !!d.settled;
+}
+/* 是否已到开始时间（含时分） */
+function actStarted(d){ const m=(d.actTime||'').match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/); return !!m && Date.now()>=new Date(m[1]+'T'+m[2]+':00').getTime(); }
+/* 原型示意列（仅编辑活动显示）：目前判定条件＋切换「结算资料」以验证各情境 */
+function paintCycleLock(){
+  const el=$('#cyLockNote'); if(!el) return;
+  const d=editingActId?ACTIVITY_DATA[editingActId]:null;
+  if(!d||d.type!==TPL){ el.hidden=true; return; }
+  const lock=cycleGoalLocked();
+  el.hidden=false;
+  el.innerHTML=`原型示意（已保存状态）：活动${d.status}｜开始时间${actStarted(d)?'已到':'未到'}｜结算资料${d.settled?'<b>有</b>':'无'}
+    → 有效投注 <b style="color:${lock?'var(--red,#e5484d)':'var(--green,#2fb36b)'}">${lock?'不可修改':'可修改'}</b>（奖励数量皆可修改）
+    <button class="btn--link" id="cyToggleSettled" type="button">切换结算资料</button>`;
+  $('#cyToggleSettled').onclick=()=>{ d.settled=!d.settled; paintCycleLock(); toast('（示意）结算资料：'+(d.settled?'有':'无')); };
+}
 function renderCycle(){
   $('#cycleBody').innerHTML=`<tr>
     <td>投注</td>
