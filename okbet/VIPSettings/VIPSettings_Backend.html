@@ -659,7 +659,7 @@ function applyChrome(){$('navVip').hidden=!menuVisible();const taskOn=allLeaves(
   $('topAudit').hidden=!has('00100301');updPending();
   $('gAdjust').hidden=!has('00011101');document.querySelector('[data-export="成长值记录"]').hidden=!has('00011106');
   $('tAdd').hidden=!has('00011109');document.querySelector('[data-export="VIP奖励审核"]').hidden=!has('00100304');}
-function updPending(){const n=audits.filter(a=>a.st==='未审核').length;$('topPending').textContent=n>99?'99+':n;}
+function updPending(){const n=audits.filter(a=>a.st==='未审核').length;$('topPending').textContent=n;   /* 顶部提示显示实际笔数，不设上限 */}
 
 /* =========================================================
    Tab 1：VIP特权
