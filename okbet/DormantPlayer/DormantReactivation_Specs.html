@@ -192,55 +192,50 @@ body.view-proto .proto-wide{margin-top:8px;}
 
       <div class="sub-title">需求目的 <span class="badge badge-new">新增</span></div>
       <div class="card"><ul class="rule-list">
-        <li class="rule-item"><div class="rule-num">1</div><div class="rule-text"><strong>防范沉睡账号被盗用或转手：</strong>长期没使用的账号突然恢复使用并提款，可能是账号被盗、被买卖或用来洗钱，需要人工把关。</div></li>
-        <li class="rule-item"><div class="rule-num">2</div><div class="rule-text"><strong>复用既有审核流程：</strong>命中后直接进入现有的「提现风控审核」，风控人员沿用现有的锁定、审核、驳回操作，不新增审核页面。</div></li>
-        <li class="rule-item"><div class="rule-num">3</div><div class="rule-text"><strong>参数可调：</strong>沉睡天数由后台设定，风控部门可依实际情况调整。</div></li>
+        <li class="rule-item"><div class="rule-num">1</div><div class="rule-text"><strong>复用既有审核流程：</strong>命中后直接进入现有的「提现风控审核」，风控人员沿用现有的锁定、审核、驳回操作，不新增审核页面。</div></li>
+        <li class="rule-item"><div class="rule-num">2</div><div class="rule-text"><strong>参数可调：</strong>沉睡天数由后台设定，风控部门可依实际情况调整。</div></li>
       </ul></div>
 
       <div class="sub-title">名词定义</div>
       <div class="card" style="padding:0;overflow:hidden;"><table class="spec-table">
-        <tr><td>沉睡判定活动</td><td><strong>登录、投注、交易记录</strong>三项，固定计算、后台不提供调整，<strong>每一项分开计算</strong>，依序判断<strong>登录 → 投注 → 交易记录</strong>（见下方「活动认定」）。</td></tr>
-        <tr><td>沉睡</td><td>三项中<strong>任一项</strong>连续<strong>超过</strong>沉睡天数阈值 N 天没有记录（＞ N × 24 小时），即为沉睡；刚好等于 N × 24 小时不算。该项从来没有记录时，从<strong>注册时间</strong>起算。</td></tr>
-        <tr><td>最后记录时间 L</td><td>该项最后一次有记录的时间；从来没有记录时以注册时间当作 L。</td></tr>
-        <tr><td>沉睡时点 S</td><td>L ＋ N 天，也就是用户「变成沉睡」的时间点。例：N＝180，最后一次投注是 2026-01-01 10:00 → 2026-06-30 10:00 起投注沉睡。</td></tr>
-        <tr><td>沉睡后首笔提款</td><td>S 之后用户提交的第一笔提款订单。<strong>不需要考虑用户是否恢复活动</strong>（是否已重新登录、投注）。</td></tr>
-        <tr><td>本次沉睡已处理</td><td>S 之后已有提款订单完成风控审核（通过或驳回），或 S 之后的第一笔提款发生在开关关闭期间（含开启前）。</td></tr>
-        <tr><td>时区</td><td>一律以<strong>系统时间 UTC+8</strong> 为准，格式 <code>YYYY-MM-DD HH:mm:ss</code>。</td></tr>
+        <tr><td>沉睡判定活动</td><td>系统<strong>一律检查登录、投注、交易记录三项</strong>，后台不能选择只检查其中几项；<strong>每一项各自计算天数</strong>，依序判断<strong>登录 → 投注 → 交易记录</strong>（见下方「活动认定」）。</td></tr>
+        <tr><td>沉睡</td><td>三项中<strong>任一项</strong>连续<strong>超过</strong>沉睡天数阈值 N 天没有记录（＞ N × 24 小时）；刚好等于 N × 24 小时不算。该项从来没有记录时，从<strong>注册时间</strong>起算。</td></tr>
+        <tr><td>沉睡后首笔提款</td><td>用户进入沉睡后提交的<strong>第一笔</strong>提款订单。不需要考虑用户是否恢复活动（是否已重新登录、投注）。</td></tr>
+        <tr><td>时区</td><td>一律以<strong>系统时间 UTC+8</strong> 为准。</td></tr>
       </table></div>
 
       <div class="sub-title">活动认定 <span class="badge badge-new">新增</span></div>
-      <div class="callout info"><span>📌</span><div style="width:100%">登录、投注、交易记录三项<b>固定计算</b>（不提供勾选，避免因勾法不同产生漏洞，例如只算投注时，用户回来不投注直接提款就拦不到）。三项<b>各自计算</b>连续没有记录的天数：<b>任一项超过 N 天没有记录即为沉睡，沉睡后的第一笔提款即命中</b>，不需要判断用户是否恢复活动。<br>判断顺序依序为<b>登录 → 投注 → 交易记录</b>：先判断登录，登录命中即停止、不再判断后面的项目；登录没命中才判断投注，再判断交易记录。</div></div>
+      <div class="callout info"><span>📌</span><div style="width:100%"><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px"><li>系统<b>一律检查登录、投注、交易记录三项</b>，后台不能选择只检查其中几项。</li><li>三项<b>各自计算</b>连续没有记录的天数：<b>任一项超过 N 天没有记录即为沉睡，沉睡后的第一笔提款即命中</b>，不需要判断用户是否恢复活动。</li><li>判断顺序依序为<b>登录 → 投注 → 交易记录</b>：先判断登录，登录命中即停止、不再判断后面的项目；登录没命中才判断投注，再判断交易记录。</li></ul></div></div>
       <div class="card" style="padding:0;overflow:hidden;"><table class="data-table"><thead><tr><th>项目</th><th>包含</th><th>时间点</th><th>不包含</th></tr></thead><tbody>
         <tr><td>登录</td><td>登录成功（App／H5／PC，含第三方登录）</td><td>登录成功时间（以登录日志为准）</td><td>登录失败；App 保持登录、Token 自动续期（没有产生登录日志）</td></tr>
         <tr><td>投注</td><td>投注成功（体育、三方游戏）</td><td>下注成功时间</td><td>下注失败、被拒单</td></tr>
         <tr><td>交易记录</td><td><strong>所有账变</strong>：充值、提款（申请扣款、失败退回）、后台加款／扣款、活动彩金、返水、VIP 奖励、红包、注单扣款与派彩、三方钱包转入转出等，凡是产生账变记录的都算</td><td>账变记录时间（以账变记录为准）</td><td>不产生账变的操作（如修改资料、浏览页面）</td></tr>
       </tbody></table></div>
       <div class="card"><ul class="rule-list">
-        <li class="rule-item"><div class="rule-num">1</div><div class="rule-text">某一项有记录，只影响<strong>这一项</strong>的计算，不影响其他项目。</div></li>
+        <li class="rule-item"><div class="rule-num">1</div><div class="rule-text">某一项有记录，只影响<strong>这一项</strong>的天数，不影响其他项目。</div></li>
         <li class="rule-item"><div class="rule-num">2</div><div class="rule-text">投注下单会扣款，所以有投注就一定也有交易记录；但有交易记录不代表有投注。</div></li>
-        <li class="rule-item"><div class="rule-num">3</div><div class="rule-text">「交易记录」包含系统与后台产生的账变（活动彩金、后台加扣款、注单派彩等），这些都会让「交易记录」重新计算天数，但不影响登录、投注各自的计算。</div></li>
-        <li class="rule-item"><div class="rule-num">4</div><div class="rule-text">提款申请扣款本身也是账变：交易记录超过 N 天没有记录的用户提款，<strong>这笔即命中</strong>。</div></li>
-        <li class="rule-item"><div class="rule-num">5</div><div class="rule-text">沉睡后该项目再出现记录（例如重新登录），<strong>不影响</strong>这次沉睡的判定；该项之后又连续超过 N 天没有记录，才产生新的沉睡时点 S。</div></li>
+        <li class="rule-item"><div class="rule-num">3</div><div class="rule-text">提款申请扣款本身也是账变：交易记录超过 N 天没有记录的用户提款，<strong>这笔即命中</strong>。</div></li>
+        <li class="rule-item"><div class="rule-num">4</div><div class="rule-text">该项之后重新有记录、又连续超过 N 天没有记录，算<strong>新的一次沉睡</strong>，之后的第一笔提款会再命中。</div></li>
       </ul></div>
 
       <div class="sub-title">命中与效果 <span class="badge badge-new">新增</span></div>
       <div class="card" style="padding:0;overflow:hidden;"><table class="spec-table">
         <tr><td>判断时机</td><td>提款申请<strong>成功产生提款订单</strong>的当下判断一次。因稽核不足、余额不足等原因没有产生订单时，不判断。</td></tr>
         <tr><td>判断依据</td><td>使用<strong>判断当下</strong>的设定值（开关、勾选、阈值）。设定变更后，只影响之后新产生的订单。</td></tr>
-        <tr><td>命中条件</td><td>同时满足：①模块开关开启；②已勾选「提款」；③依<b>登录 → 投注 → 交易记录</b>的顺序，找到第一个符合下列条件的项目：依当前阈值 N 有沉睡时点 S（取最近一次、早于本笔提款），且本次沉睡尚未处理；该项即为<b>命中项目</b>（只取一项）。判断流程见「判断逻辑」。</td></tr>
+        <tr><td>命中条件</td><td>同时满足：①模块开关开启；②已勾选「提款」；③依<b>登录 → 投注 → 交易记录</b>的顺序，第一个「已沉睡，且本笔是沉睡后首笔提款」的项目即为<b>命中项目</b>（只取一项）。</td></tr>
         <tr><td>命中效果</td><td>订单<strong>强制</strong>进入「提现风控审核 › 待处理订单」，<strong>不适用</strong>「未触发风控审核条件用户是否自动通过风控审核」的自动通过。</td></tr>
-        <tr><td>命中记录</td><td>订单记下：命中原因与命中项目（快照，供 B2 显示）；该项 L、S 一并保存供查询，不显示。之后改设定值，不影响已产生订单的显示内容。</td></tr>
-        <tr><td>拦截范围</td><td>沉睡后的<strong>第一笔提款</strong>进入审核；若该笔未完成审核就被取消／撤销，下一笔仍会进入，直到有一笔<strong>完成风控审核</strong>（通过或驳回）为止；之后不再因这次沉睡命中（其他条件照常判断）。</td></tr>
+        <tr><td>命中记录</td><td>订单记下命中原因与命中项目（快照，供 B2 显示）。之后改设定值，不影响已产生订单的显示内容。</td></tr>
+        <tr><td>拦截范围</td><td><strong>只拦沉睡后的第一笔提款</strong>；不论这笔之后是审核通过、驳回或被取消，之后的提款都不再因这次沉睡命中（其他条件照常判断）。</td></tr>
+        <tr><td>开关关闭期间</td><td>开关关闭时提交的提款不判断，但仍算作沉睡后的第一笔。</td></tr>
         <tr><td>适用会员</td><td><strong>所有会员都要判断</strong>，含任何会员状态（如 NDRP提款）。测试账号照常判断，列表以既有「过滤测试用户」筛选。</td></tr>
         <tr><td>适用范围</td><td><strong>全平台共用一组设定</strong>，不分国家。</td></tr>
-        <tr><td>判定起点</td><td>只判定开关<strong>开启期间</strong>提交的提款。沉睡后的第一笔提款若发生在开关关闭期间（含开启前），这次沉睡视为已处理，开启后不会因这次沉睡命中；之后再次沉睡才会命中。</td></tr>
       </table></div>
 
+      
 <div class="sub-title">资料保存 <span class="badge badge-new">新增</span></div>
       <div class="card" style="padding:0;overflow:hidden;"><table class="spec-table">
-        <tr><td>模块设定</td><td>全平台一组：开关状态、最近一次开启时间、沉睡天数阈值、触发交易类型（目前只有「提款」）、更新时间、操作人。</td></tr>
-        <tr><td>会员活动时间</td><td>建议依<strong>登录、投注、交易记录分开</strong>记录最后记录时间；提款判断时依<strong>登录 → 投注 → 交易记录</strong>的顺序找出最近一次沉睡时点 S，第一个有 S 且尚未处理的项目即命中。（实作方式由开发决定，结果需符合本规则）</td></tr>
-        <tr><td>提款订单</td><td>新增命中原因「沉睡用户风控触发」及快照：命中项目（显示用）、该项 L 与 S（不显示）。</td></tr>
+        <tr><td>模块设定</td><td>全平台一组：开关状态、沉睡天数阈值、触发交易类型（目前只有「提款」）、更新时间、操作人。</td></tr>
+        <tr><td>提款订单</td><td>新增命中原因「沉睡用户风控触发」及快照：命中项目。</td></tr>
         <tr><td>操作日志</td><td>开关切换、保存设定，沿用风控配置现有的操作日志做法。</td></tr>
       </table></div>
 
@@ -267,7 +262,7 @@ body.view-proto .proto-wide{margin-top:8px;}
               <tr><td>位置</td><td>风控配置页签<strong>最后一项</strong>，在「体育游戏风控预警条件」区块之后；区块排列依现行后台。全平台共用一组设定。</td></tr>
               <tr><td>版面</td><td>与风控配置页其他区块样式相同：白底、灰色细框、圆角，左上蓝字标题 <code>沉睡用户风控触发</code>（上线不显示「新增」标签）。区块内两列，每列上方以细线分隔：<br>· 第 1 列：左侧栏位名称 <code>沉睡天数阈值</code>；中间为输入框＋单位 <code>天</code>，输入框下方灰字列点说明；右侧依序为 <code>保存</code> 按钮、开关＋文字 <code>开启</code>（位置同「触发风控审核条件配置」各条件）<br>· 第 2 列：左侧栏位名称 <code>触发交易类型</code>；中间为勾选框 <code>提款</code>，下方灰字说明<br>· <code>保存</code> 一并保存沉睡天数阈值与触发交易类型</td></tr>
               <tr><td>预设值</td><td>开关<strong>关闭</strong>；阈值 <code>180</code>；「提款」<strong>已勾选</strong>。（新功能预设关闭，由风控人员确认后自行开启）</td></tr>
-              <tr><td>开关</td><td>· <b>关闭（预设）</b>：本规则不判断，任何提款都不会因本规则进入审核；已在审核中的订单<b>不受影响</b>，仍留在待处理订单<br>· <b>开启</b>：自开启当下起，新产生的提款订单依本规则判断；<b>只判定开启期间提交的提款</b>（见通用规则「判定起点」）<br>· 点击即生效（沿用页面既有开关），<b>只保存开关状态</b>，输入框中未保存的修改不会一起保存；成功 toast <code>操作成功</code>；失败 toast <code>操作失败，请稍后再试</code>，开关回到原状态</td></tr>
+              <tr><td>开关</td><td>· <b>关闭（预设）</b>：本规则不判断，任何提款都不会因本规则进入审核；已在审核中的订单<b>不受影响</b>，仍留在待处理订单<br>· <b>开启</b>：自开启当下起，新产生的提款订单依本规则判断；<b>开关关闭期间提交的提款不判断</b>（见通用规则「开关关闭期间」）<br>· 点击即生效（沿用页面既有开关），<b>只保存开关状态</b>，输入框中未保存的修改不会一起保存；成功 toast <code>操作成功</code>；失败 toast <code>操作失败，请稍后再试</code>，开关回到原状态</td></tr>
               <tr><td>沉睡天数阈值 *</td><td>· 输入框后接单位 <code>天</code><br>· 必填；<b>只能输入整数</b>（数字以外的字元，含小数点、负号、空格，输入时直接过滤）；最小 <b>1</b>，<b>不设上限</b>、不限位数；不可空白、不可为 0<br>· 保存时去掉前导 0（例 <code>0180</code> → <code>180</code>）<br>· 后端以足够大的整数型态储存（例如 int32 约可存到 21 亿天），实务上等于不限</td></tr>
               <tr><td>说明文案（灰字）</td><td>输入框下方以列点显示，依序：<br><code>· 登录、投注、交易记录中，任一项连续超过 {N} 天没有记录，即视为沉睡。</code><br><code>· 沉睡用户的第一笔提款，会自动进入「提现风控审核」。例：设定 180 天，用户连续 200 天没有登录，之后第一次申请提款即进入「提现风控审核」。</code><br><code>· 交易记录＝所有账变，包含充值、提款、后台加扣款、活动彩金、返水、派彩等。</code><br><code>· 只能输入大于等于 1 的整数。</code><br>{N} 随输入即时更新，空白时显示 <code>—</code>；每点依宽度自然换行，不截断。</td></tr>
               <tr><td>触发交易类型 *</td><td>· 勾选框，目前只有 <code>提款</code> 一项，预设勾选；保留勾选结构，方便之后扩充其他交易类型<br>· 说明文案：<code>勾选后，沉睡用户的第一笔提款申请，将强制进入「提现风控审核」。</code></td></tr>
@@ -319,18 +314,17 @@ body.view-proto .proto-wide{margin-top:8px;}
           <div style="color:var(--text3)">↓ 成功产生提款订单？<b>否</b> → 不判断</div>
           <div style="padding:10px 14px;border-radius:10px;background:var(--red-bg);border:1px solid var(--red-border);color:var(--text);max-width:600px">模块开关开启，且已勾选「提款」？<b>否</b> → 本规则不命中（依其他条件判断）</div>
           <div style="color:var(--text3)">↓ 是</div>
-          <div style="padding:10px 14px;border-radius:10px;background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--text);max-width:600px">依序检查 <b>登录 → 投注 → 交易记录</b>（本笔提款扣款也算交易记录）：<br>依当前 N 找最近一次沉睡时点 S（S＝该项最后记录 ＋ N 天；从未有记录以注册时间起算），S 须早于本笔提款<br>本次沉睡已处理（S 之后已有提款完成风控审核，或 S 之后首笔提款发生在开关关闭期间）→ 跳过<br>第一个符合的项目即为命中项目，后面不再判断；三项都不符合 → 不命中</div>
+          <div style="padding:10px 14px;border-radius:10px;background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--text);max-width:600px">依序检查 <b>登录 → 投注 → 交易记录</b>：<br>该项已沉睡（连续超过 N 天没有记录），且本笔是沉睡后的第一笔提款？<br>第一个符合的项目即为命中项目，后面不再判断；三项都不符合 → 不命中</div>
           <div style="color:var(--text3)">↓ 找到命中项目</div>
-          <div style="padding:11px 18px;border-radius:10px;background:var(--green-bg);border:1px solid var(--green-border);color:var(--text);font-weight:700;max-width:600px">命中：强制进入提现风控审核（不适用自动通过）；显示「沉睡用户风控触发(命中项目)」；记录 L、S</div>
+          <div style="padding:11px 18px;border-radius:10px;background:var(--green-bg);border:1px solid var(--green-border);color:var(--text);font-weight:700;max-width:600px">命中：强制进入提现风控审核（不适用自动通过）；显示「沉睡用户风控触发(命中项目)」</div>
         </div>
       </div>
       <div class="card" style="padding:0;overflow:hidden;margin-top:10px"><table class="data-table"><thead><tr><th>判断顺序</th><th>条件</th><th>结果</th></tr></thead><tbody>
         <tr><td>1</td><td>没有产生提款订单</td><td>不判断</td></tr>
-        <tr><td>2</td><td>开关关闭</td><td>不命中</td></tr>
+        <tr><td>2</td><td>开关关闭</td><td>不判断</td></tr>
         <tr><td>3</td><td>开关开启、未勾选「提款」（正常情况下无法保存此状态）</td><td>不命中</td></tr>
-        <tr><td>4</td><td>三项都没有沉睡时点 S（都没有超过 N 天没有记录）</td><td>不命中</td></tr>
-        <tr><td>5</td><td>有 S，但每一项的这次沉睡都已处理</td><td>不命中</td></tr>
-        <tr><td>6</td><td>依登录 → 投注 → 交易记录，第一个有 S 且尚未处理的项目</td><td><b>命中</b>，显示该项（只显示一项）</td></tr>
+        <tr><td>4</td><td>依登录 → 投注 → 交易记录，第一个已沉睡、且本笔是沉睡后首笔提款的项目</td><td><b>命中</b>，显示该项（只显示一项）</td></tr>
+        <tr><td>5</td><td>三项都不符合</td><td>不命中</td></tr>
       </tbody></table></div>
     </div>
 
@@ -347,11 +341,11 @@ body.view-proto .proto-wide{margin-top:8px;}
       </tbody></table></div>
 
       <div class="sub-title">判断顺序（登录 → 投注 → 交易记录）</div>
-      <div class="card" style="padding:0;overflow:hidden;"><table class="data-table"><thead><tr><th>登录（有未处理的沉睡）</th><th>投注</th><th>交易记录</th><th>结果</th></tr></thead><tbody>
-        <tr><td>有</td><td>任意</td><td>任意</td><td>命中，显示 <code>沉睡用户风控触发(登录)</code></td></tr>
-        <tr><td>无</td><td>有</td><td>任意</td><td>命中，显示 <code>沉睡用户风控触发(投注)</code></td></tr>
-        <tr><td>无</td><td>无</td><td>有</td><td>命中，显示 <code>沉睡用户风控触发(交易)</code></td></tr>
-        <tr><td>无</td><td>无</td><td>无</td><td>不命中</td></tr>
+      <div class="card" style="padding:0;overflow:hidden;"><table class="data-table"><thead><tr><th>登录（已沉睡且为首笔提款）</th><th>投注</th><th>交易记录</th><th>结果</th></tr></thead><tbody>
+        <tr><td>是</td><td>任意</td><td>任意</td><td>命中，显示 <code>沉睡用户风控触发(登录)</code></td></tr>
+        <tr><td>否</td><td>是</td><td>任意</td><td>命中，显示 <code>沉睡用户风控触发(投注)</code></td></tr>
+        <tr><td>否</td><td>否</td><td>是</td><td>命中，显示 <code>沉睡用户风控触发(交易)</code></td></tr>
+        <tr><td>否</td><td>否</td><td>否</td><td>不命中</td></tr>
       </tbody></table></div>
 
       <div class="sub-title">沉睡判断（以 N = 180 为例）</div>
@@ -360,39 +354,24 @@ body.view-proto .proto-wide{margin-top:8px;}
         <tr><td>某一项最后记录后刚好 180 天 0 时 0 分 0 秒提款</td><td>不命中</td><td>「超过」才算，等于不算</td></tr>
         <tr><td>某一项最后记录后 180 天又 1 秒提款</td><td>命中该项</td><td>—</td></tr>
         <tr><td>200 天没登录，登录后提款</td><td>命中（登录）</td><td>—</td></tr>
-        <tr><td>天天登录、有充值，但 200 天没投注，直接提款（没有先投注）</td><td>命中（投注）</td><td>不需要先恢复投注</td></tr>
-        <tr><td>注册后 200 天才第一次登录就提款</td><td>命中（登录）</td><td>L＝注册时间</td></tr>
+        <tr><td>天天登录、有充值，但 200 天没投注，直接提款</td><td>命中（投注）</td><td>不需要先恢复投注</td></tr>
+        <tr><td>注册后 200 天才第一次登录就提款</td><td>命中（登录）</td><td>从注册时间起算</td></tr>
         <tr><td>注册当天就投注、提款</td><td>不命中</td><td>—</td></tr>
-        <tr><td>天天登录、充值提款，但从来不投注</td><td>注册满 N 天后的第一笔提款命中（投注）</td><td>完成审核后，只要一直不投注，就不会再命中</td></tr>
-      </tbody></table></div>
-
-      <div class="sub-title">提款命中矩阵（开关开启、已勾选、N = 180）</div>
-      <div class="card" style="padding:0;overflow:hidden;"><table class="data-table"><thead><tr><th>有沉睡时点 S</th><th>本次沉睡已处理</th><th>结果</th></tr></thead><tbody>
-        <tr><td>否</td><td>—</td><td>不命中</td></tr>
-        <tr><td>是</td><td>否</td><td><b>命中</b></td></tr>
-        <tr><td>是</td><td>是</td><td>不命中</td></tr>
+        <tr><td>天天登录、充值提款，但从来不投注</td><td>注册满 N 天后的第一笔提款命中（投注）</td><td>之后只要一直不投注，就不会再命中</td></tr>
       </tbody></table></div>
 
       <div class="sub-title">沉睡后的提款序列</div>
       <div class="card" style="padding:0;overflow:hidden;"><table class="data-table"><thead><tr><th>情境</th><th>结果</th></tr></thead><tbody>
-        <tr><td>S 之后第 1 笔提款</td><td>命中</td></tr>
-        <tr><td>第 1 笔还在审核中，又提交第 2 笔（平台允许时）</td><td>第 2 笔也命中（第 1 笔尚未完成审核）</td></tr>
-        <tr><td>第 1 笔被用户取消／系统撤销，未经审核</td><td>下一笔仍命中（还没有完成审核的订单）</td></tr>
-        <tr><td>第 1 笔审核<b>通过</b></td><td>之后的提款不再因这次沉睡命中</td></tr>
-        <tr><td>第 1 笔被<b>驳回</b></td><td>之后的提款不再因这次沉睡命中（风控已检查过）</td></tr>
-        <tr><td>第 1 笔因<b>其他条件</b>进入审核并完成</td><td>算已处理，之后不再因这次沉睡命中</td></tr>
-        <tr><td>沉睡后第 1 笔提款发生在开关关闭期间（含开启前）</td><td>这次沉睡视为已处理，开启后不命中</td></tr>
-        <tr><td>该项重新有记录后，又连续超过 N 天没有记录</td><td>新的 S，之后的第一笔提款重新命中</td></tr>
-        <tr><td>登录的沉睡已处理，之后投注另外超过 N 天没有记录</td><td>投注产生新的 S，之后的第一笔提款命中（投注）</td></tr>
+        <tr><td>沉睡后的第 1 笔提款</td><td>命中</td></tr>
+        <tr><td>第 2 笔起（不论第 1 笔是通过、驳回或被取消）</td><td>不再因这次沉睡命中</td></tr>
+        <tr><td>第 1 笔在开关关闭期间提交</td><td>不判断；开启后的提款也不再因这次沉睡命中</td></tr>
+        <tr><td>该项重新有记录后，又连续超过 N 天没有记录</td><td>新的一次沉睡，之后的第一笔提款命中</td></tr>
       </tbody></table></div>
 
       <div class="sub-title">设定变更</div>
       <div class="card" style="padding:0;overflow:hidden;"><table class="data-table"><thead><tr><th>情境</th><th>结果</th></tr></thead><tbody>
         <tr><td>订单已命中进入审核后，关闭开关</td><td>订单仍留在审核中，不自动放行</td></tr>
-        <tr><td>订单已命中后，阈值从 180 改为 365</td><td>已命中的订单不变；之后新订单用 365 判断</td></tr>
-        <tr><td>阈值调低（如 180 → 90）</td><td>之后更多用户可能符合沉睡（用 90 计算）</td></tr>
-        <tr><td>阈值调高（如 180 → 365）</td><td>200 天没有记录的用户，之后提款不再命中</td></tr>
-        <tr><td>开关关闭期间，沉睡用户提款</td><td>不判断；该笔若为沉睡后首笔提款，这次沉睡视为已处理，重新开启后不再因这次沉睡命中</td></tr>
+        <tr><td>修改阈值（如 180 → 90 或 180 → 365）</td><td>已命中的订单不变；之后新订单依新阈值判断</td></tr>
       </tbody></table></div>
 
       <div class="sub-title">与其他风控条件</div>
