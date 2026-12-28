@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体育注单页调整 · 前台原型 v1.1</title>
+<meta name="claude:search" content="可点选的手机版体育注单页原型，深色介面。所有状态的注单合并为单一列表并依投注时间排序，顶部有四栏汇总。右侧可切换情境、模拟即时兑现流程，并列出汇总计算明细与规格编号说明。"><!-- 上面两行是给搜寻用的页面简介，不影响画面 -->
+<style>
+/* =====================================================================
+   体育注单页调整 · 前台原型
+   说明：这是一份「可点选的画面草稿」，左边是手机画面，可直接点选操作。
+   ===================================================================== */
+
+/* === Design Token（设计变数：颜色、间距、圆角统一在这里管理） === */
+:root {
+  /* 颜色：取自测试站目前的实际配色 */
+  --c-page:        #081F2D;  /* 页面底色 */
+  --c-surface:     #0D2533;  /* 汇总区、钱款区底色 */
+  --c-card:        #102D3D;  /* 注单卡片底色 */
+  --c-card-head:   #103043;  /* 注单卡片标题列底色 */
+  --c-line:        #1D4258;  /* 分隔线 */
+  --c-text:        #FFFFFF;  /* 主要文字 */
+  --c-text-2:      #B7D0DE;  /* 次要文字 */
+  --c-text-3:      #8FB0C2;  /* 弱化文字（已提高对比，确保 ≥ 4.5:1） */
+  --c-blue:        #2D7EFF;  /* 早盘、订单号、打印 */
+  --c-blue-btn:    #025BE8;  /* 兑现按钮 */
+  --c-orange:      #FF8A00;  /* 赔率、赢/输金额 */
+  --c-green:       #3CC48A;  /* 赢、赢半 */
+  --c-red:         #FF6B6B;  /* 输、输半 */
+  --c-gray:        #9AB3C1;  /* 和、取消 */
+  --c-tag-book:    #2D7EFF;  /* 预约标记 */
+  --c-tag-expire:  #8A6A2E;  /* 失效标记底色 */
+  --c-anno:        #19A3FF;  /* 标注编号 */
+
+  /* 间距刻度：以 4px 为基准 */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --radius: 8px;
+  --radius-sm: 4px;
+}
+
+/* === 基础设定 === */
+html { font-size: 18px; }            /* 根字级 18px，内文用 rem 缩放 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.5;
+  color: var(--c-text);
+  background: #04131C;
+}
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-anno); outline-offset: 2px; }
+
+/* === 整体版面：左手机画面＋右说明面板 === */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 400px);
+  justify-content: center;
+  gap: var(--space-5);
+  max-width: 448px;
+  margin: 0 auto;
+  padding: var(--space-5);
+  align-items: start;
+}
+@media (max-width: 768px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: var(--space-3); }
+}
+
+/* === 手机画面外框 === */
+.phone {
+  background: var(--c-page);
+  border-radius: 24px;
+  border: 1px solid var(--c-line);
+  overflow: hidden;
+  position: sticky; top: var(--space-5);
+  max-height: calc(100vh - 48px);
+  display: flex; flex-direction: column;
+}
+.phone__scroll { overflow-y: auto; flex: 1; padding-bottom: var(--space-5); }
+
+/* === 置顶区（标题＋页签＋筛选列＋汇总区） === */
+.sticky-head {
+  position: sticky; top: 0; z-index: 4;
+  background: var(--c-page);
+  padding-bottom: var(--space-3);
+  box-shadow: 0 6px 8px -6px rgba(0,0,0,.6);   /* 列表滚到下方时的分隔阴影 */
+}
+.bet-list { margin-top: 0 !important; }
+
+/* === 3.1 顶部导览列 === */
+.topbar {
+  display: grid; grid-template-columns: 40px 1fr 40px; align-items: center;
+  padding: var(--space-3) var(--space-2);
+  position: relative;
+}
+.topbar__back { background: none; border: 0; color: var(--c-text); font-size: 1.1rem; }
+.topbar__title { text-align: center; font-size: 0.95rem; font-weight: 600; margin: 0; }
+
+/* === 3.2 类别页签（赌场／体育／末位比分） === */
+.cat-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1);
+  margin: 0 var(--space-3); padding: var(--space-1);
+  background: var(--c-surface); border-radius: 999px;
+  position: relative;
+}
+.cat-tabs__item {
+  border: 0; background: none; color: var(--c-text-2);
+  padding: var(--space-2) 0; border-radius: 999px; font-size: 0.78rem;
+}
+.cat-tabs__item--active { background: var(--c-blue-btn); color: var(--c-text); }
+
+/* === 3.2 筛选列（只显示即时兑现） === */
+.filter-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  position: relative;
+}
+.filter-bar__check { display: flex; align-items: center; gap: var(--space-2); color: var(--c-text-2); font-size: 0.7rem; }
+.filter-bar__check input { width: 16px; height: 16px; accent-color: var(--c-blue-btn); }
+.filter-bar__note { font-size: 0.67rem; color: var(--c-text-3); }
+
+/* === 3.3 汇总区 === */
+.summary {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  margin: 0 var(--space-3); padding: var(--space-3) var(--space-1);
+  background: var(--c-surface); border-radius: var(--radius);
+  text-align: center; position: relative;
+}
+.summary__label { display: block; font-size: 0.67rem; color: var(--c-text-2); }   /* 12px，符合最小字级 */
+.summary__value { display: block; font-size: 0.78rem; font-weight: 600; margin-top: var(--space-1); overflow-wrap: anywhere; }
+
+/* === 3.4 注单列表 === */
+.bet-list { list-style: none; margin: var(--space-3) 0 0; padding: 0 var(--space-3); display: grid; gap: var(--space-3); position: relative; }
+
+/* === 注单卡片 === */
+.bet-card { background: var(--c-card); border-radius: var(--radius); overflow: hidden; position: relative; }
+.bet-card--excluded { opacity: .45; outline: 2px dashed var(--c-red); }
+.bet-card__head {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); background: var(--c-card-head);
+  font-size: 0.78rem;
+}
+.bet-card__type { flex: 1; min-width: 0; }
+.bet-card__icon { width: 20px; height: 20px; border-radius: 50%; background: #E2702C; display: inline-grid; place-items: center; font-size: 0.67rem; }
+.bet-card__icon--soccer { background: #EDEDED; color: #111; }
+.bet-card__body { padding: var(--space-3); font-size: 0.67rem; color: var(--c-text-2); }
+.bet-card__row { display: flex; justify-content: space-between; gap: var(--space-2); align-items: baseline; }
+.bet-card__pick {
+  color: var(--c-text); font-weight: 600; font-size: 0.72rem;
+  /* 3.4 文案长度：选项名称一行显示，超出以「…」截断 */
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bet-card__odds { color: var(--c-orange); font-weight: 600; font-size: 0.78rem; }
+.bet-card__line { margin: 2px 0; }
+.bet-card__line--clamp { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* 联赛、对阵最多两行 */
+.bet-card__market { color: var(--c-blue); }
+.bet-card__order { color: var(--c-blue); }
+.bet-card__copy { background: none; border: 0; color: var(--c-blue); padding: 0 var(--space-1); font-size: 0.67rem; }
+.bet-card__print {
+  border: 1px solid var(--c-blue); color: var(--c-blue); background: none;
+  border-radius: var(--radius-sm); font-size: 0.67rem; padding: 0 var(--space-2);
+}
+.bet-card__legs { margin: var(--space-1) 0; padding-left: var(--space-4); color: var(--c-text-2); }
+.bet-card__money {
+  margin: 0 var(--space-3) var(--space-3); padding: var(--space-2) var(--space-3);
+  background: var(--c-surface); border-radius: var(--radius-sm);
+  font-size: 0.72rem; display: grid; gap: var(--space-1);
+}
+.bet-card__money b { font-weight: 600; }
+.bet-card__amount--orange { color: var(--c-orange); }
+
+/* === 3.7 标记（预约／失效） === */
+.tag { font-size: 0.67rem; padding: 0 var(--space-2); border-radius: var(--radius-sm); line-height: 1.6; white-space: nowrap; }
+.tag--booking { border: 1px solid var(--c-tag-book); color: #8DB8FF; }
+.tag--expired { background: var(--c-tag-expire); color: #FFE2A8; }
+
+/* === 3.6 结算状态标示 === */
+.status { font-size: 0.72rem; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--space-1); }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.status--win, .status--halfwin { color: var(--c-green); }
+.status--lose, .status--halflose { color: var(--c-red); }
+.status--draw, .status--cancel { color: var(--c-gray); }
+.status--pending { color: #7FB6FF; }
+.status--waiting { color: #F5C451; }
+.status--expired { color: #E0B65C; }
+.status--tbd { color: #C59BFF; }
+
+/* === 3.8 即时兑现 === */
+.cashout { margin: 0 var(--space-3) var(--space-3); position: relative; }
+.cashout__btn {
+  width: 100%; border: 0; border-radius: var(--radius-sm);
+  padding: var(--space-2); background: var(--c-blue-btn); color: var(--c-text); font-size: 0.78rem;
+}
+.cashout__btn:hover { filter: brightness(1.1); }
+.cashout__btn:active { filter: brightness(.9); }
+.cashout__btn[disabled] { background: #3B5566; color: #C4D3DB; cursor: not-allowed; filter: none; }
+.cashout__confirm { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.cashout__confirm p { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 0.72rem; }
+.cashout__no { background: none; border: 1px solid var(--c-text-3); color: var(--c-text); border-radius: var(--radius-sm); padding: var(--space-2); }
+.cashout__yes { background: var(--c-blue-btn); border: 0; color: var(--c-text); border-radius: var(--radius-sm); padding: var(--space-2); }
+.cashout__msg { text-align: center; font-size: 0.72rem; color: var(--c-text-2); margin: var(--space-1) 0 0; }
+
+/* === 预约卡的取消预约按钮（既有功能，不异动） === */
+.booking-cancel { width: 100%; border: 1px solid var(--c-text-3); background: none; color: var(--c-text); border-radius: var(--radius-sm); padding: var(--space-2); font-size: 0.72rem; }
+
+/* === 3.4 空状态 === */
+.empty { text-align: center; padding: 48px var(--space-4); color: var(--c-text-2); font-size: 0.72rem; }
+.empty__art { font-size: 2.4rem; opacity: .6; }
+
+/* === Toast 提示 === */
+.toast {
+  position: absolute; left: 50%; top: 45%; transform: translateX(-50%);
+  background: rgba(0,0,0,.85); color: #fff; padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius); font-size: 0.72rem; display: none; z-index: 10; text-align: center;
+}
+.toast--show { display: block; }
+
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ============ 左：手机画面 ============ -->
+  <section class="phone" aria-label="体育注单页原型">
+    <div class="phone__scroll" id="phoneScroll">
+
+      <!-- 置顶区：标题、页签、筛选列、汇总区固定在上方，只有注单列表会滚动（同现行页面） -->
+      <div class="sticky-head">
+      <header class="topbar">
+        
+        <button class="topbar__back" aria-label="返回">‹</button>
+        <h2 class="topbar__title">我的投注单</h2>
+        <span></span>
+      </header>
+
+      <nav class="cat-tabs" aria-label="注单类别">
+        
+        <button class="cat-tabs__item">赌场</button>
+        <button class="cat-tabs__item cat-tabs__item--active" aria-current="page">体育</button>
+        <button class="cat-tabs__item">末位比分</button>
+      </nav>
+
+      <!-- 移除：右侧「状态下拉选单」与已结算的「今天／昨天／最近一周」 -->
+      <div class="filter-bar">
+        
+        <label class="filter-bar__check">
+          <input type="checkbox" id="cashoutOnly"> 只显示即时兑现
+        </label>
+      </div>
+
+      <section class="summary" aria-label="注单汇总" id="summary">
+        
+        <!-- 由 JS 依列表计算后填入 -->
+      </section>
+      </div>
+
+      <main>
+        <ul class="bet-list" id="betList" aria-label="体育注单列表">
+          <!-- 由 JS 依「投注时间近→远」排序后填入 -->
+        </ul>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </section>
+
+</div>
+
+<script>
+/* =====================================================================
+   示意资料：每一笔就是一张注单。
+   status 状态：booking 预约中 / waiting 等待 / unsettled 未结算 / settled 已结算 / cancelled 取消 / expired 已失效
+   时间都用「YYYY/MM/DD HH:mm:ss」。金额以数字存放，显示时再格式化。
+   ===================================================================== */
+const NOW = new Date('2026-12-23T17:30:00');
+// 近 7 日＝含今天在内的 7 个自然日：12/17 00:00:00 起
+const SEVEN_DAY_START = new Date('2026-12-17T00:00:00');
+
+const BETS = [
+  { id:'B01585899120017', status:'booking', type:'单关', sport:'⚽', pick:'阿森纳 -0.5', odds:2.05, market:'早盘', play:'足球 / 让球', league:'英格兰超级联赛', teams:'阿森纳 vs 切尔西',
+    betTime:'2026/12/23 17:05:12', stake:100, tags:['预约'] },
+  { id:'B01585871033209', status:'waiting', type:'单关', sport:'⚽', pick:'曼城 -1', odds:1.92, market:'滚球', play:'足球 / 让球', league:'英格兰超级联赛', teams:'曼城 vs 利物浦',
+    betTime:'2026/12/23 16:40:08', stake:200, toWin:384.00, tags:[] },
+  { id:'B01585311117704585216', status:'unsettled', type:'单关', sport:'🏀', pick:'凯恩斯太攀蛇', odds:4.03, market:'早盘', play:'篮球 / 独赢盘', league:'澳大利亚国家篮球联赛', teams:'墨尔本联队 vs 凯恩斯太攀蛇',
+    betTime:'2026/12/23 15:00:24', stake:50, toWin:201.50, cashout:'available', cashoutAmt:49.00, print:true, tags:[] },
+  { id:'B01585200877120344', status:'unsettled', type:'单关', sport:'🏀', pick:'洛杉矶湖人 -3.5', odds:1.85, market:'滚球', play:'篮球 / 让球', league:'美国职业篮球联赛', teams:'洛杉矶湖人 vs 金州勇士',
+    betTime:'2026/12/22 20:15:47', stake:300, toWin:555.00, cashout:'closed', cashoutAmt:210.00, print:true, tags:[] },
+  { id:'B01585133002718960', status:'unsettled', type:'3串1', sport:'⚽', pick:'3串1', odds:6.82, market:'早盘', play:'足球 / 串关',
+    legs:['皇家马德里 @1.95','拜仁慕尼黑 -1 @1.90','国际米兰 大 2.5 @1.84'],
+    betTime:'2026/12/21 19:30:02', stake:100, toWin:682.00, cashout:'none', print:true, tags:[] },
+  { id:'B01584597302071402496', status:'settled', result:'win', type:'单关', sport:'🏀', pick:'阿斯别斯特 +17.5', odds:1.98, market:'滚球', play:'篮球 / 让球', league:'俄罗斯IPBL 3x3职业组', teams:'阿斯别斯特 vs 克麦罗沃',
+    betTime:'2026/12/21 15:43:57', settleTime:'2026/12/21 15:58:55', stake:56, valid:56, winLoss:54.88, tags:[] },
+  { id:'B01584410982236015', status:'settled', result:'halflose', type:'单关', sport:'⚽', pick:'大 2/2.5', odds:1.90, market:'早盘', play:'足球 / 大小', league:'西班牙甲级联赛', teams:'塞维利亚 vs 瓦伦西亚',
+    betTime:'2026/12/20 21:10:33', settleTime:'2026/12/20 23:05:10', stake:200, valid:100, winLoss:-100, tags:['预约'] },
+  { id:'B01584302155708877', status:'cancelled', source:'Void', type:'单关', sport:'⚽', pick:'里昂', odds:2.40, market:'早盘', play:'足球 / 独赢盘', league:'法国甲级联赛', teams:'里昂 vs 马赛',
+    betTime:'2026/12/19 18:22:40', settleTime:'2026/12/19 20:00:00', stake:150, valid:0, winLoss:0, tags:[] },
+  { id:'B01584155320068431', status:'expired', expireReason:'预约失败', type:'单关', sport:'⚽', pick:'多特蒙德 -0.25', odds:2.10, market:'早盘', play:'足球 / 让球', league:'德国甲级联赛', teams:'多特蒙德 vs 莱比锡',
+    betTime:'2026/12/18 10:05:00', expireTime:'2026/12/18 13:00:00', stake:500, tags:['预约','失效'] },
+  { id:'B01584022417790102', status:'settled', result:'draw', type:'单关', sport:'⚽', pick:'和局', odds:3.20, market:'早盘', play:'足球 / 独赢盘', league:'意大利甲级联赛', teams:'罗马 vs 拉齐奥',
+    betTime:'2026/12/17 09:12:00', settleTime:'2026/12/17 11:00:00', stake:100, valid:0, winLoss:0, tags:[] },
+  { id:'B01583310006721458', status:'settled', result:'halfwin', type:'单关', sport:'⚽', pick:'利物浦 -0.75', odds:1.80, market:'早盘', play:'足球 / 让球', league:'英格兰超级联赛', teams:'利物浦 vs 托特纳姆热刺',
+    betTime:'2026/12/10 14:00:00', settleTime:'2026/12/18 22:40:00', stake:120, valid:60, winLoss:48, tags:[] },
+  { id:'B01582100448890013', status:'unsettled', type:'单关', sport:'⚽', pick:'阿根廷', odds:6.50, market:'早盘', play:'足球 / 冠军', league:'2027 美洲杯 · 冠军', teams:'冠军投注',
+    betTime:'2026/12/01 12:00:00', stake:80, toWin:520.00, cashout:'none', print:true, tags:[] },
+
+  /* ---- 以下三笔「超过近 7 日」，正式画面不显示，只在情境②示意 ---- */
+  { id:'B01583900771200045', status:'settled', result:'lose', type:'单关', sport:'⚽', pick:'巴塞罗那 -1', odds:1.95, market:'早盘', play:'足球 / 让球', league:'西班牙甲级联赛', teams:'巴塞罗那 vs 毕尔巴鄂',
+    betTime:'2026/12/15 20:00:00', settleTime:'2026/12/15 22:00:00', stake:100, valid:100, winLoss:-100, tags:[] },
+  { id:'B01583812008841127', status:'cancelled', source:'Reject', type:'单关', sport:'🏀', pick:'凯尔特人 -5.5', odds:1.90, market:'滚球', play:'篮球 / 让球', league:'美国职业篮球联赛', teams:'凯尔特人 vs 热火',
+    betTime:'2026/12/14 09:30:00', settleTime:'2026/12/14 09:30:05', stake:300, valid:0, winLoss:0, tags:[] },
+  { id:'B01583955407730021', status:'expired', expireReason:'已取消', type:'单关', sport:'⚽', pick:'尤文图斯', odds:2.30, market:'早盘', play:'足球 / 独赢盘', league:'意大利甲级联赛', teams:'尤文图斯 vs AC米兰',
+    betTime:'2026/12/16 11:00:00', expireTime:'2026/12/16 18:00:00', stake:200, tags:['预约','失效'] },
+];
+
+/* === 小工具：时间与金额格式 === */
+const toDate = s => new Date(s.replace(/\//g, '-').replace(' ', 'T'));
+const money = n => (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/* === 结算状态对照（数据源值 → 前台显示文字），对应规格 3.6 === */
+const RESULT_TEXT = { win:'赢', halfwin:'赢半', draw:'和', halflose:'输半', lose:'输', cashout:'即时兑现' };
+
+/* === 3.5 判断：这张注单要不要出现在列表 === */
+function inRange(bet) {
+  if (bet.status === 'settled' || bet.status === 'cancelled') return toDate(bet.settleTime) >= SEVEN_DAY_START;
+  if (bet.status === 'expired') return toDate(bet.expireTime) >= SEVEN_DAY_START;
+  return true; // 预约中、等待、未结算：不受 7 日限制
+}
+
+/* === 3.3 判断：这张注单计入哪些汇总 === */
+const COUNT_AMOUNT = ['waiting', 'unsettled', 'settled'];   // 有实际扣钱：等待、未结、已结
+function summaryOf(list) {
+  let amount = 0, valid = 0, winLoss = 0;
+  list.forEach(b => {
+    if (COUNT_AMOUNT.includes(b.status)) amount += b.stake;
+    if (b.status === 'settled') { valid += b.valid; winLoss += b.winLoss; }
+  });
+  return { amount, count: list.length, valid, winLoss };
+}
+
+/* === 画面状态 === */
+const state = { scene: 'default', cashoutOnly: false, lastCashoutAt: 0, lastCashoutId: null, flow: {} };
+
+/* === 取得目前要显示的注单（依情境、筛选、排序） === */
+function visibleBets() {
+  if (state.scene === 'empty') return [];
+  let list = BETS.filter(b => state.scene === 'excluded' ? true : inRange(b));
+  if (state.cashoutOnly) list = list.filter(b => b.status === 'unsettled' && (b.cashout === 'available' || b.cashout === 'closed'));
+  // 3.4 排序：投注时间近 → 远；同一秒以订单号大 → 小
+  return list.sort((a, b) => toDate(b.betTime) - toDate(a.betTime) || (b.id > a.id ? 1 : -1));
+}
+
+/* === 画出汇总区 === */
+function renderSummary(list) {
+  const counted = list.filter(inRange);              // 被排除的示意卡不计入
+  const s = summaryOf(counted);
+  document.getElementById('summary').innerHTML = `
+    
+    <div><span class="summary__label">总投注金额</span><span class="summary__value">${money(s.amount)}</span></div>
+    <div><span class="summary__label">总投注数量</span><span class="summary__value">${s.count}</span></div>
+    <div><span class="summary__label">总有效投注</span><span class="summary__value">${money(s.valid)}</span></div>
+    <div><span class="summary__label">总输赢</span><span class="summary__value">${money(s.winLoss)}</span></div>`;
+
+}
+
+/* === 状态文字（汇总明细用） === */
+function statusLabel(b) {
+  return { booking:'预约中', waiting:'等待', unsettled:'未结算', expired:'已失效（'+b.expireReason+'）', cancelled:'取消（'+b.source+'）' }[b.status]
+      || '已结算 · ' + RESULT_TEXT[b.result];
+}
+
+/* === 卡片右上的状态标示（3.6） === */
+function statusBadge(b) {
+  switch (b.status) {
+    case 'booking':   return '<span class="status status--pending">预约中</span>';
+    case 'waiting':   return '<span class="status status--waiting">等待</span>';
+    case 'unsettled': return '';
+    case 'expired':   return `<span class="status status--expired">${b.expireReason}</span>`;
+    case 'cancelled': return '<span class="status status--cancel">取消</span>';
+    // 即时兑现成功：依 Figma「兑现完成」设计稿，不显示结算状态文字
+    case 'settled':   return b.result === 'cashout' ? '' : `<span class="status status--${b.result}">${RESULT_TEXT[b.result]}</span>`;
+  }
+}
+
+/* === 卡片钱款区（沿用现行字段） === */
+function moneyBox(b) {
+  if (b.status === 'booking')  return `<div class="bet-card__row"><span>预约投注额: <b>${money(b.stake)}</b></span></div>`;
+  if (b.status === 'expired')  return `<div class="bet-card__row"><span>预约投注额: <b>${money(b.stake)}</b></span></div>`;
+  if (b.status === 'waiting' || b.status === 'unsettled') {
+    const co = b.cashout && b.cashout !== 'none' ? `<span>即时兑现: <b>${money(b.cashoutAmt)}</b></span>` : '';
+    return `<div class="bet-card__row"><span>投注金额: <b>${money(b.stake)}</b></span><span>赢/输 <b class="bet-card__amount--orange">${money(b.toWin)}</b></span></div>${co}`;
+  }
+  // 即时兑现成功的单：加上「CashOut: 兑现金额」（依 Figma「兑现完成」设计稿）
+  const co = b.result === 'cashout' ? `<span>CashOut: <b>${money(b.cashoutAmt)}</b></span>` : '';
+  return `<div class="bet-card__row"><span>投注金额: <b>${money(b.stake)}</b></span><span>赢/输 <b class="bet-card__amount--orange">${money(b.winLoss)}</b></span></div>${co}`;
+}
+
+/* === 卡片时间行 === */
+function timeLines(b) {
+  const t = b.status === 'booking' || b.status === 'expired' ? '预约时间' : '投注时间';
+  let html = `<p class="bet-card__line">${t} ${b.betTime}</p>`;
+  if (b.settleTime) html += `<p class="bet-card__line">结算时间 ${b.settleTime}</p>`;
+  if (b.expireTime) html += `<p class="bet-card__line">失效时间 ${b.expireTime}</p>`;
+  return html;
+}
+
+/* === 3.8 兑现区 === */
+function cashoutArea(b) {
+  if (b.status !== 'unsettled' || !b.cashout || b.cashout === 'none') return '';
+  const f = state.flow[b.id];
+  let inner;
+  if (f === 'confirm') {
+    inner = `<div class="cashout__confirm"><p>确认进行即时兑现？</p>
+      <button class="cashout__no" data-act="no" data-id="${b.id}">否</button>
+      <button class="cashout__yes" data-act="yes" data-id="${b.id}">是</button></div>`;
+  } else if (typeof f === 'number') {
+    inner = `<button class="cashout__btn" disabled>兑现中… ${f}s</button>`;
+  } else if (b.cashout === 'closed') {
+    inner = `<button class="cashout__btn" disabled>即时兑现 ${money(b.cashoutAmt)}</button>`;
+  } else {
+    inner = `<button class="cashout__btn" data-act="cashout" data-id="${b.id}">⊙ 即时兑现 ${money(b.cashoutAmt)}</button>`;
+  }
+  return `<div class="cashout">${inner}</div>`;
+}
+
+/* === 画出一张卡片 === */
+function card(b, idx) {
+  const excluded = !inRange(b);
+  const tags = b.tags.map(t => `<span class="tag ${t === '预约' ? 'tag--booking' : 'tag--expired'}">${t}</span>`).join('');
+  const legs = b.legs ? `<ol class="bet-card__legs">${b.legs.map(l => `<li>${l}</li>`).join('')}</ol>` : '';
+  const print = b.print && b.status === 'unsettled' ? `<button class="bet-card__print" aria-label="打印注单">打 印</button>` : '';
+  const anno = (n, show) => show ? `` : '';
+  const booking = b.status === 'booking' ? `<div class="cashout"><button class="booking-cancel">取消预约</button></div>` : '';
+  return `
+  <li class="bet-card ${excluded ? 'bet-card--excluded' : ''}">
+    
+    ${excluded ? '' : ''}
+    <div class="bet-card__head">
+      <span class="bet-card__icon ${b.sport === '⚽' ? 'bet-card__icon--soccer' : ''}" aria-hidden="true">${b.sport}</span>
+      <span class="bet-card__type">${b.type}</span>
+      ${tags}
+    </div>
+    <div class="bet-card__body" style="position:relative">
+      
+      <div class="bet-card__row"><span class="bet-card__pick" title="${b.pick}">${b.pick}</span><span class="bet-card__odds">@${b.odds.toFixed(2)}</span></div>
+      <div class="bet-card__row"><span><span class="bet-card__market">${b.market}</span>　${b.play}　【 EU Odds 】</span>${print}</div>
+      ${legs}
+      ${b.league ? `<p class="bet-card__line bet-card__line--clamp">${b.league}</p>` : ''}
+      ${b.teams ? `<p class="bet-card__line bet-card__line--clamp">${b.teams}</p>` : ''}
+      ${timeLines(b)}
+      <div class="bet-card__row">
+        <span>订单号 <span class="bet-card__order">${b.id}</span><button class="bet-card__copy" aria-label="复制订单号">⧉</button></span>
+        <span style="position:relative">${(b.status === 'settled' || b.status === 'cancelled') && !excluded ? '' : ''}${statusBadge(b)}</span>
+      </div>
+    </div>
+    <div class="bet-card__money">${moneyBox(b)}</div>
+    ${booking}
+    ${cashoutArea(b)}
+  </li>`;
+}
+
+/* === 整页重画 === */
+function render() {
+  const list = visibleBets();
+  // 3.3 汇总一律以「完整列表」计算，不受「只显示即时兑现」勾选影响（v1.1 确认）
+  renderSummary(state.scene === 'empty' ? [] : BETS.filter(inRange));
+  const ul = document.getElementById('betList');
+  if (!list.length) {
+    ul.innerHTML = `<li class="empty"><div class="empty__art" aria-hidden="true">🗒️</div><p>暂无任何内容</p></li>`;
+  } else {
+    ul.innerHTML = list.map(card).join('');
+    const firstPrint = ul.querySelector('.bet-card__print');
+    if (firstPrint) firstPrint.insertAdjacentHTML('beforebegin', '<span style="position:relative"></span>');
+  }
+}
+
+/* === Toast === */
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('toast--show');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('toast--show'), 1800);
+}
+
+/* === 兑现流程（沿用现行规则，3.8） === */
+function startCountdown(id) {
+  const bet = BETS.find(b => b.id === id);
+  let sec = 3; state.flow[id] = sec; render();
+  const timer = setInterval(() => {
+    sec -= 1;
+    if (sec > 0) { state.flow[id] = sec; render(); return; }
+    clearInterval(timer); delete state.flow[id];
+    const result = 'success'; // 原型示意：兑现结果为成功
+    if (result === 'success') {
+      // 成功：同一张卡就地转为已结算，位置不变（仍依投注时间排序）
+      Object.assign(bet, { status:'settled', result:'cashout', settleTime:'2026/12/23 17:30:05',
+        valid: bet.stake, winLoss: +(bet.cashoutAmt - bet.stake).toFixed(2), print:false });
+      toast('即时兑现已完成');
+    } else {
+      if (result === 'closed') bet.cashout = 'closed';
+      toast('发生无预期错误，请重试');
+    }
+    render();
+  }, 1000);
+}
+
+/* === 事件绑定（集中管理） === */
+document.getElementById('betList').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-act]'); if (!btn) return;
+  const id = btn.dataset.id, act = btn.dataset.act;
+  if (act === 'cashout') { state.flow[id] = 'confirm'; render(); }
+  if (act === 'no') { delete state.flow[id]; render(); }
+  if (act === 'yes') {
+    const now = Date.now();
+    if (state.lastCashoutId && state.lastCashoutId !== id && now - state.lastCashoutAt < 2000) {
+      toast('请求太过频繁'); delete state.flow[id]; render(); return;
+    }
+    state.lastCashoutAt = now; state.lastCashoutId = id;
+    startCountdown(id);
+  }
+});
+document.getElementById('cashoutOnly').addEventListener('change', e => { state.cashoutOnly = e.target.checked; render(); });
+
+render();
+</script>
+</body>
+</html>
