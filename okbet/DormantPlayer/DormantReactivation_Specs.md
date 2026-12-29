@@ -89,7 +89,20 @@
 | 版面 | 与风控配置页其他区块样式相同：白底、灰色细框、圆角，左上蓝字标题 `沉睡用户风控触发`（上线不显示「新增」标签）。区块内两列，每列上方以细线分隔：<br>· 第 1 列：左侧栏位名称 `沉睡天数阈值`；中间为输入框＋单位 `天`，输入框下方灰字列点说明；右侧依序为 `保存` 按钮、开关＋文字 `开启`（位置同「触发风控审核条件配置」各条件）<br>· 第 2 列：左侧栏位名称 `触发交易类型`；中间为勾选框 `提款`，下方灰字说明<br>· `保存` 一并保存沉睡天数阈值与触发交易类型 |
 | 预设值 | 开关**关闭**；阈值 `180`；「提款」**已勾选**。（新功能预设关闭，由风控人员确认后自行开启） |
 | 文案长度 | 标题、说明文字依容器宽度自然换行，不截断。 |
-| 中英文案 | 中文为目前显示的文案；英文依需求截图：<br>· 标题：`沉睡用户风控触发` → `Dormant User Risk Trigger`<br>· 开关文字：`开启` → `Turn on`<br>· 栏位：`沉睡天数阈值` → `Inactivity Threshold`<br>· 单位：`天` → `days`<br>· 阈值说明：`（4 点列点说明）` → `The trigger will be activated if the player has no recorded login, betting activity, or transactions for more than the inactivity threshold.`<br>· 栏位：`触发交易类型` → `Qualifying Transaction Types`<br>· 选项：`提款` → `Withdrawal`<br>· 提款说明：`勾选后，沉睡用户的第一笔提款申请，将强制进入「提现风控审核」。` → `The trigger fires when a withdrawal occurs after the inactivity threshold.`<br>· 按钮：`保存` → `Save`<br>· 阈值说明的英文依截图只有上述一句（中文版为 4 点列点）；中英文皆为固定文案 |
+
+#### 中英文案对照
+
+| 位置 | 中文 | 英文 |
+|---|---|---|
+| 标题 | 沉睡用户风控触发 | Dormant User Risk Trigger |
+| 开关文字 | 开启 | Turn on |
+| 栏位 | 沉睡天数阈值 | Inactivity Threshold |
+| 单位 | 天 | days |
+| 阈值说明 | · 登录、投注、交易记录中，任一项连续超过沉睡天数阈值没有记录，即视为沉睡。<br>· 沉睡用户的第一笔提款，会自动进入「提现风控审核」。例：设定 180 天，用户连续 200 天没有登录，之后第一次申请提款即进入「提现风控审核」。<br>· 交易记录＝所有账变，包含充值、提款、后台加扣款、活动彩金、返水、派彩等。<br>· 只能输入 1～1825 的整数（最多 5 年）。 | · The trigger will be activated if the user has no recorded login, betting activity, or transactions for more than the inactivity threshold.<br>· A dormant user's first withdrawal will automatically go to Withdrawal risk control review. E.g., with the threshold set to 180 days, if a user has not logged in for 200 consecutive days, their first withdrawal request afterwards will go to Withdrawal risk control review.<br>· Transactions include all balance changes, such as deposits, withdrawals, manual adjustments, promotional bonuses, rebates and payouts.<br>· Only whole numbers from 1 to 1825 are allowed (up to 5 years). |
+| 栏位 | 触发交易类型 | Qualifying Transaction Types |
+| 选项 | 提款 | Withdrawal |
+| 提款说明 | 勾选后，沉睡用户的第一笔提款申请，将强制进入「提现风控审核」。 | The trigger fires when a withdrawal occurs after the inactivity threshold. |
+| 按钮 | 保存 | Save |
 
 #### 开关
 

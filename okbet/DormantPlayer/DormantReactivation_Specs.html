@@ -150,6 +150,10 @@ body.view-proto .proto-wide{margin-top:8px;}
 .chg-list{margin:14px 0 4px;padding-left:1.4em;font-size:14px;line-height:1.9;color:var(--text);}
 .chg-list li{margin:2px 0;}
 .chg-day + .chg-day{margin-top:22px;}
+
+/* 小标题（如「中英文案对照」「保存」）改用金色＋左侧色条，与表头灰字区隔 */
+.card-title{color:var(--gold2);letter-spacing:0;text-transform:none;}
+.card-title::before{content:'';width:3px;height:13px;background:var(--gold);border-radius:2px;flex:none;}
 </style>
 </head>
 <body>
@@ -266,8 +270,19 @@ body.view-proto .proto-wide{margin-top:8px;}
               <tr><td>说明文案（灰字）</td><td>输入框下方以列点显示，依序：<br><code>· 登录、投注、交易记录中，任一项连续超过沉睡天数阈值没有记录，即视为沉睡。</code><br><code>· 沉睡用户的第一笔提款，会自动进入「提现风控审核」。例：设定 180 天，用户连续 200 天没有登录，之后第一次申请提款即进入「提现风控审核」。</code><br><code>· 交易记录＝所有账变，包含充值、提款、后台加扣款、活动彩金、返水、派彩等。</code><br><code>· 只能输入 1～1825 的整数（最多 5 年）。</code><br>固定文案，不随输入值变动；每点依宽度自然换行，不截断。</td></tr>
               <tr><td>触发交易类型 *</td><td>· 勾选框，目前只有 <code>提款</code> 一项，预设勾选；保留勾选结构，方便之后扩充其他交易类型<br>· 说明文案：<code>勾选后，沉睡用户的第一笔提款申请，将强制进入「提现风控审核」。</code></td></tr>
               <tr><td>文案长度</td><td>标题、说明文字依容器宽度自然换行，不截断。</td></tr>
-              <tr><td>中英文案</td><td>中文为目前显示的文案；英文依需求截图：<br>· 标题：<code>沉睡用户风控触发</code> → <code>Dormant User Risk Trigger</code><br>· 开关文字：<code>开启</code> → <code>Turn on</code><br>· 栏位：<code>沉睡天数阈值</code> → <code>Inactivity Threshold</code><br>· 单位：<code>天</code> → <code>days</code><br>· 阈值说明：<code>（4 点列点说明）</code> → <code>The trigger will be activated if the player has no recorded login, betting activity, or transactions for more than the inactivity threshold.</code><br>· 栏位：<code>触发交易类型</code> → <code>Qualifying Transaction Types</code><br>· 选项：<code>提款</code> → <code>Withdrawal</code><br>· 提款说明：<code>勾选后，沉睡用户的第一笔提款申请，将强制进入「提现风控审核」。</code> → <code>The trigger fires when a withdrawal occurs after the inactivity threshold.</code><br>· 按钮：<code>保存</code> → <code>Save</code><br>· 阈值说明的英文依截图只有上述一句（中文版为 4 点列点）；中英文皆为固定文案</td></tr>
             </table>
+            <div class="card-title" style="margin-top:16px">中英文案对照</div>
+            <table class="data-table"><thead><tr><th style="white-space:nowrap;width:1%">位置</th><th>中文</th><th>英文</th></tr></thead><tbody>
+              <tr><td style="white-space:nowrap">标题</td><td>沉睡用户风控触发</td><td>Dormant User Risk Trigger</td></tr>
+              <tr><td style="white-space:nowrap">开关文字</td><td>开启</td><td>Turn on</td></tr>
+              <tr><td style="white-space:nowrap">栏位</td><td>沉睡天数阈值</td><td>Inactivity Threshold</td></tr>
+              <tr><td style="white-space:nowrap">单位</td><td>天</td><td>days</td></tr>
+              <tr><td style="white-space:nowrap">阈值说明</td><td>· 登录、投注、交易记录中，任一项连续超过沉睡天数阈值没有记录，即视为沉睡。<br>· 沉睡用户的第一笔提款，会自动进入「提现风控审核」。例：设定 180 天，用户连续 200 天没有登录，之后第一次申请提款即进入「提现风控审核」。<br>· 交易记录＝所有账变，包含充值、提款、后台加扣款、活动彩金、返水、派彩等。<br>· 只能输入 1～1825 的整数（最多 5 年）。</td><td>· The trigger will be activated if the user has no recorded login, betting activity, or transactions for more than the inactivity threshold.<br>· A dormant user's first withdrawal will automatically go to Withdrawal risk control review. E.g., with the threshold set to 180 days, if a user has not logged in for 200 consecutive days, their first withdrawal request afterwards will go to Withdrawal risk control review.<br>· Transactions include all balance changes, such as deposits, withdrawals, manual adjustments, promotional bonuses, rebates and payouts.<br>· Only whole numbers from 1 to 1825 are allowed (up to 5 years).</td></tr>
+              <tr><td style="white-space:nowrap">栏位</td><td>触发交易类型</td><td>Qualifying Transaction Types</td></tr>
+              <tr><td style="white-space:nowrap">选项</td><td>提款</td><td>Withdrawal</td></tr>
+              <tr><td style="white-space:nowrap">提款说明</td><td>勾选后，沉睡用户的第一笔提款申请，将强制进入「提现风控审核」。</td><td>The trigger fires when a withdrawal occurs after the inactivity threshold.</td></tr>
+              <tr><td style="white-space:nowrap">按钮</td><td>保存</td><td>Save</td></tr>
+            </tbody></table>
             <div class="card-title" style="margin-top:16px">保存</div>
             <table class="data-table"><thead><tr><th>情境</th><th>结果</th></tr></thead><tbody>
               <tr><td>阈值空白</td><td>输入框红框，下方红字 <code>请输入沉睡天数阈值</code>，不保存</td></tr>
