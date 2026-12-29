@@ -305,12 +305,12 @@ label.chk input{accent-color:var(--primary);}
           <div class="rr rr--top">
             <label class="rr__label" for="fDays">沉睡天数阈值</label>
             <div class="rr__body">
-              <div class="rr__inline"><input class="ri" id="fDays" inputmode="numeric" value="180" autocomplete="off"><span>天</span></div>
+              <div class="rr__inline"><input class="ri" id="fDays" inputmode="numeric" maxlength="4" value="180" autocomplete="off"><span>天</span></div>
               <ul class="rr__hint">
-                <li>登录、投注、交易记录中，任一项连续超过 <b id="daysEcho">180</b> 天没有记录，即视为沉睡。</li>
+                <li>登录、投注、交易记录中，任一项连续超过沉睡天数阈值没有记录，即视为沉睡。</li>
                 <li>沉睡用户的第一笔提款，会自动进入「提现风控审核」。例：设定 180 天，用户连续 200 天没有登录，之后第一次申请提款即进入「提现风控审核」。</li>
                 <li>交易记录＝所有账变，包含充值、提款、后台加扣款、活动彩金、返水、派彩等。</li>
-                <li>只能输入大于等于 1 的整数。</li>
+                <li>只能输入 1～1825 的整数（最多 5 年）。</li>
               </ul>
               <p class="rr__err" id="errDays" role="alert"></p>
             </div>
@@ -328,7 +328,6 @@ label.chk input{accent-color:var(--primary);}
           </div>
         </form>
       </section>
-      <p class="mini-note">· 区块样式与排列依现行后台「系统参数管理 › 风控配置」；灰色「不异动」标签为规格标示，上线不显示。<br>· 「保存」一并保存沉睡天数阈值与触发交易类型；开关点击即生效。</p>
     </section>
 
 <!-- ============ B2 提现风控审核 ============ -->
@@ -400,7 +399,6 @@ $('#swDm').addEventListener('change',()=>toast('操作成功'));
 const days=$('#fDays');
 days.addEventListener('input',()=>{
   days.value=days.value.replace(/\D/g,'');
-  $('#daysEcho').textContent=days.value||'—';
   days.classList.remove('is-error'); $('#errDays').textContent='';
 });
 $('#fWd').addEventListener('change',()=>{ $('#errWd').textContent=''; });
@@ -410,11 +408,11 @@ $('#formDm').addEventListener('submit',e=>{
   e.preventDefault();
   let ok=true; const v=days.value.trim();
   if(v===''){ $('#errDays').textContent='请输入沉睡天数阈值'; ok=false; }
-  else if(+v<1){ $('#errDays').textContent='沉睡天数阈值需为大于等于 1 的整数'; ok=false; }
+  else if(+v<1||+v>1825){ $('#errDays').textContent='沉睡天数阈值需为 1～1825 的整数'; ok=false; }
   days.classList.toggle('is-error',!ok);
   if(!$('#fWd').checked){ $('#errWd').textContent='请至少勾选一种触发交易类型'; ok=false; }
   if(!ok) return;
-  days.value=String(+v); $('#daysEcho').textContent=days.value;
+  days.value=String(+v);
   toast('保存成功');
 });
 
