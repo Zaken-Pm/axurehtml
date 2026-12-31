@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>首存7日签到 · 前台原型 (H5) v1.2</title>
+<title>首存7日签到 · 前台原型 (H5) v1.3</title>
 <style>
 /* =====================================================================
-   首存7日签到 前台原型（H5）v1.2
+   首存7日签到 前台原型（H5）v1.3
    —— 依后台原型 FD7DSignIn_Backend.html 的配置项规划前台画面：
       首页签到入口、存款成功提示、活动落地页。
    —— 视觉：夕阳霓虹渐层＋棕榈剪影＋粗体大标题的复古度假风（只取氛围，不使用任何游戏的标志、名称、角色）。
@@ -201,7 +201,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--c-teal);outlin
        ================================================================ -->
   <aside class="panel" aria-label="原型情境切换面板">
     <h1>首存7日签到 · 前台原型（H5）</h1>
-    <p class="panel__ver">v1.2 · 2026-12-31</p>
+    <p class="panel__ver">v1.3 · 2026-12-31</p>
 
     <h2>语言</h2>
     <div class="panel__row"><span>前台文案</span>
@@ -360,7 +360,7 @@ const T={
     stSigned:'Checked in',stNot:'Not checked in',stExpired:'Expired',stKyc:'KYC required',
     th:th=>`Bet ≥ ₱${th}`,turnover:x=>`${x}x turnover`,
     entryDesc:(n,c,th)=>`Day ${n}/7 · ₱${c.toFixed(2)} / ₱${th}`,entryDone:n=>`Day ${n}/7 · Checked in today`,entryClaim:n=>`Day ${n}/7 · Reward ready to claim`,
-    okTitle:'Check-in successful!',okGot:a=>`You got ₱${a}`,okDay7:'Complete 5x turnover before withdrawal.',
+    okTitle:'Newbie Sign-in Reward',okGot:a=>`Check-in successful! You got ₱${a}.`,okDay7:'Complete 5x turnover before withdrawal.',
     hint:'This claim is currently unavailable. Please contact Customer Support.',toKyc:'Go to KYC verification',toGame:'Go to games',
     rules:c=>[
       'Players who make their first deposit (any amount) during the event period can join. Each account can join once.',
@@ -385,7 +385,7 @@ const T={
     stSigned:'已签',stNot:'未签',stExpired:'已过期',stKyc:'待完成 KYC',
     th:th=>`投注 ≥ ₱${th}`,turnover:x=>`${x} 倍流水`,
     entryDesc:(n,c,th)=>`第 ${n}/7 天 · ₱${c.toFixed(2)} / ₱${th}`,entryDone:n=>`第 ${n}/7 天 · 今日已签到`,entryClaim:n=>`第 ${n}/7 天 · 有奖励待领取`,
-    okTitle:'签到成功！',okGot:a=>`获得 ₱${a}`,okDay7:'需完成 5 倍流水才能提款。',
+    okTitle:'Newbie Sign-in Reward',okGot:a=>`签到成功，获得 ₱${a}`,okDay7:'需完成 5 倍流水才能提款。',
     hint:'目前无法领取，请联系客服。',toKyc:'前往 KYC 验证',toGame:'前往游戏大厅',
     rules:c=>[
       '活动期间完成首存（任意金额）的玩家即可参加，每个账号只能参加一次。',
@@ -507,7 +507,8 @@ function toast(msg){const el=$('#toast'); el.textContent=msg; el.classList.add('
 function showOk(n){
   const L=t(), d=DAYS[n-1];
   $('#mOkTitle').textContent=L.okTitle; $('#mOkAmt').textContent=`₱${d.amt}`;
-  $('#mOkNote').textContent=n===7?L.okDay7:L.okGot(d.amt);
+  /* 内文：签到成功，获得 ₱X；第 7 天另外加注 5 倍流水 */
+  $('#mOkNote').innerHTML=L.okGot(d.amt)+(n===7?'<br>'+L.okDay7:'');
   $('#mOk').classList.add('is-open');
 }
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.mask').classList.remove('is-open')));
