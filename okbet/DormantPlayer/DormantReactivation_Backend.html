@@ -317,15 +317,6 @@ label.chk input{accent-color:var(--primary);}
             <div class="rr__save"><button class="rb-btn" type="submit">保存</button></div>
             <label class="rr__sw"><span class="esw"><input type="checkbox" id="swDm" aria-label="沉睡用户风控触发开关"><span class="esw__core"></span></span><span class="esw__txt">开启</span></label>
           </div>
-          <div class="rr rr--top">
-            <span class="rr__label" id="lblWd">触发交易类型</span>
-            <div class="rr__body" role="group" aria-labelledby="lblWd">
-              <label class="rchk"><input type="checkbox" id="fWd" checked> 提款</label>
-              <p class="rr__hint rr__hint--p">勾选后，沉睡用户的第一笔提款申请，将强制进入「提现风控审核」。</p>
-              <p class="rr__err" id="errWd" role="alert"></p>
-            </div>
-            <div class="rr__save"></div><div class="rr__sw"></div>
-          </div>
         </form>
       </section>
     </section>
@@ -401,7 +392,6 @@ days.addEventListener('input',()=>{
   days.value=days.value.replace(/\D/g,'');
   days.classList.remove('is-error'); $('#errDays').textContent='';
 });
-$('#fWd').addEventListener('change',()=>{ $('#errWd').textContent=''; });
 
 /* ---------- B1 保存：检查格式 ---------- */
 $('#formDm').addEventListener('submit',e=>{
@@ -410,7 +400,6 @@ $('#formDm').addEventListener('submit',e=>{
   if(v===''){ $('#errDays').textContent='请输入沉睡天数阈值'; ok=false; }
   else if(+v<1||+v>1825){ $('#errDays').textContent='沉睡天数阈值需为 1～1825 的整数'; ok=false; }
   days.classList.toggle('is-error',!ok);
-  if(!$('#fWd').checked){ $('#errWd').textContent='请至少勾选一种触发交易类型'; ok=false; }
   if(!ok) return;
   days.value=String(+v);
   toast('保存成功');
