@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>首存7日签到 · 前台原型 (H5) v1.2</title>
+<style>
+/* =====================================================================
+   首存7日签到 前台原型（H5）v1.2
+   —— 依后台原型 FD7DSignIn_Backend.html 的配置项规划前台画面：
+      首页签到入口、存款成功提示、活动落地页。
+   —— 视觉：夕阳霓虹渐层＋棕榈剪影＋粗体大标题的复古度假风（只取氛围，不使用任何游戏的标志、名称、角色）。
+   —— 版面：左侧「情境切换面板」（评审用，不属于前台画面）＋右侧手机画面 390 × 844。
+   ===================================================================== */
+
+/* === Design Tokens（设计变数：颜色、间距统一在这里改） === */
+:root{
+  --c-page:#120a1f;                          /* 原型外层底色 */
+  --c-panel:#1d1530; --c-panel-2:#2a2044;    /* 左侧面板 */
+  --c-night:#14092a; --c-night-2:#1f1040;    /* 手机深色底（夜空紫） */
+  --c-card:rgba(255,255,255,.07); --c-line:rgba(255,255,255,.12);
+  --c-text:#ffffff; --c-text-2:#e5d9ff; --c-text-3:#b9a8e0;
+  --c-pink:#ff3d8b; --c-orange:#ff9a3c; --c-sun:#ffd166;   /* 夕阳三色 */
+  --c-teal:#2de2e6; --c-violet:#7b2ff7;                   /* 霓虹点缀 */
+  --c-green:#3ddc84; --c-red:#ff5470; --c-grey:#8a7fa8;
+  --sunset:linear-gradient(180deg,#2b0f54 0%,#7b2ff7 28%,#ff3d8b 62%,#ff9a3c 86%,#ffd166 100%);
+  --neon:linear-gradient(90deg,var(--c-pink),var(--c-orange));
+  --font:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --font-display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;  /* 粗体窄字大标题 */
+  --radius:14px; --radius-s:10px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}   /* 有 hidden 属性就一定隐藏（避免被 display:flex 盖掉） */
+html{font-size:16px;}
+body{margin:0;font-family:var(--font);background:var(--c-page);color:var(--c-text);line-height:1.5;}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none;}
+button:focus-visible,select:focus-visible{outline:2px solid var(--c-teal);outline-offset:2px;}
+
+/* === Layout：左面板＋右手机 === */
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:var(--sp-5);max-width:1100px;margin:0 auto;padding:var(--sp-5) var(--sp-4);}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr);}.stage{order:-1;}}
+
+/* === 情境切换面板（评审用） === */
+.panel{background:var(--c-panel);border-radius:var(--radius);padding:var(--sp-4);font-size:13px;color:#e9e3f7;align-self:start;position:sticky;top:var(--sp-4);}
+@media (max-width:860px){.panel{position:static;}}
+.panel h1{font-size:16px;margin:0 0 2px;}
+.panel__ver{color:#a99cc9;margin:0 0 var(--sp-3);font-size:12px;}
+.panel h2{font-size:13px;margin:var(--sp-4) 0 var(--sp-2);color:var(--c-sun);border-left:3px solid var(--c-sun);padding-left:6px;}
+.panel__row{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:8px;}
+.panel__row > span{flex:0 0 96px;color:#cfc4ea;}
+.panel__row select{flex:1;min-width:0;background:var(--c-panel-2);color:#fff;border:1px solid #4d3f73;border-radius:6px;padding:6px 8px;font-size:13px;}
+.seg{display:flex;flex:1;background:var(--c-panel-2);border-radius:8px;padding:3px;gap:3px;}
+.seg button{flex:1;padding:6px 4px;border-radius:6px;font-size:13px;color:#cfc4ea;}
+.seg button[aria-pressed="true"]{background:var(--neon);color:#fff;font-weight:700;}
+
+/* === 手机外框 === */
+.stage{display:flex;justify-content:center;}
+.phone{width:390px;max-width:100%;height:844px;border-radius:36px;border:10px solid #05020c;background:var(--c-night);position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.screen{position:absolute;inset:0;overflow-y:auto;display:none;background:var(--c-night);}
+.screen.is-active{display:block;}
+
+/* === App 顶部列（落地页／存款结果页共用） === */
+.appbar{position:sticky;top:0;z-index:5;height:52px;display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3);background:rgba(20,9,42,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--c-line);}
+.appbar__back{width:36px;height:36px;font-size:22px;line-height:1;}
+.appbar__title{flex:1;text-align:center;font-weight:700;font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.appbar__sp{width:36px;}
+
+/* === 通用元件 === */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;font-weight:800;font-size:14px;padding:10px 18px;letter-spacing:.3px;}
+.btn--neon{background:var(--neon);color:#fff;box-shadow:0 0 14px rgba(255,61,139,.55);}
+.btn--neon:hover{filter:brightness(1.08);}
+.btn--neon:active{transform:translateY(1px);}
+.btn--ghost{border:1px solid var(--c-teal);color:var(--c-teal);}
+.btn--block{width:100%;padding:13px;}
+.btn--sm{padding:6px 12px;font-size:12px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+.dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--c-red);box-shadow:0 0 0 2px var(--c-night);}
+
+/* === 夕阳主视觉（棕榈用 SVG 剪影，纯装饰） === */
+.hero{position:relative;background:var(--sunset);padding:26px var(--sp-4) 84px;overflow:hidden;text-align:center;}
+.hero::before{content:"";position:absolute;left:50%;bottom:-120px;width:300px;height:300px;transform:translateX(-50%);border-radius:50%;
+  background:repeating-linear-gradient(180deg,#ffd166 0 14px,transparent 14px 22px);opacity:.55;}   /* 条纹落日 */
+.hero__palm{position:absolute;bottom:0;width:120px;height:170px;fill:#1a0733;opacity:.9;}
+.hero__palm--l{left:-18px;} .hero__palm--r{right:-18px;transform:scaleX(-1);}
+.hero__title{position:relative;margin:10px 0 4px;font-family:var(--font-display);font-size:44px;line-height:1;letter-spacing:1px;text-transform:uppercase;color:#fff;
+  text-shadow:3px 3px 0 #2b0f54,0 0 18px rgba(255,61,139,.8);}
+.hero__sub{position:relative;margin:0;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4);}
+.hero__sub b{color:var(--c-sun);}
+
+/* === 今日卡 === */
+.today{position:relative;margin:-50px var(--sp-4) 0;background:linear-gradient(160deg,#2a1158,#1a0b38);border:1px solid rgba(255,61,139,.45);border-radius:var(--radius);padding:var(--sp-4);box-shadow:0 10px 30px rgba(0,0,0,.45);}
+.today__head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);}
+.today__day{font-family:var(--font-display);font-size:24px;letter-spacing:1px;margin:0;}
+.today__day em{font-style:normal;color:var(--c-pink);}
+.today__cd{font-size:12px;color:var(--c-text-3);white-space:nowrap;}
+.today__cd b{color:var(--c-teal);font-variant-numeric:tabular-nums;}
+.today__goal{margin:6px 0 10px;font-size:13px;color:var(--c-text-2);}
+.today__goal b{color:#fff;}
+.bar{height:12px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;}
+.bar__fill{height:100%;background:var(--neon);border-radius:999px;box-shadow:0 0 10px rgba(255,154,60,.8);transition:width .4s;}
+.today__meta{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:12px;color:var(--c-text-3);margin-top:6px;}
+.today__act{margin-top:var(--sp-3);}
+.today__done{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:800;color:var(--c-green);font-size:15px;}
+
+/* === KYC 提示条 === */
+.kyc{margin:var(--sp-3) var(--sp-4) 0;display:flex;align-items:center;gap:var(--sp-3);background:rgba(45,226,230,.1);border:1px solid rgba(45,226,230,.55);border-radius:var(--radius-s);padding:10px 12px;font-size:13px;color:#dffcfd;}
+.kyc p{margin:0;flex:1;}
+
+/* === 7 天进度 === */
+.sec{margin:var(--sp-5) var(--sp-4) 0;}
+.sec__title{font-family:var(--font-display);font-size:22px;letter-spacing:1px;margin:0 0 var(--sp-3);text-transform:uppercase;}
+.sec__title span{background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.dcard{position:relative;border-radius:var(--radius-s);background:var(--c-card);border:1px solid var(--c-line);padding:10px 6px 8px;text-align:center;min-height:118px;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.dcard__n{font-size:12px;font-weight:700;color:var(--c-text-3);letter-spacing:.5px;}
+.dcard__amt{font-family:var(--font-display);font-size:24px;line-height:1.1;}
+.dcard__th{font-size:11px;color:var(--c-text-3);}
+.dcard__st{margin-top:auto;font-size:12px;font-weight:700;}
+.dcard--today{border-color:var(--c-pink);box-shadow:0 0 0 1px var(--c-pink),0 0 14px rgba(255,61,139,.45);}
+.dcard--signed .dcard__st{color:var(--c-green);}
+.dcard--expired{opacity:.5;}
+.dcard--expired .dcard__st{color:var(--c-grey);}
+.dcard--pending .dcard__st{color:var(--c-text-2);}
+/* 第 7 天：横跨整行、放大突出 */
+.dcard--big{grid-column:1 / -1;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;min-height:96px;padding:12px 14px;
+  background:linear-gradient(120deg,rgba(123,47,247,.55),rgba(255,61,139,.55) 60%,rgba(255,154,60,.6));border:1px solid rgba(255,209,102,.7);}
+.dcard--big .dcard__amt{font-size:44px;color:var(--c-sun);text-shadow:2px 2px 0 #2b0f54;}
+.dcard__col{display:flex;flex-direction:column;gap:2px;}
+
+/* === 规则 === */
+.rules{font-size:13px;color:var(--c-text-2);}
+.rules ol{margin:0;padding-left:18px;}
+.rules li{margin-bottom:8px;}
+.rtbl{width:100%;border-collapse:collapse;margin:6px 0 2px;font-size:12px;}
+.rtbl th,.rtbl td{border:1px solid var(--c-line);padding:5px 4px;text-align:center;}
+.rtbl th{background:rgba(255,255,255,.08);color:#fff;}
+.rtbl tr:last-child td{color:var(--c-sun);font-weight:700;}
+.foot-sp{height:28px;}
+
+/* === 首页（只画到签到入口所需的结构，其余为示意） === */
+.home-top{display:flex;align-items:center;gap:var(--sp-2);padding:10px var(--sp-3);background:#0f0722;border-bottom:1px solid var(--c-line);}
+.home-logo{width:72px;height:28px;border-radius:6px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:11px;color:var(--c-text-3);}
+.home-bal{margin-left:auto;font-size:13px;font-weight:700;}
+.home-banner{margin:var(--sp-3);height:150px;border-radius:var(--radius);background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--c-text-3);font-size:12px;}
+.entry{color:inherit;text-decoration:none;position:relative;margin:0 var(--sp-3);border-radius:var(--radius);overflow:hidden;background:var(--sunset);padding:12px 14px;display:flex;align-items:center;gap:var(--sp-3);border:1px solid rgba(255,209,102,.6);}
+.entry__txt{flex:1;min-width:0;}
+.entry__ttl{margin:0;font-family:var(--font-display);font-size:22px;letter-spacing:1px;text-transform:uppercase;text-shadow:2px 2px 0 #2b0f54;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.entry__desc{margin:0;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.entry .bar{height:8px;margin-top:6px;background:rgba(20,9,42,.4);}
+.entry__btn{position:relative;flex:0 0 auto;}
+.home-cats{display:flex;gap:8px;padding:var(--sp-3);overflow-x:auto;}
+.home-cats span{flex:0 0 auto;font-size:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--c-text-2);}
+.home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 var(--sp-3) 90px;}
+.home-grid span{aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.07);display:grid;place-items:center;font-size:11px;color:var(--c-text-3);}
+#scrHome.is-active{display:flex;flex-direction:column;}
+.tabbar{margin-top:auto;position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#0f0722;border-top:1px solid var(--c-line);padding:8px 0 10px;font-size:11px;color:var(--c-text-3);text-align:center;}
+.tabbar b{color:#fff;}
+
+/* === 存款成功页 === */
+.dep{padding:var(--sp-5) var(--sp-4);text-align:center;}
+.dep__ok{width:64px;height:64px;margin:6px auto 10px;border-radius:50%;display:grid;place-items:center;background:rgba(61,220,132,.15);color:var(--c-green);font-size:34px;font-weight:900;}
+.dep h2{margin:0;font-size:20px;}
+.dep__amt{margin:6px 0 16px;font-size:30px;font-weight:800;}
+.dep dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;text-align:left;font-size:13px;margin:0 0 var(--sp-4);padding:var(--sp-3);border-radius:var(--radius-s);background:var(--c-card);}
+.dep dt{color:var(--c-text-3);} .dep dd{margin:0;text-align:right;}
+.dep__evt{border-radius:var(--radius);overflow:hidden;background:var(--sunset);padding:16px;text-align:center;margin-bottom:var(--sp-4);border:1px solid rgba(255,209,102,.6);}
+.dep__evt h3{margin:0 0 4px;font-family:var(--font-display);font-size:26px;letter-spacing:1px;text-transform:uppercase;text-shadow:2px 2px 0 #2b0f54;}
+.dep__evt p{margin:0 0 12px;font-size:13px;font-weight:700;}
+
+/* === 弹窗与提示 === */
+.mask{position:absolute;inset:0;z-index:30;background:rgba(10,4,22,.72);display:none;align-items:center;justify-content:center;padding:var(--sp-5);}
+.mask.is-open{display:flex;}
+.modal{width:100%;max-width:320px;border-radius:var(--radius);background:linear-gradient(170deg,#2a1158,#1a0b38);border:1px solid rgba(255,61,139,.55);padding:var(--sp-5) var(--sp-4) var(--sp-4);text-align:center;box-shadow:0 0 30px rgba(255,61,139,.35);}
+.modal__big{font-family:var(--font-display);font-size:48px;line-height:1;color:var(--c-sun);text-shadow:3px 3px 0 #2b0f54;margin:6px 0;}
+.modal h3{margin:0;font-size:17px;}
+.modal p{margin:8px 0 0;font-size:13px;color:var(--c-text-2);}
+.modal .btn{margin-top:var(--sp-4);}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;max-width:86%;background:rgba(0,0,0,.88);color:#fff;font-size:13px;padding:8px 14px;border-radius:20px;text-align:center;display:none;}
+.toast.is-show{display:block;}
+@media (prefers-reduced-motion:reduce){.bar__fill{transition:none;}}
+/* === 悬浮规则按钮＋规则弹窗 === */
+.fab-rules{position:absolute;right:10px;top:96px;z-index:20;display:none;flex-direction:column;align-items:center;gap:3px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.8px;text-shadow:0 1px 3px rgba(0,0,0,.6);}
+.fab-rules__ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--sunset);border:2px solid #fff;box-shadow:0 0 0 2px var(--c-pink),0 0 14px rgba(255,61,139,.7);}
+.fab-rules__ico svg{width:24px;height:24px;color:#fff;}
+.fab-rules:active .fab-rules__ico{transform:scale(.95);}
+.fab-rules.is-show{display:flex;}
+.modal--rules{max-width:340px;max-height:58%;display:flex;flex-direction:column;padding:0;text-align:left;}
+.modal__head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--c-line);}
+.modal__head h3{font-family:var(--font-display);font-size:22px;letter-spacing:1px;text-transform:uppercase;}
+.modal__x{width:32px;height:32px;font-size:16px;color:var(--c-text-3);}
+.modal__body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 16px;}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ================================================================
+       左侧：情境切换面板（评审用，不是前台画面）
+       每个选项都对应后台原型的配置项或玩家当下的状态
+       ================================================================ -->
+  <aside class="panel" aria-label="原型情境切换面板">
+    <h1>首存7日签到 · 前台原型（H5）</h1>
+    <p class="panel__ver">v1.2 · 2026-12-31</p>
+
+    <h2>语言</h2>
+    <div class="panel__row"><span>前台文案</span>
+      <div class="seg" role="group" aria-label="语言"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="zh" aria-pressed="false">中文</button></div></div>
+
+    <h2>画面</h2>
+    <div class="panel__row"><span>查看画面</span>
+      <select data-ctl="screen"><option value="home">首页签到入口</option><option value="deposit">首存成功页</option><option value="landing" selected>活动落地页</option></select></div>
+
+    <h2>后台配置</h2>
+    <div class="panel__row"><span>发放方式</span>
+      <select data-ctl="claim"><option value="auto">自动发放</option><option value="manual">手动领取</option></select></div>
+    <div class="panel__row"><span>隔日补领</span>
+      <select data-ctl="backfill"><option value="off">关闭</option><option value="on">开启</option></select></div>
+    <div class="panel__row"><span>是否需 KYC</span>
+      <select data-ctl="kycReq"><option value="yes">是</option><option value="no">否</option></select></div>
+
+    <h2>玩家状态</h2>
+    <div class="panel__row"><span>今天是</span>
+      <select data-ctl="day"><option value="1">第 1 天（首存当天）</option><option value="2">第 2 天</option><option value="3" selected>第 3 天</option><option value="4">第 4 天</option><option value="5">第 5 天</option><option value="6">第 6 天</option><option value="7">第 7 天</option><option value="end">周期已结束</option></select></div>
+    <div class="panel__row"><span>今日投注</span>
+      <select data-ctl="bet"><option value="progress">未达门槛</option><option value="reached">已达门槛</option></select></div>
+    <div class="panel__row"><span>KYC 状态</span>
+      <select data-ctl="kycDone"><option value="yes">已完成</option><option value="no">未完成</option></select></div>
+    <div class="panel__row"><span>风控结果</span>
+      <select data-ctl="risk"><option value="none">未触发</option><option value="reject">触发（自动拒绝）</option><option value="review">触发（人工审核）</option></select></div>
+  </aside>
+
+  <!-- ================================================================
+       右侧：手机画面
+       ================================================================ -->
+  <div class="stage">
+    <div class="phone" id="phone">
+
+      <!-- ===== 首页（签到入口） ===== -->
+      <section class="screen" id="scrHome" aria-label="首页">
+        <header class="home-top"><span class="home-logo">LOGO</span><span class="home-bal">₱520.00</span><button class="btn btn--neon btn--sm" data-i18n="deposit">Deposit</button></header>
+        <div class="home-banner">750 × 360 Banner</div>
+        <!-- 签到入口：首存成功后显示，周期结束后隐藏 -->
+        <a class="entry" id="entry" href="#" aria-describedby="entryDesc">
+          <div class="entry__txt">
+            <p class="entry__ttl" data-i18n="entryTitle">7-Day Check-in</p>
+            <p class="entry__desc" id="entryDesc"></p>
+            <div class="bar" aria-hidden="true"><div class="bar__fill" id="entryBar"></div></div>
+          </div>
+          <span class="entry__btn"><span class="btn btn--sm" style="background:#14092a" data-i18n="go">GO</span><span class="dot" id="entryDot" hidden></span></span>
+        </a>
+        <nav class="home-cats" aria-label="游戏分类（示意）"><span>Hot</span><span>Slots</span><span>Live</span><span>Sports</span><span>Fishing</span></nav>
+        <div class="home-grid" aria-hidden="true"><span>Game</span><span>Game</span><span>Game</span><span>Game</span><span>Game</span><span>Game</span></div>
+        <nav class="tabbar" aria-label="底部导航（示意）"><b>Home</b><span>Rewards</span><span>Deposit</span><span>Tourney</span><span>My</span></nav>
+      </section>
+
+      <!-- ===== 首存成功页 ===== -->
+      <section class="screen" id="scrDeposit" aria-label="存款成功">
+        <header class="appbar"><button class="appbar__back" aria-label="返回">‹</button><h1 class="appbar__title" data-i18n="depTitle">Deposit</h1><span class="appbar__sp"></span></header>
+        <div class="dep">
+          <div class="dep__ok" aria-hidden="true">✓</div>
+          <h2 data-i18n="depOk">Deposit Successful</h2>
+          <p class="dep__amt">₱500.00</p>
+          <dl><dt data-i18n="depMethod">Method</dt><dd>GCash</dd><dt data-i18n="depTime">Time</dt><dd>2027-01-05 13:58:20</dd><dt data-i18n="depOrder">Order No.</dt><dd>D2027010513582001</dd></dl>
+          <!-- 首存（活动时间内）成功才出现 -->
+          <div class="dep__evt">
+            <h3 data-i18n="depEvtTitle">Check-in Started!</h3>
+            <p data-i18n="depEvtDesc">Your 7-Day Check-in has started. Bet daily to collect up to ₱40.</p>
+            <button class="btn btn--neon" data-go="landing" data-i18n="view">View</button>
+          </div>
+          <button class="btn btn--ghost btn--block" data-go="home" data-i18n="done">Done</button>
+        </div>
+      </section>
+
+      <!-- ===== 活动落地页 ===== -->
+      <section class="screen" id="scrLanding" aria-label="活动落地页">
+        <header class="appbar"><button class="appbar__back" data-go="home" aria-label="返回">‹</button><h1 class="appbar__title" data-i18n="pageTitle">First Deposit 7-Day Check-in</h1><span class="appbar__sp"></span></header>
+
+        <div class="hero">
+          <svg class="hero__palm hero__palm--l" viewBox="0 0 120 170" aria-hidden="true"><path d="M58 170c4-40 6-80 2-118l6-1c5 38 3 79-2 119zM62 52C40 30 14 28 0 40c20-4 38 2 56 16-22-6-42 0-52 16 18-10 38-12 56-6-12 6-22 18-24 34 10-14 24-24 38-28 4 14 2 28-6 40 14-10 20-26 18-42 14 6 26 18 30 34 4-20-8-38-26-46 18-2 34 4 46 18-4-20-24-32-46-30 12-10 30-14 46-10-14-12-36-12-52 0 2-14 12-26 26-32-18 0-32 10-38 26z"/></svg>
+          <svg class="hero__palm hero__palm--r" viewBox="0 0 120 170" aria-hidden="true"><path d="M58 170c4-40 6-80 2-118l6-1c5 38 3 79-2 119zM62 52C40 30 14 28 0 40c20-4 38 2 56 16-22-6-42 0-52 16 18-10 38-12 56-6-12 6-22 18-24 34 10-14 24-24 38-28 4 14 2 28-6 40 14-10 20-26 18-42 14 6 26 18 30 34 4-20-8-38-26-46 18-2 34 4 46 18-4-20-24-32-46-30 12-10 30-14 46-10-14-12-36-12-52 0 2-14 12-26 26-32-18 0-32 10-38 26z"/></svg>
+          <h2 class="hero__title" data-i18n="heroTitle">7-Day<br>Check-in</h2>
+          <p class="hero__sub" data-i18n-html="heroSub">Bet daily · Collect up to <b>₱40</b></p>
+        </div>
+
+        <!-- 今日卡：今天第几天、门槛进度、动作 -->
+        <article class="today" id="today" aria-live="polite"></article>
+
+        <!-- KYC 提示条：后台「是否需 KYC 验证＝是」且玩家未完成 KYC 时显示 -->
+        <div class="kyc" id="kycBar" hidden><p data-i18n="kycBar">Complete KYC to receive check-in rewards.</p><button class="btn btn--ghost btn--sm" data-act="kyc" data-i18n="verify">Verify</button></div>
+
+        <!-- 7 天进度 -->
+        <section class="sec" aria-labelledby="ttlDays">
+          <h2 class="sec__title" id="ttlDays"><span data-i18n="daysTitle">Your 7 Days</span></h2>
+          <div class="days" id="days"></div>
+        </section>
+
+        <div class="foot-sp"></div>
+      </section>
+
+      <!-- 悬浮按钮：活动规则（参照测试站活动页右侧 RULES 按钮；落地页才显示，卷动时固定不动） -->
+      <button class="fab-rules" id="fabRules" aria-haspopup="dialog" aria-controls="mRules">
+        <span class="fab-rules__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v11a3 3 0 0 1-3 3H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 20a2 2 0 0 0 2-2V6a2 2 0 1 0-4 0v2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 9h6M10 13h6M10 17h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span data-i18n="rulesBtn">RULES</span>
+      </button>
+      <!-- 弹窗：活动规则 -->
+      <div class="mask" id="mRules" role="dialog" aria-modal="true" aria-labelledby="mRulesTitle">
+        <div class="modal modal--rules">
+          <div class="modal__head"><h3 id="mRulesTitle" data-i18n="rulesTitle">Rules</h3><button class="modal__x" data-close aria-label="Close">✕</button></div>
+          <div class="modal__body rules"><ol id="rules"></ol></div>
+        </div>
+      </div>
+      <!-- 弹窗：签到成功 -->
+      <div class="mask" id="mOk" role="dialog" aria-modal="true" aria-labelledby="mOkTitle">
+        <div class="modal"><h3 id="mOkTitle"></h3><p class="modal__big" id="mOkAmt"></p><p id="mOkNote"></p><button class="btn btn--neon btn--block" data-close data-i18n="ok">OK</button></div>
+      </div>
+      <!-- 弹窗：风控限制（Hint） -->
+      <div class="mask" id="mHint" role="dialog" aria-modal="true" aria-labelledby="mHintTitle">
+        <div class="modal"><h3 id="mHintTitle">Hint</h3><p id="mHintText"></p><button class="btn btn--neon btn--block" data-close data-i18n="okay">Okay</button></div>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   原型交互（白话注解）
+   这份程式只负责「依左边面板的选项，画出对应的手机画面」，不会连到真正的后台。
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---------- 后台配置的示意值（对应后台原型范例活动 227） ---------- */
+const DAYS=[ // th=签到门槛（当天有效投注）、amt=当天签到奖励、wager=流水倍数
+  {th:10,amt:2,wager:1},{th:10,amt:2,wager:1},{th:10,amt:3,wager:1},{th:10,amt:3,wager:1},
+  {th:10,amt:5,wager:1},{th:10,amt:5,wager:1},{th:10,amt:20,wager:5}];
+const START='2027-01-05';                 // 首存日（Day 1）
+const dateOf=n=>{const d=new Date(START+'T00:00:00'); d.setDate(d.getDate()+n-1); return `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;};
+const MAX=DAYS.reduce((s,d)=>s+d.amt,0);  // 每人最高 ₱40
+
+/* 过去几天的示范轨迹：hit=当天有达标、miss=当天没达标（第 4 天在「手动领取」时示范为达标但没领） */
+const PAST={1:'hit',2:'miss',3:'hit',4:'hit',5:'miss',6:'hit'};
+
+/* ---------- 面板目前的选择（情境） ---------- */
+const S={lang:'en',screen:'landing',claim:'auto',backfill:'off',kycReq:'yes',day:'3',bet:'progress',kycDone:'yes',risk:'none'};
+const claimed={};   // 手动领取时，玩家在原型上按过「领取」的天数
+
+/* ---------- 中英文案（data-i18n 对应这里的 key） ---------- */
+const T={
+  en:{deposit:'Deposit',entryTitle:'7-Day Check-in',go:'GO',depTitle:'Deposit',depOk:'Deposit Successful',depMethod:'Method',depTime:'Time',depOrder:'Order No.',
+    depEvtTitle:'Check-in Started!',depEvtDesc:'Your 7-Day Check-in has started. Bet daily to collect up to ₱40.',view:'View',done:'Done',
+    pageTitle:'First Deposit 7-Day Check-in',heroTitle:'7-Day<br>Check-in',heroSub:'Bet daily · Collect up to <b>₱40</b>',
+    kycBar:'Complete KYC to receive check-in rewards.',verify:'Verify',daysTitle:'Your 7 Days',rulesTitle:'Rules',ok:'OK',okay:'Okay',rulesBtn:'RULES',
+    day:n=>`Day ${n}`,today:'Today',endsIn:'Today ends in',ended:'Event ended',
+    goal:th=>`Bet <b>₱${th}</b> today to check in`,
+    progress:(c,th)=>`Valid bet ₱${c.toFixed(2)} / ₱${th}`,update:'Updates every 10 min',
+    more:v=>`₱${v.toFixed(2)} more to go`,betNow:'Bet Now',claim:'Claim',claimDay:n=>`Claim Day ${n}`,
+    doneToday:a=>`Checked in · ₱${a} credited`,kycToday:'Target reached · Complete KYC to receive',
+    stSigned:'Checked in',stNot:'Not checked in',stExpired:'Expired',stKyc:'KYC required',
+    th:th=>`Bet ≥ ₱${th}`,turnover:x=>`${x}x turnover`,
+    entryDesc:(n,c,th)=>`Day ${n}/7 · ₱${c.toFixed(2)} / ₱${th}`,entryDone:n=>`Day ${n}/7 · Checked in today`,entryClaim:n=>`Day ${n}/7 · Reward ready to claim`,
+    okTitle:'Check-in successful!',okGot:a=>`You got ₱${a}`,okDay7:'Complete 5x turnover before withdrawal.',
+    hint:'This claim is currently unavailable. Please contact Customer Support.',toKyc:'Go to KYC verification',toGame:'Go to games',
+    rules:c=>[
+      'Players who make their first deposit (any amount) during the event period can join. Each account can join once.',
+      'Your first deposit day is Day 1. The check-in lasts 7 calendar days (GMT+8, 00:00–23:59 each day).',
+      'Reach the day’s valid bet target to check in (once per day). Bets from free spins do not count. Bets count toward the day they are placed. On Day 1, all bets that day count, including those placed before your deposit. Bet data updates every 10 minutes.',
+      'TABLE',
+      'Check in on Day N to get Day N’s reward. If you miss a day, you only lose that day’s reward. The check-in does not reset or extend.',
+      c.claim==='auto'?'Rewards are credited automatically once you reach the day’s target.'
+        :(c.backfill==='on'?'Tap Claim after reaching the target. Unclaimed rewards can be claimed until the end of Day 7.':'Tap Claim after reaching the target. Rewards must be claimed by 23:59 the same day.'),
+      ...(c.kycReq==='yes'?['Complete KYC to receive rewards. Rewards for days before KYC completion will not be credited.']:[]),
+      'Bonus validity, withdrawal turnover and other bonus rules follow the platform’s bonus terms.'],
+    rtH:['Day','Bet target','Reward','Turnover']},
+  zh:{deposit:'充值',entryTitle:'首存7日签到',go:'前往',depTitle:'充值',depOk:'充值成功',depMethod:'支付方式',depTime:'时间',depOrder:'订单号',
+    depEvtTitle:'签到已开始！',depEvtDesc:'首存7日签到已开始，每天投注即可签到，最高可得 ₱40。',view:'查看',done:'完成',
+    pageTitle:'首存7日签到',heroTitle:'首存<br>7日签到',heroSub:'每天投注即签到 · 最高可得 <b>₱40</b>',
+    kycBar:'完成 KYC 验证才能获得签到奖励。',verify:'去验证',daysTitle:'我的 7 天',rulesTitle:'活动规则',ok:'好的',okay:'Okay',rulesBtn:'规则',
+    day:n=>`第 ${n} 天`,today:'今天',endsIn:'今日剩余',ended:'活动已结束',
+    goal:th=>`今日有效投注满 <b>₱${th}</b> 即可签到`,
+    progress:(c,th)=>`有效投注 ₱${c.toFixed(2)} / ₱${th}`,update:'投注数据每 10 分钟更新',
+    more:v=>`还差 ₱${v.toFixed(2)}`,betNow:'去投注',claim:'领取',claimDay:n=>`领取第 ${n} 天`,
+    doneToday:a=>`今日已签到 · ₱${a} 已入账`,kycToday:'已达标 · 完成 KYC 才能获得奖励',
+    stSigned:'已签',stNot:'未签',stExpired:'已过期',stKyc:'待完成 KYC',
+    th:th=>`投注 ≥ ₱${th}`,turnover:x=>`${x} 倍流水`,
+    entryDesc:(n,c,th)=>`第 ${n}/7 天 · ₱${c.toFixed(2)} / ₱${th}`,entryDone:n=>`第 ${n}/7 天 · 今日已签到`,entryClaim:n=>`第 ${n}/7 天 · 有奖励待领取`,
+    okTitle:'签到成功！',okGot:a=>`获得 ₱${a}`,okDay7:'需完成 5 倍流水才能提款。',
+    hint:'目前无法领取，请联系客服。',toKyc:'前往 KYC 验证',toGame:'前往游戏大厅',
+    rules:c=>[
+      '活动期间完成首存（任意金额）的玩家即可参加，每个账号只能参加一次。',
+      '首存当天为第 1 天，共 7 个自然日（GMT+8，每天 00:00–23:59）。',
+      '当天有效投注达到该天门槛即签到一次，一天最多签到一次。免费旋转产生的投注不计入；投注按下注时间计入当天；首存当天按全天有效投注计算（含首存前的投注）。投注数据每 10 分钟更新。',
+      'TABLE',
+      '第 N 天签到就拿第 N 天的奖励。断签只拿不到断签当天的奖励，之后照常签到；不重置、周期不延长。',
+      c.claim==='auto'?'当天有效投注达到门槛后，奖励自动发放到账户。'
+        :(c.backfill==='on'?'达到门槛后点击「领取」。未领取的奖励可在第 7 天结束前补领。':'达到门槛后点击「领取」，须在当天 23:59 前领取，逾期作废。'),
+      ...(c.kycReq==='yes'?['须完成 KYC 验证才能获得签到奖励，完成 KYC 之前的天数不补发。']:[]),
+      '奖金有效期、提款流水及其他彩金规则，依平台现行彩金规则。'],
+    rtH:['天数','投注门槛','奖励','流水']}
+};
+const t=()=>T[S.lang];
+
+/* ---------- 判断「第 n 天」现在是什么状态 ----------
+   signed=已签、claim=可领取、kyc=达标但待完成 KYC、today=今天进行中（未签）、upcoming=还没到（未签）、expired=已过期 */
+const todayN=()=>S.day==='end'?8:+S.day;
+const kycBlocked=()=>S.kycReq==='yes'&&S.kycDone==='no';
+function dayState(n){
+  const cur=todayN();
+  if(n<cur){                                   // 过去的天
+    if(PAST[n]==='miss'||kycBlocked()) return 'expired';
+    if(S.claim==='manual'&&n===4&&!claimed[4]) return (S.backfill==='on'&&cur<=7)?'claim':'expired';   // 达标没领：补领开才可领
+    return 'signed';
+  }
+  if(n===cur){                                 // 今天
+    if(S.bet==='progress') return 'today';
+    if(kycBlocked()) return 'kyc';
+    if(S.risk!=='none') return 'claim';        // 被风控挡下：仍显示领取，按了跳 Hint
+    if(S.claim==='auto'||claimed[n]) return 'signed';
+    return 'claim';
+  }
+  return 'upcoming';
+}
+const BET={progress:3.5,reached:36};          // 今日有效投注示意值
+
+/* ---------- 画面：首页签到入口 ---------- */
+function renderHome(){
+  const L=t(), n=todayN(), e=$('#entry');
+  e.hidden = S.day==='end';                    // 周期结束后入口隐藏
+  if(e.hidden) return;
+  const d=DAYS[n-1], c=Math.min(BET[S.bet],d.th), st=dayState(n);
+  const anyClaim=DAYS.some((_,i)=>dayState(i+1)==='claim') && S.risk==='none';
+  /* 文案优先序：有奖励可领 → 今日已签到 → 今日进度 */
+  $('#entryDesc').textContent = anyClaim&&S.claim==='manual'?L.entryClaim(n): st==='signed'?L.entryDone(n): L.entryDesc(n,BET[S.bet],d.th);
+  $('#entryBar').style.width = (c/d.th*100)+'%';
+  $('#entryDot').hidden = !(anyClaim&&S.claim==='manual');   // 手动领取有可领奖励 → 红点
+}
+
+/* ---------- 画面：落地页 ---------- */
+function renderLanding(){
+  const L=t(), n=todayN();
+  /* 今日卡 */
+  let html;
+  if(S.day==='end'){
+    html=`<div class="today__head"><p class="today__day">${L.ended}</p></div>`;
+  }else{
+    const d=DAYS[n-1], cur=BET[S.bet], pct=Math.min(cur/d.th,1)*100, st=dayState(n);
+    let act;
+    if(st==='today') act=`<button class="btn btn--neon btn--block" data-act="bet">${L.betNow}</button>`;
+    else if(st==='kyc') act=`<button class="btn btn--neon btn--block" data-act="kyc">${L.verify}</button><p class="today__meta" style="justify-content:center">${L.kycToday}</p>`;
+    else if(st==='claim') act=`<button class="btn btn--neon btn--block" data-act="claim" data-n="${n}">${L.claim} ₱${d.amt}</button>`;
+    else act=`<p class="today__done">✓ ${L.doneToday(d.amt)}</p>`;
+    html=`<div class="today__head"><p class="today__day">${L.day(n)} <em>/ 7</em></p><span class="today__cd">${L.endsIn} <b id="cd">09:39:51</b></span></div>
+      <p class="today__goal">${L.goal(d.th)}</p>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${d.th}" aria-valuenow="${Math.min(cur,d.th)}"><div class="bar__fill" style="width:${pct}%"></div></div>
+      <div class="today__meta"><span>${L.progress(cur,d.th)}</span><span>${cur<d.th?L.more(d.th-cur):''}</span></div>
+      <div class="today__meta"><span>${L.update}</span></div>
+      <div class="today__act">${act}</div>`;
+  }
+  $('#today').innerHTML=html;
+  $('#kycBar').hidden=!kycBlocked();
+
+  /* 7 天卡片：第 1～6 天一般卡，第 7 天放大 */
+  const label={signed:L.stSigned,today:L.stNot,upcoming:L.stNot,expired:L.stExpired,kyc:L.stKyc};
+  $('#days').innerHTML=DAYS.map((d,i)=>{
+    const k=i+1, st=dayState(k), isToday=k===n;
+    const stHtml = st==='claim' ? `<button class="btn btn--neon btn--sm" data-act="claim" data-n="${k}">${L.claim}</button>`
+                 : `<span>${st==='signed'?'✓ ':''}${label[st]}</span>`;
+    const cls=`dcard dcard--${st==='signed'?'signed':st==='expired'?'expired':'pending'}${isToday?' dcard--today':''}${k===7?' dcard--big':''}`;
+    if(k===7) return `<div class="${cls}"><div class="dcard__col"><span class="dcard__n">${L.day(7)} · ${dateOf(7)}</span>
+        <span class="dcard__th">${L.th(d.th)} · ${L.turnover(d.wager)}</span><span class="dcard__st">${stHtml}</span></div><span class="dcard__amt">₱${d.amt}</span></div>`;
+    return `<div class="${cls}"><span class="dcard__n">${L.day(k)} · ${dateOf(k)}</span><span class="dcard__amt">₱${d.amt}</span><span class="dcard__th">${L.th(d.th)}</span><span class="dcard__st">${stHtml}</span></div>`;
+  }).join('');
+
+  /* 规则：依后台配置（发放方式／补领／KYC）组出对应文字 */
+  $('#rules').innerHTML=L.rules(S).map(r=>r==='TABLE'
+    ?`<li>${S.lang==='en'?'Daily targets and rewards:':'每日门槛与奖励：'}<table class="rtbl"><thead><tr>${L.rtH.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${
+      DAYS.map((d,i)=>`<tr><td>${L.day(i+1)}</td><td>₱${d.th}</td><td>₱${d.amt}</td><td>${d.wager}x</td></tr>`).join('')}</tbody></table></li>`
+    :`<li>${r}</li>`).join('');
+}
+
+/* ---------- 套用语言到固定文字 ---------- */
+function applyLang(){
+  const L=t();
+  $$('[data-i18n]').forEach(el=>{ const v=L[el.dataset.i18n]; if(typeof v==='string') el.innerHTML=v; });
+  $$('[data-i18n-html]').forEach(el=>{ el.innerHTML=L[el.dataset.i18nHtml]; });
+  document.documentElement.lang=S.lang==='en'?'en':'zh-Hans';
+  $('#mHintText').textContent=L.hint;
+}
+
+/* ---------- 总渲染：依 S 重画全部 ---------- */
+function render(){
+  $$('.screen').forEach(s=>s.classList.remove('is-active'));
+  $({home:'#scrHome',deposit:'#scrDeposit',landing:'#scrLanding'}[S.screen]).classList.add('is-active');
+  applyLang(); renderHome(); renderLanding();
+  $('#fabRules').classList.toggle('is-show',S.screen==='landing');   // 规则按钮只在落地页出现
+  $$('[data-ctl]').forEach(sel=>sel.value=S[sel.dataset.ctl]);
+  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===S.lang)));
+  /* 「隔日补领」只在手动领取时有意义：自动发放时灰掉 */
+  $('[data-ctl=backfill]').disabled=S.claim!=='manual';
+  /* 「KYC 状态」只在需要 KYC 时有意义 */
+  $('[data-ctl=kycDone]').disabled=S.kycReq!=='yes';
+}
+
+/* ---------- 弹窗与提示 ---------- */
+function toast(msg){const el=$('#toast'); el.textContent=msg; el.classList.add('is-show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('is-show'),2000);}
+function showOk(n){
+  const L=t(), d=DAYS[n-1];
+  $('#mOkTitle').textContent=L.okTitle; $('#mOkAmt').textContent=`₱${d.amt}`;
+  $('#mOkNote').textContent=n===7?L.okDay7:L.okGot(d.amt);
+  $('#mOk').classList.add('is-open');
+}
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.mask').classList.remove('is-open')));
+
+/* ---------- 手机画面内的点击 ---------- */
+$('#phone').addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); S.screen=go.dataset.go; render(); $('.screen.is-active').scrollTop=0; return; }
+  if(e.target.closest('#fabRules')){ $('#mRules').classList.add('is-open'); return; }
+  if(e.target.closest('#entry')){ e.preventDefault(); S.screen='landing'; render(); return; }
+  const a=e.target.closest('[data-act]'); if(!a) return;
+  if(a.dataset.act==='bet') toast(t().toGame);
+  if(a.dataset.act==='kyc') toast(t().toKyc);
+  if(a.dataset.act==='claim'){
+    const n=+a.dataset.n;
+    if(n===todayN()&&S.risk!=='none'){ $('#mHint').classList.add('is-open'); return; }   // 风控：Hint 弹窗
+    claimed[n]=true; render(); showOk(n);
+  }
+});
+
+/* ---------- 左侧面板 ---------- */
+$$('[data-ctl]').forEach(sel=>sel.addEventListener('change',()=>{
+  const k=sel.dataset.ctl, before=dayState(todayN());
+  S[k]=sel.value;
+  if(['claim','day','bet','risk','kycDone','kycReq'].includes(k)) for(const x in claimed) delete claimed[x];   // 情境改变：清掉原型上按过的领取
+  render();
+  /* 自动发放：今日从「未达标」变「已达标」且正常发放 → 跳出签到成功提示（模拟奖励即时入账） */
+  if(S.screen==='landing'&&S.claim==='auto'&&before!=='signed'&&dayState(todayN())==='signed'&&S.day!=='end') showOk(todayN());
+}));
+$$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{ S.lang=b.dataset.lang; render(); }));
+
+/* ---------- 今日倒数（示意：从 09:39:51 往下数） ---------- */
+let left=9*3600+39*60+51;
+setInterval(()=>{ left=Math.max(0,left-1); const el=$('#cd'); if(!el) return;
+  const h=String(Math.floor(left/3600)).padStart(2,'0'), m=String(Math.floor(left%3600/60)).padStart(2,'0'), s=String(left%60).padStart(2,'0');
+  el.textContent=`${h}:${m}:${s}`; },1000);
+
+render();
+</script>
+</body>
+</html>
